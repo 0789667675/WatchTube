@@ -35,6 +35,24 @@ The old and new source trees reference 71 and 82 environment variable names resp
 
 Owner approval is required for production Neon, R2, Redis, SMTP, private staff routes, payment providers and AI provider credentials.
 
+### Final local verification — 9 December 2026
+
+- Target root commit: `3359809` — local baseline; no remote configured.
+- Frozen dependency install: passed.
+- Production build: passed for database, AI, API, Next.js and worker.
+- Lint: 3 lint tasks passed.
+- Next tests: 9/9 passed.
+- Admin governance tests: 14/14 passed.
+- Web tests: 121/121 passed.
+- AI tests: 39/39 passed.
+- Database tests: 16/16 passed.
+- Mobile tests: 23/23 passed.
+- Worker tests: 50 passed, 0 failed, 4 skipped.
+- API suite: 428 passed, 0 separately executed failures, 4 cancelled because loopback PostgreSQL/Redis integration infrastructure is absent; 1 parent integration suite failed explicitly for missing local PostgreSQL URL.
+- Root test run: 4 successful package tasks, 1 API task failed, infrastructure suites documented above.
+
+No production database, R2, Redis, SMTP or deployment service was accessed or changed.
+
 ---
 
 ## Task B Local Verification — December 7, 2026
