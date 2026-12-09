@@ -1,0 +1,4 @@
+
+> @watchtube/app@1.0.0 lint /workspace/watchtube/apps/app
+> oxlint app components lib server tests
+

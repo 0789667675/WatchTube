@@ -1,0 +1,231 @@
+TAP version 13
+# Subtest: EmailOutboxProcessor lifecycle: starts interval timer and stops cleanly with idempotency
+ok 1 - EmailOutboxProcessor lifecycle: starts interval timer and stops cleanly with idempotency
+  ---
+  duration_ms: 3.893699
+  type: 'test'
+  ...
+# [EmailOutboxProcessor] Batch tick error: Simulated database network blip
+# Shutting down worker gracefully...
+# [EmailOutboxProcessor] Batch tick error: Simulated email processor failure
+# Shutting down worker gracefully...
+# Subtest: EmailOutboxProcessor shutdown awaits in-flight batch completion before resolving
+ok 2 - EmailOutboxProcessor shutdown awaits in-flight batch completion before resolving
+  ---
+  duration_ms: 77.312147
+  type: 'test'
+  ...
+# Subtest: EmailOutboxProcessor tick drains pending jobs into MockEmailTransport and marks SENT
+ok 3 - EmailOutboxProcessor tick drains pending jobs into MockEmailTransport and marks SENT
+  ---
+  duration_ms: 0.905627
+  type: 'test'
+  ...
+# Subtest: Transient delivery error transitions job to RETRYABLE_FAILURE with future nextAttemptAt and incremented attempts
+ok 4 - Transient delivery error transitions job to RETRYABLE_FAILURE with future nextAttemptAt and incremented attempts
+  ---
+  duration_ms: 3.804762
+  type: 'test'
+  ...
+# Subtest: Max attempts exhaustion transitions to PERMANENT_FAILURE without further auto-retries
+ok 5 - Max attempts exhaustion transitions to PERMANENT_FAILURE without further auto-retries
+  ---
+  duration_ms: 2.004185
+  type: 'test'
+  ...
+# Subtest: Permanent failure detected by error pattern transitions immediately to PERMANENT_FAILURE
+ok 6 - Permanent failure detected by error pattern transitions immediately to PERMANENT_FAILURE
+  ---
+  duration_ms: 0.980153
+  type: 'test'
+  ...
+# Subtest: Expired lease recovery re-claims stale PROCESSING jobs past claimExpiryMs
+ok 7 - Expired lease recovery re-claims stale PROCESSING jobs past claimExpiryMs
+  ---
+  duration_ms: 0.533436
+  type: 'test'
+  ...
+# Subtest: Concurrent worker lease isolation prevents duplicate processing of the same job
+ok 8 - Concurrent worker lease isolation prevents duplicate processing of the same job
+  ---
+  duration_ms: 0.310579
+  type: 'test'
+  ...
+# Subtest: Processor tick error resilience: unexpected exception during tick does not crash processor or prevent next tick
+ok 9 - Processor tick error resilience: unexpected exception during tick does not crash processor or prevent next tick
+  ---
+  duration_ms: 5.21538
+  type: 'test'
+  ...
+# Subtest: Worker integration: shutdownWorker halts activeEmailProcessor cleanly and is safe for repeated calls
+ok 10 - Worker integration: shutdownWorker halts activeEmailProcessor cleanly and is safe for repeated calls
+  ---
+  duration_ms: 1.436785
+  type: 'test'
+  ...
+# Subtest: Admin manual retry re-queues PERMANENT_FAILURE job to PENDING with attempts reset
+ok 11 - Admin manual retry re-queues PERMANENT_FAILURE job to PENDING with attempts reset
+  ---
+  duration_ms: 0.976664
+  type: 'test'
+  ...
+# Subtest: Helper functions: backoff with jitter and permanent error code detection
+ok 12 - Helper functions: backoff with jitter and permanent error code detection
+  ---
+  duration_ms: 1.710639
+  type: 'test'
+  ...
+# Subtest: Future-scheduled emails are not claimed prematurely
+ok 13 - Future-scheduled emails are not claimed prematurely
+  ---
+  duration_ms: 0.6129
+  type: 'test'
+  ...
+# Subtest: Video and email isolation: email processor error does not prevent video worker or crash process
+ok 14 - Video and email isolation: email processor error does not prevent video worker or crash process
+  ---
+  duration_ms: 1.751401
+  type: 'test'
+  ...
+# Subtest: Video and email isolation: shutdown sequence awaits email processor before closing Redis and video worker
+ok 15 - Video and email isolation: shutdown sequence awaits email processor before closing Redis and video worker
+  ---
+  duration_ms: 53.932278
+  type: 'test'
+  ...
+# Subtest: Full end-to-end automatic worker lifecycle: startWorker() automatically drains pending outbox record via interval without manual tick, verifies SENT, prevents double-send, and cleanly shuts down
+ok 16 - Full end-to-end automatic worker lifecycle: startWorker() automatically drains pending outbox record via interval without manual tick, verifies SENT, prevents double-send, and cleanly shuts down # SKIP Database unavailable for live end-to-end lifecycle test
+  ---
+  duration_ms: 37.108153
+  type: 'test'
+  ...
+# Subtest: Concurrent database worker lease isolation: two independent processors claiming overlapping records never double-claim or double-deliver
+ok 17 - Concurrent database worker lease isolation: two independent processors claiming overlapping records never double-claim or double-deliver # SKIP Database unavailable for concurrent database test
+  ---
+  duration_ms: 19.191221
+  type: 'test'
+  ...
+# Shutting down worker gracefully...
+# Subtest: Short media metadata enforces duration and portrait aspect ratio
+ok 18 - Short media metadata enforces duration and portrait aspect ratio
+  ---
+  duration_ms: 4.157368
+  type: 'test'
+  ...
+# Subtest: media tool status reports command availability without exposing paths
+ok 19 - media tool status reports command availability without exposing paths
+  ---
+  duration_ms: 584.346775
+  type: 'test'
+  ...
+# Subtest: Shorts use a portrait-only resolution ladder with matching quality labels
+ok 20 - Shorts use a portrait-only resolution ladder with matching quality labels
+  ---
+  duration_ms: 2.649175
+  type: 'test'
+  ...
+# Subtest: public domain validation rejects missing configuration
+ok 21 - public domain validation rejects missing configuration
+  ---
+  duration_ms: 1.053853
+  type: 'test'
+  ...
+# Subtest: public domain validation rejects template placeholders
+ok 22 - public domain validation rejects template placeholders
+  ---
+  duration_ms: 0.622484
+  type: 'test'
+  ...
+# Subtest: public media URLs keep HTTPS when configured with an HTTP origin
+ok 23 - public media URLs keep HTTPS when configured with an HTTP origin
+  ---
+  duration_ms: 0.808082
+  type: 'test'
+  ...
+# Subtest: local-only worker startup rejects external database and Redis endpoints
+ok 24 - local-only worker startup rejects external database and Redis endpoints
+  ---
+  duration_ms: 0.740702
+  type: 'test'
+  ...
+# Subtest: storage readiness reports missing variable names without values
+ok 25 - storage readiness reports missing variable names without values
+  ---
+  duration_ms: 0.616763
+  type: 'test'
+  ...
+# Subtest: terminal attempt detection follows BullMQ job attempt counts
+ok 26 - terminal attempt detection follows BullMQ job attempt counts
+  ---
+  duration_ms: 0.565996
+  type: 'test'
+  ...
+# Subtest: worker reliability options enable locking, stall protection, and bounded concurrency
+ok 27 - worker reliability options enable locking, stall protection, and bounded concurrency
+  ---
+  duration_ms: 0.709896
+  type: 'test'
+  ...
+# Subtest: processing completion preserves a creator-selected thumbnail and generates a fallback when absent
+ok 28 - processing completion preserves a creator-selected thumbnail and generates a fallback when absent
+  ---
+  duration_ms: 0.770586
+  type: 'test'
+  ...
+# Subtest: processing completion does not advance a video that left PROCESSING
+ok 29 - processing completion does not advance a video that left PROCESSING
+  ---
+  duration_ms: 0.381136
+  type: 'test'
+  ...
+# Subtest: terminal processing failure does not overwrite a video that left PROCESSING
+ok 30 - terminal processing failure does not overwrite a video that left PROCESSING
+  ---
+  duration_ms: 0.316837
+  type: 'test'
+  ...
+# Subtest: shutdown is safe before the worker is started
+ok 31 - shutdown is safe before the worker is started
+  ---
+  duration_ms: 2.267535
+  type: 'test'
+  ...
+# Subtest: storage functions reject unsafe keys before creating a request
+ok 32 - storage functions reject unsafe keys before creating a request
+  ---
+  duration_ms: 0.723918
+  type: 'test'
+  ...
+# Subtest: transcode functions validate paths and rendition values locally
+ok 33 - transcode functions validate paths and rendition values locally
+  ---
+  duration_ms: 1.690004
+  type: 'test'
+  ...
+# Subtest: media tool status respects custom FFMPEG_PATH and FFPROBE_PATH environment variables
+ok 34 - media tool status respects custom FFMPEG_PATH and FFPROBE_PATH environment variables
+  ---
+  duration_ms: 8.874165
+  type: 'test'
+  ...
+# Subtest: UnrecoverableError is immediately treated as a terminal worker attempt
+ok 35 - UnrecoverableError is immediately treated as a terminal worker attempt
+  ---
+  duration_ms: 0.459678
+  type: 'test'
+  ...
+# Subtest: real FFmpeg pipeline handles audio+video MP4 and sub-second silent Short inside spaced temp path
+ok 36 - real FFmpeg pipeline handles audio+video MP4 and sub-second silent Short inside spaced temp path
+  ---
+  duration_ms: 5485.040174
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 32593.357035

@@ -1,0 +1,62 @@
+TAP version 13
+# <--- Last few GCs --->
+# re[10389:0x7588000]    25580 ms: Mark-Compact (reduce) 254.7 (261.2) -> 254.3 (260.9) MB, pooled: 0 MB, 1075.50 / 0.00 ms  (+ 69.0 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 1230 ms) (average mu = 0.175, curre[10389:0x7588000]    26343 ms: Mark-Compact (reduce) 255.4 (260.9) -> 254.8 (261.4) MB, pooled: 0 MB, 337.92 / 0.00 ms  (+ 360.6 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 763 ms) (average mu = 0.140, curren
+# <--- JS stacktrace --->
+# FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+# ----- Native stack trace -----
+#  1: 0xe48c12 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  2: 0x1249780 v8::Utils::ReportOOMFailure(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  3: 0x1249a57 v8::internal::V8::FatalProcessOutOfMemory(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  4: 0x1478965  [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  5: 0x14921f9 v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  6: 0x14668f8 v8::internal::HeapAllocator::AllocateRawWithLightRetrySlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  7: 0x1467825 v8::internal::HeapAllocator::AllocateRawWithRetryOrFailSlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  8: 0x144042e v8::internal::Factory::NewFillerObject(int, v8::internal::AllocationAlignment, v8::internal::AllocationType, v8::internal::AllocationOrigin) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  9: 0x18a2d3c v8::internal::Runtime_AllocateInYoungGeneration(int, unsigned long*, v8::internal::Isolate*) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+# 10: 0x1e02af6  [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+# Subtest: tests/worker.emailOutbox.test.ts
+not ok 1 - tests/worker.emailOutbox.test.ts
+  ---
+  duration_ms: 26671.737001
+  type: 'test'
+  location: '/tmp/watchtube-worker-baseline/tests/worker.emailOutbox.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGABRT'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# <--- Last few GCs --->
+# [10455:0x2356c000]    24300 ms: Mark-Compact (reduce) 255.3 (263.9) -> 254.4 (261.4) MB, pooled: 0 MB, 39.72 / 0.00 ms  (+ 884.5 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 1007 ms) (average mu = 0.237, curre
+# <--- JS stacktrace --->
+# FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+# ----- Native stack trace -----
+#  1: 0xe48c12 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  2: 0x1249780 v8::Utils::ReportOOMFailure(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  3: 0x1249a57 v8::internal::V8::FatalProcessOutOfMemory(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  4: 0x1478965  [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  5: 0x14921f9 v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  6: 0x13e3b88 v8::internal::StackGuard::HandleInterrupts(v8::internal::StackGuard::InterruptLevel) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  7: 0x18a2507 v8::internal::Runtime_StackGuardWithGap(int, unsigned long*, v8::internal::Isolate*) [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+#  8: 0x1e02af6  [/workspace/tooling/node-v22.23.5-linux-x64/bin/node]
+# Subtest: tests/worker.reliability.test.ts
+not ok 2 - tests/worker.reliability.test.ts
+  ---
+  duration_ms: 24679.855734
+  type: 'test'
+  location: '/tmp/watchtube-worker-baseline/tests/worker.reliability.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGABRT'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51377.849729

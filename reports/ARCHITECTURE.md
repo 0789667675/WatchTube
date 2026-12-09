@@ -1,0 +1,25 @@
+# Unified application architecture
+
+The principal application is `apps/app` (`@watchtube/app`), Next.js 16.5.1 App Router, Node.js 22. The existing React product components remain in `apps/web/src` and are imported by real App Router pages and layouts. Next owns URLs, navigation, parameters, route errors and loading states; `apps/app/lib/navigation.tsx` adapts the small navigation API consumed by existing components. There is no BrowserRouter or Vite server in the new runtime. The legacy web workspace and its tests remain available for parity review.
+
+All ordinary API requests run inside Next Node route handlers. Domain entrypoints under `app/api/v1` share a bounded Web Request / Node middleware transport. `serverless-http` adapts request and response objects in memory; it does not open an HTTP listener, contact Render, or proxy to the old API host. Domain routers, repositories, policies and financial logic remain one implementation in `apps/api/src`. The new `application.ts` composition module is imported internally; the old `index.ts` listener and Vercel entrypoint remain for regression testing and rollback review. Do not deploy both as principal APIs.
+
+Native Node dependencies remain server-only and external to Webpack. The app does not import any worker module. `GET /health` and `/api/v1/health` return web-process liveness independently of database, Redis, storage or worker health. Readiness checks database access and reports storage/queue degradation separately. Redis connections are lazy with bounded connection/command timeouts. Only queue/advertising/auth-abuse operations request Redis connectivity; no Render health request is part of ordinary application routing.
+
+The original upload contract is preserved: draft → signed direct private-R2 upload → server object validation → persisted upload/processing state → idempotent BullMQ job → separate worker processing → existing review/publish lifecycle. The API never runs FFmpeg and does not accept large video bodies. The transport rejects bodies over the original Express 100 KiB JSON boundary. Raw webhook bytes and multiple Set-Cookie headers are preserved.
+
+Sessions retain database revocation and account/role checks. Set WATCHTUBE_PUBLIC_ORIGIN to the exact canonical browser origin. The unified transport rejects cookie-authenticated mutations without a matching configured public Origin (not an internal proxy URL), rejects unauthorized cross-origin mutations, and returns no-store API responses. Unified session cookies use SameSite=Lax; the legacy cross-origin cookie policy remains available outside the unified app. Production rejects old JWTs without a persistent session ID. A shared Redis admission limit protects production auth routes across instances and fails closed if that protection is unavailable. The existing per-account failed-login policy remains, with its accumulation bug fixed. Redis downtime can therefore temporarily prevent protected sign-in attempts; worker downtime does not.
+
+Private staff routes are resolved on the server from existing environment configuration, with no literal fallback URLs in the new app. Their paths are not embedded in public client bundles. After authentication, authorized staff can receive their own portal link. All privileged API operations still apply role/permission checks; a private path is not an authorization mechanism. Existing founder-only finance, three partner seats and assigned moderator controls remain in the domain layer.
+
+One-channel ownership is already enforced by the source Prisma model and existing database unique index. No new migration is needed for that rule. UI selectors now display the account's channel rather than offering channel switching; anomalous legacy multi-channel data is flagged for review rather than normalized destructively.
+
+AI is optional. The protected creator-assistant route validates input and channel ownership, then calls the provider-neutral service. The shipped runtime has no provider configured and makes no external AI calls. Its UI reports unavailable status without altering content. Suggestions, when an approved adapter/store is injected, are editable and never published automatically. Existing deterministic recommendations and keyword search remain authoritative. See `AI_REPORT.md` for implemented safeguards versus contracts-only and planned capabilities.
+
+References consulted during implementation:
+- [Next.js Vite migration guide](https://nextjs.org/docs/app/guides/migrating/from-vite)
+- [Next.js App Router route handlers](https://nextjs.org/docs/app/api-reference/file-conventions/route)
+- [Next.js server external packages](https://nextjs.org/docs/app/api-reference/config/next-config-js/serverExternalPackages)
+- [serverless-http upstream documentation](https://github.com/dougmoscrop/serverless-http)
+
+Unified email dispatch persists to the existing outbox and returns explicit queued status; request handlers do not launch asynchronous delivery. The worker performs delivery. Password reset/verification have durable callbacks and fail honestly when SMTP/public-origin configuration is missing.

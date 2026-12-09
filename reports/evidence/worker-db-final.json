@@ -1,0 +1,23 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@watchtube/worker",
+    "test"
+  ],
+  "started": "2026-12-08T19:41:32.197Z",
+  "finished": "2026-12-08T19:42:28.957Z",
+  "scope": "local verification; no production writes",
+  "environmentNames": [
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "JWT_SECRET",
+    "NODE_ENV",
+    "REDIS_URL",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_DIRECT_URL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "exitCode": 1,
+  "signal": null
+}

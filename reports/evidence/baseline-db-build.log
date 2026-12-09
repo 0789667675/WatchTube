@@ -1,0 +1,4 @@
+
+> @watchtube/database@1.0.0 build /workspace/watchtube/packages/database
+> tsc
+

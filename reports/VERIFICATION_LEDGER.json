@@ -1,0 +1,536 @@
+[
+  {
+    "check": "api-build-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "build"
+    ],
+    "started": "2026-12-08T19:38:24.149Z",
+    "finished": "2026-12-08T19:39:08.520Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "api-build-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "build"
+    ],
+    "started": "2026-12-08T19:42:33.301Z",
+    "finished": "2026-12-08T19:43:06.332Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "api-build-verified",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "build"
+    ],
+    "started": "2026-12-08T19:31:45.456Z",
+    "finished": "2026-12-08T19:32:21.230Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "api-regression-delivery-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "test"
+    ],
+    "started": "2026-12-08T19:53:59.050Z",
+    "finished": "2026-12-08T19:56:14.987Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 440,
+    "pass": 440,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "api-regression-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "test"
+    ],
+    "started": "2026-12-08T19:39:08.720Z",
+    "finished": "2026-12-08T19:41:32.107Z",
+    "exitCode": 1,
+    "signal": null,
+    "tests": 438,
+    "pass": 437,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "api-regression-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "test"
+    ],
+    "started": "2026-12-08T19:43:06.401Z",
+    "finished": "2026-12-08T19:45:11.607Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 438,
+    "pass": 438,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "api-regression",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "test"
+    ],
+    "started": "2026-12-08T19:32:21.336Z",
+    "finished": "2026-12-08T19:34:37.059Z",
+    "exitCode": 1,
+    "signal": null,
+    "tests": 438,
+    "pass": 433,
+    "fail": 2,
+    "cancelled": 3,
+    "skipped": 0
+  },
+  {
+    "check": "browser-db-migrate-local",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/database",
+      "exec",
+      "prisma",
+      "migrate",
+      "deploy"
+    ],
+    "started": "2026-12-08T19:46:48.619Z",
+    "finished": "2026-12-08T19:46:51.379Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "browser-db-migrate",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/database",
+      "db:deploy"
+    ],
+    "started": "2026-12-08T19:42:32.479Z",
+    "finished": "2026-12-08T19:42:33.250Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "browser-journeys-configured",
+    "command": [
+      "node",
+      "tools/verification/run-browser.cjs"
+    ],
+    "started": "2026-12-08T19:49:57.122Z",
+    "finished": "2026-12-08T19:50:48.198Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "browser-journeys-final",
+    "command": [
+      "node",
+      "tools/verification/run-browser.cjs"
+    ],
+    "started": "2026-12-08T20:04:38.838Z",
+    "finished": "2026-12-08T20:05:31.323Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "browser-journeys-instrumented",
+    "command": [
+      "node",
+      "tools/verification/run-browser.cjs"
+    ],
+    "started": "2026-12-08T19:56:15.051Z",
+    "finished": "2026-12-08T19:56:30.670Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "browser-journeys-origin-fixed",
+    "command": [
+      "node",
+      "tools/verification/run-browser.cjs"
+    ],
+    "started": "2026-12-08T19:58:55.917Z",
+    "finished": "2026-12-08T19:59:41.863Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "browser-journeys",
+    "command": [
+      "node",
+      "tools/verification/run-browser.cjs"
+    ],
+    "started": "2026-12-08T19:47:56.415Z",
+    "finished": "2026-12-08T19:48:43.622Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "frozen-install-final",
+    "command": [
+      "pnpm",
+      "install",
+      "--frozen-lockfile",
+      "--ignore-scripts"
+    ],
+    "started": "2026-12-08T19:50:48.370Z",
+    "finished": "2026-12-08T19:50:51.997Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "legacy-web-build-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "build"
+    ],
+    "started": "2026-12-08T19:53:46.752Z",
+    "finished": "2026-12-08T19:53:58.986Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "migration-api-build-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "build"
+    ],
+    "started": "2026-12-08T19:28:00.106Z",
+    "finished": "2026-12-08T19:28:35.082Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "next-build-origin-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "build"
+    ],
+    "started": "2026-12-08T19:57:26.497Z",
+    "finished": "2026-12-08T19:58:55.817Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "next-build-responsive-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "build"
+    ],
+    "started": "2026-12-08T20:03:08.848Z",
+    "finished": "2026-12-08T20:04:38.678Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "next-build-retry",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "build"
+    ],
+    "started": "2026-12-08T19:35:50.490Z",
+    "finished": "2026-12-08T19:37:00.149Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "next-build-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "build"
+    ],
+    "started": "2026-12-08T19:45:16.999Z",
+    "finished": "2026-12-08T19:46:48.477Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "next-build",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "build"
+    ],
+    "started": "2026-12-08T19:28:37.594Z",
+    "finished": "2026-12-08T19:30:20.237Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "next-lint-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "lint"
+    ],
+    "started": "2026-12-08T19:49:54.368Z",
+    "finished": "2026-12-08T19:49:55.209Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "next-lint",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "lint"
+    ],
+    "started": "2026-12-08T19:35:32.068Z",
+    "finished": "2026-12-08T19:35:33.082Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "next-tests-origin-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "test"
+    ],
+    "started": "2026-12-08T19:57:20.711Z",
+    "finished": "2026-12-08T19:57:26.451Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "next-tests-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "test"
+    ],
+    "started": "2026-12-08T19:45:11.689Z",
+    "finished": "2026-12-08T19:45:16.947Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "next-tests",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "test"
+    ],
+    "started": "2026-12-08T19:27:43.540Z",
+    "finished": "2026-12-08T19:27:46.193Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "next-typecheck-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "typecheck"
+    ],
+    "started": "2026-12-08T19:28:35.145Z",
+    "finished": "2026-12-08T19:28:37.547Z",
+    "exitCode": 1,
+    "signal": null
+  },
+  {
+    "check": "next-typecheck-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "typecheck"
+    ],
+    "started": "2026-12-08T19:48:55.212Z",
+    "finished": "2026-12-08T19:48:58.390Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "production-build-final",
+    "command": [
+      "pnpm",
+      "build"
+    ],
+    "started": "2026-12-08T19:50:52.061Z",
+    "finished": "2026-12-08T19:53:46.652Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "web-lint-responsive-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "lint"
+    ],
+    "started": "2026-12-08T20:06:19.813Z",
+    "finished": "2026-12-08T20:06:21.301Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "web-lint-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "lint"
+    ],
+    "started": "2026-12-08T19:49:55.266Z",
+    "finished": "2026-12-08T19:49:57.037Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "web-regression-responsive-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "test"
+    ],
+    "started": "2026-12-08T20:05:31.510Z",
+    "finished": "2026-12-08T20:06:19.754Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 121,
+    "pass": 121,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "web-regression-reviewed",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "test"
+    ],
+    "started": "2026-12-08T19:48:58.450Z",
+    "finished": "2026-12-08T19:49:54.310Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 121,
+    "pass": 121,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "web-regression",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "test"
+    ],
+    "started": "2026-12-08T19:34:37.128Z",
+    "finished": "2026-12-08T19:35:32.001Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 121,
+    "pass": 121,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "worker-db-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/worker",
+      "test"
+    ],
+    "started": "2026-12-08T19:41:32.197Z",
+    "finished": "2026-12-08T19:42:28.957Z",
+    "exitCode": 1,
+    "signal": null,
+    "tests": 54,
+    "pass": 51,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 2
+  },
+  {
+    "check": "worker-isolated-final",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/worker",
+      "exec",
+      "node",
+      "scripts/test-isolated.cjs"
+    ],
+    "started": "2026-12-08T19:46:51.487Z",
+    "finished": "2026-12-08T19:47:56.257Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 54,
+    "pass": 54,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  }
+]

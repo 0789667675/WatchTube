@@ -1,0 +1,307 @@
+{
+  "started": "2026-12-08T20:04:40.825Z",
+  "scope": "local disposable database; worker stopped; no R2/AI/SMTP provider",
+  "journeys": [
+    {
+      "name": "Web health without worker",
+      "status": "passed"
+    },
+    {
+      "name": "Public home and empty state",
+      "status": "passed"
+    },
+    {
+      "name": "Register through Next transport",
+      "status": "passed"
+    },
+    {
+      "name": "Cookie login and protected Studio while worker stopped",
+      "status": "passed"
+    },
+    {
+      "name": "Create one owned channel in Studio",
+      "status": "passed"
+    },
+    {
+      "name": "Second channel rejected server-side",
+      "status": "passed"
+    },
+    {
+      "name": "Native route /studio",
+      "status": "passed"
+    },
+    {
+      "name": "Native route /studio/comments",
+      "status": "passed"
+    },
+    {
+      "name": "Native route /studio/settings",
+      "status": "passed"
+    },
+    {
+      "name": "Native route /studio/monetization",
+      "status": "passed"
+    },
+    {
+      "name": "Native route /profile",
+      "status": "passed"
+    },
+    {
+      "name": "Native route /search?q=local-fixture",
+      "status": "passed"
+    },
+    {
+      "name": "AI disabled fallback without provider calls",
+      "status": "passed"
+    },
+    {
+      "name": "Cross-origin cookie mutation denied",
+      "status": "passed"
+    },
+    {
+      "name": "Ordinary account denied staff API",
+      "status": "passed"
+    },
+    {
+      "name": "Mobile Studio fits viewport",
+      "status": "passed"
+    },
+    {
+      "name": "Mobile home fits viewport",
+      "status": "passed"
+    },
+    {
+      "name": "Session survives reconnect and page reload",
+      "status": "passed"
+    },
+    {
+      "name": "Logout clears access to Studio",
+      "status": "passed"
+    }
+  ],
+  "accessibility": [
+    {
+      "name": "home-desktop",
+      "violations": []
+    },
+    {
+      "name": "register",
+      "violations": []
+    },
+    {
+      "name": "studio-content",
+      "violations": []
+    },
+    {
+      "name": "assistant",
+      "violations": []
+    },
+    {
+      "name": "studio-mobile",
+      "violations": []
+    },
+    {
+      "name": "home-mobile",
+      "violations": []
+    }
+  ],
+  "screenshots": [
+    "home-desktop.png",
+    "studio-mobile.png"
+  ],
+  "browserErrors": [],
+  "apiResponses": [
+    {
+      "path": "/api/v1/auth/me",
+      "status": 401
+    },
+    {
+      "path": "/api/v1/videos",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 401
+    },
+    {
+      "path": "/api/v1/auth/register",
+      "status": 201
+    },
+    {
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/videos/mine",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels",
+      "status": 201
+    },
+    {
+      "path": "/api/v1/channels",
+      "status": 409
+    },
+    {
+      "path": "/api/v1/videos/mine",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/studio/analytics",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/studio/channels/dff9ede8-0640-4060-a26d-3bd19ab0a8f6/comments",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/channels/dff9ede8-0640-4060-a26d-3bd19ab0a8f6/settings",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/sessions",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/wtpp/status",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/feed/search",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/ai/creator-assistant",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/videos/mine",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/videos",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/studio/analytics",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/logout",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 401
+    }
+  ],
+  "externalRequestsBlocked": 0,
+  "mobileOverflow": [
+    {
+      "tag": "A",
+      "className": "flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition text-text-muted hover:bg-surface-hover hover:text-text-primary",
+      "right": 503.09375
+    },
+    {
+      "tag": "svg",
+      "className": {},
+      "right": 392.828125
+    },
+    {
+      "tag": "circle",
+      "className": {},
+      "right": 391.4947814941406
+    },
+    {
+      "tag": "A",
+      "className": "flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition text-text-muted hover:bg-surface-hover hover:text-text-primary",
+      "right": 630.984375
+    },
+    {
+      "tag": "svg",
+      "className": {},
+      "right": 535.09375
+    },
+    {
+      "tag": "path",
+      "className": {},
+      "right": 533.7604370117188
+    },
+    {
+      "tag": "path",
+      "className": {},
+      "right": 530.4270629882812
+    },
+    {
+      "tag": "path",
+      "className": {},
+      "right": 527.7604370117188
+    },
+    {
+      "tag": "path",
+      "className": {},
+      "right": 529.09375
+    },
+    {
+      "tag": "A",
+      "className": "flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition text-text-muted hover:bg-surface-hover hover:text-text-primary",
+      "right": 740.40625
+    },
+    {
+      "tag": "svg",
+      "className": {},
+      "right": 662.984375
+    },
+    {
+      "tag": "path",
+      "className": {},
+      "right": 660.9552612304688
+    }
+  ],
+  "finished": "2026-12-08T20:05:31.123Z"
+}

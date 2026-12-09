@@ -1,0 +1,10 @@
+PASS Web health without worker
+PASS Public home and empty state
+page.waitForURL: Timeout 30000ms exceeded.
+=========================== logs ===========================
+waiting for navigation to "**/auth/login" until "load"
+============================================================
+    at /workspace/watchtube/tools/verification/browser-smoke.cjs:29:14 {
+  log: [],
+  name: 'TimeoutError'
+}

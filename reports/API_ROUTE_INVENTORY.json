@@ -1,0 +1,1304 @@
+[
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 170,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 174,
+    "router": "apiRouter",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 605,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 606,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 607,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/auth"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 608,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/channels"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 609,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/channels"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 610,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 611,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/analytics"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 612,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/feed"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 613,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/studio"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 614,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/studio"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 620,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/wallet"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 621,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/payments"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 622,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 623,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/founder"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 624,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/admin/invitations"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 625,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/admin/moderator-invitations"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 626,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/admin"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 627,
+    "router": "app",
+    "method": "GET",
+    "path": "/api/v1/platform/health"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 635,
+    "router": "app",
+    "method": "GET",
+    "path": "/api/v1/operational-overview"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 643,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/monetization"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 659,
+    "router": "app",
+    "method": "USE",
+    "path": "/api/v1/notifications"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 666,
+    "router": "apiRouter",
+    "method": "GET",
+    "path": "/videos"
+  },
+  {
+    "file": "apps/api/src/index.ts",
+    "line": 668,
+    "router": "apiRouter",
+    "method": "GET",
+    "path": "/videos/:id"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 58,
+    "router": "router",
+    "method": "GET",
+    "path": "/positions"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 68,
+    "router": "router",
+    "method": "GET",
+    "path": "/directory"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 85,
+    "router": "router",
+    "method": "POST",
+    "path": "/invitations"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 106,
+    "router": "router",
+    "method": "GET",
+    "path": "/invitations"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 116,
+    "router": "router",
+    "method": "POST",
+    "path": "/invitations/:id/revoke"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 126,
+    "router": "router",
+    "method": "POST",
+    "path": "/invitations/:id/resend"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 136,
+    "router": "router",
+    "method": "POST",
+    "path": "/positions/:positionNumber/suspend"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 148,
+    "router": "router",
+    "method": "POST",
+    "path": "/positions/:positionNumber/restore"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 159,
+    "router": "router",
+    "method": "POST",
+    "path": "/positions/:positionNumber/revoke"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 170,
+    "router": "router",
+    "method": "POST",
+    "path": "/positions/:positionNumber/sessions/revoke"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 180,
+    "router": "router",
+    "method": "POST",
+    "path": "/positions/:positionNumber/password-reset"
+  },
+  {
+    "file": "apps/api/src/routes/admin-management.route.ts",
+    "line": 209,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/positions/:positionNumber/permissions"
+  },
+  {
+    "file": "apps/api/src/routes/admin-users.route.ts",
+    "line": 28,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/admin-users.route.ts",
+    "line": 115,
+    "router": "router",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "apps/api/src/routes/admin-users.route.ts",
+    "line": 201,
+    "router": "router",
+    "method": "POST",
+    "path": "/:id/suspend"
+  },
+  {
+    "file": "apps/api/src/routes/admin-users.route.ts",
+    "line": 311,
+    "router": "router",
+    "method": "POST",
+    "path": "/:id/reinstate"
+  },
+  {
+    "file": "apps/api/src/routes/admin-users.route.ts",
+    "line": 400,
+    "router": "router",
+    "method": "GET",
+    "path": "/:id/strikes"
+  },
+  {
+    "file": "apps/api/src/routes/admin-users.route.ts",
+    "line": 422,
+    "router": "router",
+    "method": "GET",
+    "path": "/:id/reports"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 36,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/users"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 37,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/management/moderators"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 38,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/management"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 39,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/cases"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 40,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/approvals"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 41,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 44,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/monetization"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 120,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/moderation"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 122,
+    "router": "adminRouter",
+    "method": "GET",
+    "path": "/reports"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 149,
+    "router": "adminRouter",
+    "method": "PATCH",
+    "path": "/reports/:id"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 197,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/wtpp/applications"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 248,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/wtpp/oversight"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 250,
+    "router": "adminRouter",
+    "method": "USE",
+    "path": "/wtpp/applications"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 254,
+    "router": "adminRouter",
+    "method": "GET",
+    "path": "/copyright/claims"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 272,
+    "router": "adminRouter",
+    "method": "GET",
+    "path": "/copyright/escrows"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 313,
+    "router": "adminRouter",
+    "method": "GET",
+    "path": "/copyright/escrows/:escrowHoldId/history"
+  },
+  {
+    "file": "apps/api/src/routes/admin.route.ts",
+    "line": 339,
+    "router": "adminRouter",
+    "method": "PATCH",
+    "path": "/copyright/claims/:id"
+  },
+  {
+    "file": "apps/api/src/routes/analytics.route.ts",
+    "line": 104,
+    "router": "router",
+    "method": "GET",
+    "path": "/history/:videoId"
+  },
+  {
+    "file": "apps/api/src/routes/analytics.route.ts",
+    "line": 123,
+    "router": "router",
+    "method": "POST",
+    "path": "/telemetry"
+  },
+  {
+    "file": "apps/api/src/routes/approval-requests.route.ts",
+    "line": 15,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/approval-requests.route.ts",
+    "line": 42,
+    "router": "router",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/approval-requests.route.ts",
+    "line": 65,
+    "router": "router",
+    "method": "POST",
+    "path": "/:id/review"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 50,
+    "router": "router",
+    "method": "POST",
+    "path": "/register"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 83,
+    "router": "router",
+    "method": "POST",
+    "path": "/login"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 172,
+    "router": "router",
+    "method": "POST",
+    "path": "/logout"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 218,
+    "router": "router",
+    "method": "GET",
+    "path": "/me"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 308,
+    "router": "router",
+    "method": "POST",
+    "path": "/password-reset/request"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 357,
+    "router": "router",
+    "method": "POST",
+    "path": "/password-reset/confirm"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 425,
+    "router": "router",
+    "method": "POST",
+    "path": "/email-verification/request"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 466,
+    "router": "router",
+    "method": "POST",
+    "path": "/email-verification/confirm"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 499,
+    "router": "router",
+    "method": "GET",
+    "path": "/sessions"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 532,
+    "router": "router",
+    "method": "POST",
+    "path": "/sessions/:sessionId/revoke"
+  },
+  {
+    "file": "apps/api/src/routes/auth.route.ts",
+    "line": 563,
+    "router": "router",
+    "method": "POST",
+    "path": "/change-password"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 25,
+    "router": "router",
+    "method": "GET",
+    "path": "/ceo/overview"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 35,
+    "router": "router",
+    "method": "GET",
+    "path": "/ceo/admin-oversight"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 45,
+    "router": "router",
+    "method": "GET",
+    "path": "/ceo/financial-intelligence"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 55,
+    "router": "router",
+    "method": "GET",
+    "path": "/platform/health"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 65,
+    "router": "router",
+    "method": "GET",
+    "path": "/operational-overview"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 113,
+    "router": "router",
+    "method": "GET",
+    "path": "/staff/workload"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 123,
+    "router": "router",
+    "method": "GET",
+    "path": "/staff/my-activity"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 150,
+    "router": "router",
+    "method": "GET",
+    "path": "/payments/summary"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 160,
+    "router": "router",
+    "method": "GET",
+    "path": "/security/access-monitoring"
+  },
+  {
+    "file": "apps/api/src/routes/ceo-dashboard.route.ts",
+    "line": 171,
+    "router": "router",
+    "method": "GET",
+    "path": "/audit-logs"
+  },
+  {
+    "file": "apps/api/src/routes/channel.route.ts",
+    "line": 95,
+    "router": "router",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/channel.route.ts",
+    "line": 136,
+    "router": "router",
+    "method": "GET",
+    "path": "/:channelId/settings"
+  },
+  {
+    "file": "apps/api/src/routes/channel.route.ts",
+    "line": 158,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/:channelId/settings"
+  },
+  {
+    "file": "apps/api/src/routes/channel.route.ts",
+    "line": 204,
+    "router": "router",
+    "method": "GET",
+    "path": "/:handle"
+  },
+  {
+    "file": "apps/api/src/routes/feed.route.ts",
+    "line": 254,
+    "router": "feedRouter",
+    "method": "GET",
+    "path": "/for-you"
+  },
+  {
+    "file": "apps/api/src/routes/feed.route.ts",
+    "line": 270,
+    "router": "feedRouter",
+    "method": "GET",
+    "path": "/search"
+  },
+  {
+    "file": "apps/api/src/routes/feed.route.ts",
+    "line": 337,
+    "router": "feedRouter",
+    "method": "GET",
+    "path": "/trending"
+  },
+  {
+    "file": "apps/api/src/routes/feed.route.ts",
+    "line": 375,
+    "router": "feedRouter",
+    "method": "GET",
+    "path": "/shorts"
+  },
+  {
+    "file": "apps/api/src/routes/founder.route.ts",
+    "line": 93,
+    "router": "router",
+    "method": "GET",
+    "path": "/auth/status"
+  },
+  {
+    "file": "apps/api/src/routes/founder.route.ts",
+    "line": 116,
+    "router": "router",
+    "method": "POST",
+    "path": "/setup"
+  },
+  {
+    "file": "apps/api/src/routes/founder.route.ts",
+    "line": 216,
+    "router": "router",
+    "method": "POST",
+    "path": "/auth/login"
+  },
+  {
+    "file": "apps/api/src/routes/founder.route.ts",
+    "line": 326,
+    "router": "router",
+    "method": "POST",
+    "path": "/auth/logout"
+  },
+  {
+    "file": "apps/api/src/routes/health.route.ts",
+    "line": 13,
+    "router": "router",
+    "method": "GET",
+    "path": "/health"
+  },
+  {
+    "file": "apps/api/src/routes/health.route.ts",
+    "line": 17,
+    "router": "router",
+    "method": "GET",
+    "path": "/ready"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 169,
+    "router": "router",
+    "method": "GET",
+    "path": "/feed/subscriptions"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 228,
+    "router": "router",
+    "method": "GET",
+    "path": "/videos/:id/like-status"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 248,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/like"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 276,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/not-interested"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 312,
+    "router": "router",
+    "method": "POST",
+    "path": "/channels/:id/subscribe"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 333,
+    "router": "router",
+    "method": "GET",
+    "path": "/channels/:id/subscription-status"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 349,
+    "router": "router",
+    "method": "GET",
+    "path": "/videos/:id/comments"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 378,
+    "router": "router",
+    "method": "GET",
+    "path": "/comments/:id/replies"
+  },
+  {
+    "file": "apps/api/src/routes/interaction.route.ts",
+    "line": 392,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/comments"
+  },
+  {
+    "file": "apps/api/src/routes/invitation-public.route.ts",
+    "line": 20,
+    "router": "router",
+    "method": "GET",
+    "path": "/verify/:token"
+  },
+  {
+    "file": "apps/api/src/routes/invitation-public.route.ts",
+    "line": 50,
+    "router": "router",
+    "method": "POST",
+    "path": "/accept"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-invitation-public.route.ts",
+    "line": 53,
+    "router": "router",
+    "method": "GET",
+    "path": "/verify/:token"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-invitation-public.route.ts",
+    "line": 67,
+    "router": "router",
+    "method": "POST",
+    "path": "/accept"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 65,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 84,
+    "router": "router",
+    "method": "POST",
+    "path": "/invitations"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 104,
+    "router": "router",
+    "method": "POST",
+    "path": "/invitations/:id/resend"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 120,
+    "router": "router",
+    "method": "POST",
+    "path": "/invitations/:id/revoke"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 132,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/:userId/assignment"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 148,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/:userId/permissions"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 163,
+    "router": "router",
+    "method": "PUT",
+    "path": "/:userId/workload"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 178,
+    "router": "router",
+    "method": "POST",
+    "path": "/:userId/suspend"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 191,
+    "router": "router",
+    "method": "POST",
+    "path": "/:userId/restore"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 201,
+    "router": "router",
+    "method": "POST",
+    "path": "/:userId/sessions/revoke"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 211,
+    "router": "router",
+    "method": "POST",
+    "path": "/:userId/revoke"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-management.route.ts",
+    "line": 224,
+    "router": "router",
+    "method": "GET",
+    "path": "/:userId/audit"
+  },
+  {
+    "file": "apps/api/src/routes/moderator-moderation.route.ts",
+    "line": 28,
+    "router": "router",
+    "method": "GET",
+    "path": "/reports"
+  },
+  {
+    "file": "apps/api/src/routes/monetization.route.ts",
+    "line": 168,
+    "router": "router",
+    "method": "POST",
+    "path": "/decision"
+  },
+  {
+    "file": "apps/api/src/routes/monetization.route.ts",
+    "line": 580,
+    "router": "router",
+    "method": "GET",
+    "path": "/config"
+  },
+  {
+    "file": "apps/api/src/routes/notifications.route.ts",
+    "line": 47,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/notifications.route.ts",
+    "line": 65,
+    "router": "router",
+    "method": "GET",
+    "path": "/preferences"
+  },
+  {
+    "file": "apps/api/src/routes/notifications.route.ts",
+    "line": 77,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/preferences"
+  },
+  {
+    "file": "apps/api/src/routes/notifications.route.ts",
+    "line": 100,
+    "router": "router",
+    "method": "GET",
+    "path": "/unread-count"
+  },
+  {
+    "file": "apps/api/src/routes/notifications.route.ts",
+    "line": 112,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/:id/read"
+  },
+  {
+    "file": "apps/api/src/routes/notifications.route.ts",
+    "line": 134,
+    "router": "router",
+    "method": "POST",
+    "path": "/read-all"
+  },
+  {
+    "file": "apps/api/src/routes/payments.route.ts",
+    "line": 51,
+    "router": "router",
+    "method": "GET",
+    "path": "/providers/status"
+  },
+  {
+    "file": "apps/api/src/routes/payments.route.ts",
+    "line": 59,
+    "router": "router",
+    "method": "POST",
+    "path": "/initiate"
+  },
+  {
+    "file": "apps/api/src/routes/payments.route.ts",
+    "line": 129,
+    "router": "router",
+    "method": "GET",
+    "path": "/:transactionId/status"
+  },
+  {
+    "file": "apps/api/src/routes/payments.route.ts",
+    "line": 159,
+    "router": "router",
+    "method": "POST",
+    "path": "/webhooks/:provider"
+  },
+  {
+    "file": "apps/api/src/routes/payments.route.ts",
+    "line": 201,
+    "router": "router",
+    "method": "POST",
+    "path": "/:transactionId/reconcile"
+  },
+  {
+    "file": "apps/api/src/routes/payments.route.ts",
+    "line": 227,
+    "router": "router",
+    "method": "POST",
+    "path": "/:transactionId/refund"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 281,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 423,
+    "router": "router",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 424,
+    "router": "router",
+    "method": "POST",
+    "path": "/import"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 427,
+    "router": "router",
+    "method": "GET",
+    "path": "/:settlementId"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 441,
+    "router": "router",
+    "method": "GET",
+    "path": "/:settlementId/history"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 461,
+    "router": "router",
+    "method": "POST",
+    "path": "/:settlementId/confirm"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 488,
+    "router": "router",
+    "method": "POST",
+    "path": "/:settlementId/revision"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 515,
+    "router": "router",
+    "method": "POST",
+    "path": "/:settlementId/receipt"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 542,
+    "router": "router",
+    "method": "POST",
+    "path": "/:settlementId/reconcile"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 583,
+    "router": "router",
+    "method": "POST",
+    "path": "/:settlementId/allocation-ready"
+  },
+  {
+    "file": "apps/api/src/routes/settlements.route.ts",
+    "line": 615,
+    "router": "router",
+    "method": "POST",
+    "path": "/:settlementId/allocate"
+  },
+  {
+    "file": "apps/api/src/routes/shorts-monetization-admin.route.ts",
+    "line": 67,
+    "router": "router",
+    "method": "GET",
+    "path": "/shorts-rate"
+  },
+  {
+    "file": "apps/api/src/routes/shorts-monetization-admin.route.ts",
+    "line": 87,
+    "router": "router",
+    "method": "PUT",
+    "path": "/shorts-rate"
+  },
+  {
+    "file": "apps/api/src/routes/studio.route.ts",
+    "line": 78,
+    "router": "router",
+    "method": "GET",
+    "path": "/analytics"
+  },
+  {
+    "file": "apps/api/src/routes/support-cases.route.ts",
+    "line": 18,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/support-cases.route.ts",
+    "line": 71,
+    "router": "router",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/support-cases.route.ts",
+    "line": 89,
+    "router": "router",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "apps/api/src/routes/support-cases.route.ts",
+    "line": 108,
+    "router": "router",
+    "method": "POST",
+    "path": "/:id/assign"
+  },
+  {
+    "file": "apps/api/src/routes/support-cases.route.ts",
+    "line": 133,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/:id/status"
+  },
+  {
+    "file": "apps/api/src/routes/support-cases.route.ts",
+    "line": 156,
+    "router": "router",
+    "method": "POST",
+    "path": "/:id/escalate"
+  },
+  {
+    "file": "apps/api/src/routes/support-cases.route.ts",
+    "line": 180,
+    "router": "router",
+    "method": "POST",
+    "path": "/:id/notes"
+  },
+  {
+    "file": "apps/api/src/routes/trust.route.ts",
+    "line": 47,
+    "router": "router",
+    "method": "GET",
+    "path": "/wtpp/status"
+  },
+  {
+    "file": "apps/api/src/routes/trust.route.ts",
+    "line": 75,
+    "router": "router",
+    "method": "POST",
+    "path": "/wtpp/apply"
+  },
+  {
+    "file": "apps/api/src/routes/trust.route.ts",
+    "line": 143,
+    "router": "trustRouter",
+    "method": "POST",
+    "path": "/reports"
+  },
+  {
+    "file": "apps/api/src/routes/trust.route.ts",
+    "line": 168,
+    "router": "trustRouter",
+    "method": "POST",
+    "path": "/copyright/claims"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 326,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/drafts"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 355,
+    "router": "router",
+    "method": "GET",
+    "path": "/videos/mine"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 394,
+    "router": "router",
+    "method": "GET",
+    "path": "/videos/:id([0-9a-fA-F-]+)"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 451,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/videos/:id"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 530,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/upload-intent"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 612,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/upload-url"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 659,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/verify-upload"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 824,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/thumbnail-upload-intent"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 866,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/thumbnail-confirmation"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 919,
+    "router": "router",
+    "method": "POST",
+    "path": "/videos/:id/publish"
+  },
+  {
+    "file": "apps/api/src/routes/video-upload.route.ts",
+    "line": 1002,
+    "router": "router",
+    "method": "GET",
+    "path": "/videos/:id/upload-status"
+  },
+  {
+    "file": "apps/api/src/routes/wallet.route.ts",
+    "line": 58,
+    "router": "router",
+    "method": "POST",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/wallet.route.ts",
+    "line": 224,
+    "router": "router",
+    "method": "POST",
+    "path": "/webhooks/:provider"
+  },
+  {
+    "file": "apps/api/src/routes/wallet.route.ts",
+    "line": 549,
+    "router": "router",
+    "method": "GET",
+    "path": "/balance"
+  },
+  {
+    "file": "apps/api/src/routes/wallet.route.ts",
+    "line": 628,
+    "router": "router",
+    "method": "GET",
+    "path": "/ledger"
+  },
+  {
+    "file": "apps/api/src/routes/wallet.route.ts",
+    "line": 1036,
+    "router": "walletRouter",
+    "method": "USE",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/wtpp-applications.route.ts",
+    "line": 32,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/wtpp-applications.route.ts",
+    "line": 53,
+    "router": "router",
+    "method": "GET",
+    "path": "/:id"
+  },
+  {
+    "file": "apps/api/src/routes/wtpp-oversight.route.ts",
+    "line": 45,
+    "router": "router",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "apps/api/src/routes/wtpp-oversight.route.ts",
+    "line": 59,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/:id/decision"
+  },
+  {
+    "file": "apps/api/src/routes/wtpp-review.route.ts",
+    "line": 40,
+    "router": "router",
+    "method": "PATCH",
+    "path": "/:id"
+  }
+]

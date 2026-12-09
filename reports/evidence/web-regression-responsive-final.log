@@ -1,0 +1,745 @@
+
+> @watchtube/web@0.0.0 test /workspace/watchtube/apps/web
+> tsc -p tsconfig.test.json && node --test dist-test/tests/videoUploadWorkflow.test.js dist-test/tests/channelImageUpload.test.js dist-test/tests/studioApi.test.js tests/viteProxy.integration.test.mjs tests/communityFeedback.test.mjs tests/apiAvailability.test.mjs tests/apiClient.test.mjs tests/creatorStudioNavigation.test.mjs tests/monetizationPresentation.test.mjs tests/viewerState.test.mjs tests/discoveryPages.test.mjs tests/authSession.test.mjs tests/adminPortal.test.mjs tests/viewerPlayback.test.mjs tests/playerAdvertising.test.mjs tests/displayAndInFeedAds.test.mjs tests/creatorStudioUpload.test.mjs tests/vercelRouting.test.mjs tests/staffPortals.test.mjs tests/founderAccess.test.mjs tests/multiCurrencyUi.test.mjs tests/creatorFinancialDashboard.test.mjs tests/productReadiness.test.mjs
+
+TAP version 13
+# Subtest: channel image workflow uploads before it confirms and returns only the server result
+ok 1 - channel image workflow uploads before it confirms and returns only the server result
+  ---
+  duration_ms: 3.345461
+  type: 'test'
+  ...
+# Subtest: upload failures do not confirm, and confirmation failures retain the ticket for retry
+ok 2 - upload failures do not confirm, and confirmation failures retain the ticket for retry
+  ---
+  duration_ms: 1.499739
+  type: 'test'
+  ...
+# Subtest: upload network failures identify storage instead of blaming the API
+ok 3 - upload network failures identify storage instead of blaming the API
+  ---
+  duration_ms: 0.666926
+  type: 'test'
+  ...
+# Subtest: upload intent shows safe storage configuration errors returned by the API
+ok 4 - upload intent shows safe storage configuration errors returned by the API
+  ---
+  duration_ms: 0.311172
+  type: 'test'
+  ...
+# Subtest: Studio comment page validation accepts zero-comment empty results and rejects zero pages when total is positive
+ok 5 - Studio comment page validation accepts zero-comment empty results and rejects zero pages when total is positive
+  ---
+  duration_ms: 1.322366
+  type: 'test'
+  ...
+# Subtest: Studio analytics accepts recorded date-range metrics and an empty range
+ok 6 - Studio analytics accepts recorded date-range metrics and an empty range
+  ---
+  duration_ms: 0.478291
+  type: 'test'
+  ...
+# Subtest: Studio analytics rejects malformed periods and fabricated negative metrics
+ok 7 - Studio analytics rejects malformed periods and fabricated negative metrics
+  ---
+  duration_ms: 0.329602
+  type: 'test'
+  ...
+# Subtest: monetization status exposes manual review without eligibility thresholds
+ok 8 - monetization status exposes manual review without eligibility thresholds
+  ---
+  duration_ms: 0.340394
+  type: 'test'
+  ...
+# Subtest: channel image upload intent requires HTTPS for remote upload targets
+ok 9 - channel image upload intent requires HTTPS for remote upload targets
+  ---
+  duration_ms: 3.068587
+  type: 'test'
+  ...
+# Subtest: initial upload requests authorization, transfers the file, then verifies it
+ok 10 - initial upload requests authorization, transfers the file, then verifies it
+  ---
+  duration_ms: 2.691426
+  type: 'test'
+  ...
+# Subtest: failed transfer preserves the video ID and retry obtains a fresh URL
+ok 11 - failed transfer preserves the video ID and retry obtains a fresh URL
+  ---
+  duration_ms: 1.611523
+  type: 'test'
+  ...
+# Subtest: video upload handles ERR_NETWORK and surfaces explicit storage/CORS diagnostic message
+ok 12 - video upload handles ERR_NETWORK and surfaces explicit storage/CORS diagnostic message
+  ---
+  duration_ms: 0.65475
+  type: 'test'
+  ...
+# Subtest: direct upload errors distinguish storage network, permission, and throttling failures
+ok 13 - direct upload errors distinguish storage network, permission, and throttling failures
+  ---
+  duration_ms: 0.638508
+  type: 'test'
+  ...
+# Subtest: verification retry does not upload the file again
+ok 14 - verification retry does not upload the file again
+  ---
+  duration_ms: 0.550352
+  type: 'test'
+  ...
+# Subtest: failed authorization does not report an upload or create a video
+ok 15 - failed authorization does not report an upload or create a video
+  ---
+  duration_ms: 0.456674
+  type: 'test'
+  ...
+# Subtest: upload validation rejects unsafe file metadata
+ok 16 - upload validation rejects unsafe file metadata
+  ---
+  duration_ms: 0.649761
+  type: 'test'
+  ...
+# Subtest: Short upload validation enforces size, duration, and portrait aspect ratio
+ok 17 - Short upload validation enforces size, duration, and portrait aspect ratio
+  ---
+  duration_ms: 0.409717
+  type: 'test'
+  ...
+# Subtest: upload title is normalized and bounded
+ok 18 - upload title is normalized and bounded
+  ---
+  duration_ms: 0.766877
+  type: 'test'
+  ...
+# Subtest: progress callbacks clamp values to the visible 0-100 range
+ok 19 - progress callbacks clamp values to the visible 0-100 range
+  ---
+  duration_ms: 0.734718
+  type: 'test'
+  ...
+# Subtest: thumbnail validation enforces supported image types, maximum size, and minimum dimensions
+ok 20 - thumbnail validation enforces supported image types, maximum size, and minimum dimensions
+  ---
+  duration_ms: 0.642151
+  type: 'test'
+  ...
+# 8:05:35 PM [vite] (client) [optimizer] scanning dependencies...
+# Subtest: isAuthUser accepts SUPER_ADMIN and ADMIN partner accounts with position metadata
+ok 21 - isAuthUser accepts SUPER_ADMIN and ADMIN partner accounts with position metadata
+  ---
+  duration_ms: 1396.705317
+  type: 'test'
+  ...
+# 8:05:37 PM [vite] (client) [optimizer] scanning dependencies...
+# 8:05:38 PM [vite] (client) [optimizer] bundling dependencies...
+# Subtest: AcceptInvitationPage renders securely with token validation and setup form
+ok 22 - AcceptInvitationPage renders securely with token validation and setup form
+  ---
+  duration_ms: 3321.261575
+  type: 'test'
+  ...
+# Subtest: AcceptInvitationPage displays error when token parameter is missing
+ok 23 - AcceptInvitationPage displays error when token parameter is missing
+  ---
+  duration_ms: 399.527623
+  type: 'test'
+  ...
+# Subtest: AdminDashboard renders shared operational queues and creator support hubs
+ok 24 - AdminDashboard renders shared operational queues and creator support hubs
+  ---
+  duration_ms: 923.549097
+  type: 'test'
+  ...
+# Subtest: AdminDashboard renders CEO-only controls when authenticated as SUPER_ADMIN
+ok 25 - AdminDashboard renders CEO-only controls when authenticated as SUPER_ADMIN
+  ---
+  duration_ms: 907.503275
+  type: 'test'
+  ...
+# Subtest: API errors distinguish unavailable services from route failures
+ok 26 - API errors distinguish unavailable services from route failures
+  ---
+  duration_ms: 1310.806652
+  type: 'test'
+  ...
+# Subtest: API base URL accepts a hostname or origin and normalizes to its origin
+ok 27 - API base URL accepts a hostname or origin and normalizes to its origin
+  ---
+  duration_ms: 1177.406401
+  type: 'test'
+  ...
+# Subtest: API base URL strips an optional /api/v1 suffix and trailing slashes
+ok 28 - API base URL strips an optional /api/v1 suffix and trailing slashes
+  ---
+  duration_ms: 182.832545
+  type: 'test'
+  ...
+# Subtest: API request paths keep a single /api/v1 prefix and preserve query parameters
+ok 29 - API request paths keep a single /api/v1 prefix and preserve query parameters
+  ---
+  duration_ms: 170.987699
+  type: 'test'
+  ...
+# Subtest: invalid API base URLs are rejected and missing production configuration is explicit
+ok 30 - invalid API base URLs are rejected and missing production configuration is explicit
+  ---
+  duration_ms: 95.017165
+  type: 'test'
+  ...
+# Subtest: current-user responses require a valid identity and channel profile
+ok 31 - current-user responses require a valid identity and channel profile
+  ---
+  duration_ms: 760.498926
+  type: 'test'
+  ...
+# Subtest: API requests keep cookie credentials and notify shared auth when sessions expire
+ok 32 - API requests keep cookie credentials and notify shared auth when sessions expire
+  ---
+  duration_ms: 277.363206
+  type: 'test'
+  ...
+# Subtest: authentication API calls match registration, session, reset, and verification contracts
+ok 33 - authentication API calls match registration, session, reset, and verification contracts
+  ---
+  duration_ms: 224.82371
+  type: 'test'
+  ...
+# Subtest: authentication API rejects malformed acknowledgements and verification payloads
+ok 34 - authentication API rejects malformed acknowledgements and verification payloads
+  ---
+  duration_ms: 137.056727
+  type: 'test'
+  ...
+# Subtest: web auth session lifecycle refreshes on foreground and clears local state after an API logout response
+ok 35 - web auth session lifecycle refreshes on foreground and clears local state after an API logout response
+  ---
+  duration_ms: 138.548337
+  type: 'test'
+  ...
+# Subtest: report modal uses the trust API contract and safe inline feedback
+ok 36 - report modal uses the trust API contract and safe inline feedback
+  ---
+  duration_ms: 9.980276
+  type: 'test'
+  ...
+# Subtest: channel page exposes the report modal for channel targets
+ok 37 - channel page exposes the report modal for channel targets
+  ---
+  duration_ms: 5.292442
+  type: 'test'
+  ...
+# Subtest: CreatorStudioWallet preserves underlying financial views without creator-facing section navigation
+ok 38 - CreatorStudioWallet preserves underlying financial views without creator-facing section navigation
+  ---
+  duration_ms: 2193.617638
+  type: 'test'
+  ...
+# Subtest: Phase 6D Studio UI exports CSV via authoritative endpoint and preserves CreatorStudio privacy contracts
+ok 39 - Phase 6D Studio UI exports CSV via authoritative endpoint and preserves CreatorStudio privacy contracts
+  ---
+  duration_ms: 94.711579
+  type: 'test'
+  ...
+# Subtest: Creator Studio desktop and mobile navigation contain only the five creator sections
+ok 40 - Creator Studio desktop and mobile navigation contain only the five creator sections
+  ---
+  duration_ms: 12.565214
+  type: 'test'
+  ...
+# Subtest: UploadModal implements complete draft creation, metadata editing, and publishing contracts
+ok 41 - UploadModal implements complete draft creation, metadata editing, and publishing contracts
+  ---
+  duration_ms: 13.842453
+  type: 'test'
+  ...
+# Subtest: UploadModal enforces accessible markup and responsive dialog layout
+ok 42 - UploadModal enforces accessible markup and responsive dialog layout
+  ---
+  duration_ms: 5.308219
+  type: 'test'
+  ...
+# Subtest: ContentPage integrates upload editor, draft editing, and auto-refresh on change
+ok 43 - ContentPage integrates upload editor, draft editing, and auto-refresh on change
+  ---
+  duration_ms: 7.379403
+  type: 'test'
+  ...
+# Subtest: Financial Privacy is strictly preserved across all Creator Studio pages
+ok 44 - Financial Privacy is strictly preserved across all Creator Studio pages
+  ---
+  duration_ms: 5.942187
+  type: 'test'
+  ...
+# Subtest: videoUploadWorkflow enforces asset limits for standard videos, Shorts, and thumbnails
+ok 45 - videoUploadWorkflow enforces asset limits for standard videos, Shorts, and thumbnails
+  ---
+  duration_ms: 3.185044
+  type: 'test'
+  ...
+# Subtest: UploadModal awaits custom thumbnail upload before verifying video upload and mirrors thumbnail validation errors
+ok 46 - UploadModal awaits custom thumbnail upload before verifying video upload and mirrors thumbnail validation errors
+  ---
+  duration_ms: 3.496037
+  type: 'test'
+  ...
+# Subtest: trending and search discovery pages render loading and empty-query states accessibly
+ok 47 - trending and search discovery pages render loading and empty-query states accessibly
+  ---
+  duration_ms: 1750.438869
+  type: 'test'
+  ...
+# Subtest: discovery result views render API-error retry and honest empty states
+ok 48 - discovery result views render API-error retry and honest empty states
+  ---
+  duration_ms: 336.872973
+  type: 'test'
+  ...
+# Subtest: discovery result views render real result types and page navigation affordances
+ok 49 - discovery result views render real result types and page navigation affordances
+  ---
+  duration_ms: 259.653317
+  type: 'test'
+  ...
+# Subtest: Responsive Display Ads & In-Feed Ad Placements Verification Suite
+    # Subtest: 1. Desktop display placement rendering: renders DisplayAdSidebar with creative, badge, and safe CTA
+    ok 1 - 1. Desktop display placement rendering: renders DisplayAdSidebar with creative, badge, and safe CTA
+      ---
+      duration_ms: 9.97463
+      type: 'test'
+      ...
+    # Subtest: 2. Responsive placement collapse: collapses cleanly to null on NO_FILL or error
+    ok 2 - 2. Responsive placement collapse: collapses cleanly to null on NO_FILL or error
+      ---
+      duration_ms: 1.036696
+      type: 'test'
+      ...
+    # Subtest: 3. In-feed advertisement rendering: NativeFeedAdCard structure and component contract
+    ok 3 - 3. In-feed advertisement rendering: NativeFeedAdCard structure and component contract
+      ---
+      duration_ms: 1.570257
+      type: 'test'
+      ...
+    # Subtest: 4. Clear Sponsored/Advertisement identification: distinguishes ads from organic videos
+    ok 4 - 4. Clear Sponsored/Advertisement identification: distinguishes ads from organic videos
+      ---
+      duration_ms: 6.950928
+      type: 'test'
+      ...
+    # Subtest: 5. NO_FILL handling: returns clean null without throwing or leaving empty space
+    ok 5 - 5. NO_FILL handling: returns clean null without throwing or leaving empty space
+      ---
+      duration_ms: 0.436063
+      type: 'test'
+      ...
+    # Subtest: 6. Ad decision endpoint failure: HTTP error or timeout fails open cleanly
+    ok 6 - 6. Ad decision endpoint failure: HTTP error or timeout fails open cleanly
+      ---
+      duration_ms: 0.594783
+      type: 'test'
+      ...
+    # Subtest: 7. Invalid creative and unsafe URLs: javascript: and data: URLs are strictly rejected
+    ok 7 - 7. Invalid creative and unsafe URLs: javascript: and data: URLs are strictly rejected
+      ---
+      duration_ms: 0.444049
+      type: 'test'
+      ...
+    # Subtest: 8. Duplicate placement prevention: duplicate ad IDs in the same feed are prevented
+    ok 8 - 8. Duplicate placement prevention: duplicate ad IDs in the same feed are prevented
+      ---
+      duration_ms: 0.524214
+      type: 'test'
+      ...
+    # Subtest: 9. Correct impression and click telemetry: lifecycle sequence and click protection
+    ok 9 - 9. Correct impression and click telemetry: lifecycle sequence and click protection
+      ---
+      duration_ms: 1.883869
+      type: 'test'
+      ...
+    # Subtest: 10. Telemetry endpoint failure without content failure: errors caught silently
+    ok 10 - 10. Telemetry endpoint failure without content failure: errors caught silently
+      ---
+      duration_ms: 0.88516
+      type: 'test'
+      ...
+    # Subtest: 11. Organic video ordering and pagination preservation: feed pagination and rankings remain intact
+    ok 11 - 11. Organic video ordering and pagination preservation: feed pagination and rankings remain intact
+      ---
+      duration_ms: 181.472079
+      type: 'test'
+      ...
+    # Subtest: 12. Signed-out and signed-in viewer behavior: decision succeeds without requiring auth credentials
+    ok 12 - 12. Signed-out and signed-in viewer behavior: decision succeeds without requiring auth credentials
+      ---
+      duration_ms: 0.345027
+      type: 'test'
+      ...
+    # Subtest: 13. Mobile and tablet layout behavior: responsive grid classes and aspect-ratio styling
+    ok 13 - 13. Mobile and tablet layout behavior: responsive grid classes and aspect-ratio styling
+      ---
+      duration_ms: 0.827891
+      type: 'test'
+      ...
+    # Subtest: 14. Accessibility and keyboard interactions: proper aria attributes, safe link rel, and stopPropagation
+    ok 14 - 14. Accessibility and keyboard interactions: proper aria attributes, safe link rel, and stopPropagation
+      ---
+      duration_ms: 1.9825
+      type: 'test'
+      ...
+    1..14
+ok 50 - Responsive Display Ads & In-Feed Ad Placements Verification Suite
+  ---
+  duration_ms: 1992.912995
+  type: 'test'
+  ...
+# Subtest: Founder private route uses the dedicated entry gate instead of ordinary RequireAuth
+ok 51 - Founder private route uses the dedicated entry gate instead of ordinary RequireAuth
+  ---
+  duration_ms: 9.68313
+  type: 'test'
+  ...
+# Subtest: FounderEntry isolates dedicated setup and login from the ordinary auth API
+ok 52 - FounderEntry isolates dedicated setup and login from the ordinary auth API
+  ---
+  duration_ms: 4.061118
+  type: 'test'
+  ...
+# Subtest: FounderEntry denies an authenticated non-founder before rendering the portal
+ok 53 - FounderEntry denies an authenticated non-founder before rendering the portal
+  ---
+  duration_ms: 3166.750856
+  type: 'test'
+  ...
+# Subtest: Founder portal includes real WTP oversight, account security, and visible sign-out
+ok 54 - Founder portal includes real WTP oversight, account security, and visible sign-out
+  ---
+  duration_ms: 3.710139
+  type: 'test'
+  ...
+# Subtest: WTP oversight uses the Founder decision endpoint and presence-only identity flags
+ok 55 - WTP oversight uses the Founder decision endpoint and presence-only identity flags
+  ---
+  duration_ms: 2.70265
+  type: 'test'
+  ...
+# Subtest: Partner operations use the supported WTP/report contracts and limited assignment directory
+ok 56 - Partner operations use the supported WTP/report contracts and limited assignment directory
+  ---
+  duration_ms: 3.58121
+  type: 'test'
+  ...
+# Subtest: Partner position editor cannot offer financial permissions
+ok 57 - Partner position editor cannot offer financial permissions
+  ---
+  duration_ms: 3.387043
+  type: 'test'
+  ...
+# Subtest: Monetization explains manual review without promising approval or inventing thresholds
+ok 58 - Monetization explains manual review without promising approval or inventing thresholds
+  ---
+  duration_ms: 13.665294
+  type: 'test'
+  ...
+# Subtest: Monetization uses verified earnings only and clearly states financial availability limits
+ok 59 - Monetization uses verified earnings only and clearly states financial availability limits
+  ---
+  duration_ms: 6.045356
+  type: 'test'
+  ...
+# Subtest: formatMinorUnits formats all 11 supported ISO 4217 currencies with exact BigInt scaling
+ok 60 - formatMinorUnits formats all 11 supported ISO 4217 currencies with exact BigInt scaling
+  ---
+  duration_ms: 769.823561
+  type: 'test'
+  ...
+# Subtest: Multi-currency UI components render without hardcoded policy percentages or currency leaks
+ok 61 - Multi-currency UI components render without hardcoded policy percentages or currency leaks
+  ---
+  duration_ms: 1719.847792
+  type: 'test'
+  ...
+# Subtest: Video Player Advertising, VAST & Fail-Open Verification Suite
+    # Subtest: Security: isValidSafeUrl enforces safe web protocols and rejects unsafe schemes
+    ok 1 - Security: isValidSafeUrl enforces safe web protocols and rejects unsafe schemes
+      ---
+      duration_ms: 1.078923
+      type: 'test'
+      ...
+    # Subtest: VAST Parser: duration and skip offset parsing
+    ok 2 - VAST Parser: duration and skip offset parsing
+      ---
+      duration_ms: 0.942629
+      type: 'test'
+      ...
+    # Subtest: 1. Valid pre-roll creative: parses VAST 3.0 Linear ad with media and companion banner
+    ok 3 - 1. Valid pre-roll creative: parses VAST 3.0 Linear ad with media and companion banner
+      ---
+      duration_ms: 2.414441
+      type: 'test'
+      ...
+    # Subtest: 2. No-fill response: handling returns clean null without throwing
+    ok 4 - 2. No-fill response: handling returns clean null without throwing
+      ---
+      duration_ms: 0.230812
+      type: 'test'
+      ...
+    # Subtest: 3. Ad decision HTTP error & fail-open resilience
+    ok 5 - 3. Ad decision HTTP error & fail-open resilience
+      ---
+      duration_ms: 0.381042
+      type: 'test'
+      ...
+    # Subtest: 4. Ad request timeout: bounded timeout ensures fail-open transition
+    ok 6 - 4. Ad request timeout: bounded timeout ensures fail-open transition
+      ---
+      duration_ms: 50.995979
+      type: 'test'
+      ...
+    # Subtest: 5. Invalid VAST response: malformed XML or VAST <Error> tags fail open cleanly
+    ok 7 - 5. Invalid VAST response: malformed XML or VAST <Error> tags fail open cleanly
+      ---
+      duration_ms: 0.670578
+      type: 'test'
+      ...
+    # Subtest: 6. Invalid media URL: unsafe schemes (javascript:, data:) are rejected
+    ok 8 - 6. Invalid media URL: unsafe schemes (javascript:, data:) are rejected
+      ---
+      duration_ms: 0.432432
+      type: 'test'
+      ...
+    # Subtest: 7. Ad media loading failure: triggers error telemetry and transitions to primary video
+    ok 9 - 7. Ad media loading failure: triggers error telemetry and transitions to primary video
+      ---
+      duration_ms: 1.194137
+      type: 'test'
+      ...
+    # Subtest: 8. Ad media playback failure: triggers error telemetry without double dispatch
+    ok 10 - 8. Ad media playback failure: triggers error telemetry without double dispatch
+      ---
+      duration_ms: 0.612592
+      type: 'test'
+      ...
+    # Subtest: 9. Correct skip countdown and skip behavior
+    ok 11 - 9. Correct skip countdown and skip behavior
+      ---
+      duration_ms: 0.368096
+      type: 'test'
+      ...
+    # Subtest: 10. Correct quartile event timing at 25%, 50%, 75%
+    ok 12 - 10. Correct quartile event timing at 25%, 50%, 75%
+      ---
+      duration_ms: 0.478403
+      type: 'test'
+      ...
+    # Subtest: 11. Duplicate event prevention: milestones are dispatched strictly once per session
+    ok 13 - 11. Duplicate event prevention: milestones are dispatched strictly once per session
+      ---
+      duration_ms: 0.266477
+      type: 'test'
+      ...
+    # Subtest: 12. Telemetry endpoint failure: silently caught and does not block viewer playback
+    ok 14 - 12. Telemetry endpoint failure: silently caught and does not block viewer playback
+      ---
+      duration_ms: 0.361116
+      type: 'test'
+      ...
+    # Subtest: 13. Viewer navigation during ad loading: abort signal terminates flow cleanly
+    ok 15 - 13. Viewer navigation during ad loading: abort signal terminates flow cleanly
+      ---
+      duration_ms: 0.264613
+      type: 'test'
+      ...
+    # Subtest: 14. Player unmount cleanup: resources and intervals are terminated
+    ok 16 - 14. Player unmount cleanup: resources and intervals are terminated
+      ---
+      duration_ms: 0.205728
+      type: 'test'
+      ...
+    # Subtest: 15. Primary video starts exactly once on every fail-open path
+    ok 17 - 15. Primary video starts exactly once on every fail-open path
+      ---
+      duration_ms: 0.207131
+      type: 'test'
+      ...
+    # Subtest: 16. Normal playback without advertising: when videoId is omitted, no ad request is made
+    ok 18 - 16. Normal playback without advertising: when videoId is omitted, no ad request is made
+      ---
+      duration_ms: 0.136738
+      type: 'test'
+      ...
+    1..18
+ok 62 - Video Player Advertising, VAST & Fail-Open Verification Suite
+  ---
+  duration_ms: 1184.484131
+  type: 'test'
+  ...
+# Subtest: unknown routes render an honest 404 page with recovery links
+ok 63 - unknown routes render an honest 404 page with recovery links
+  ---
+  duration_ms: 1068.080642
+  type: 'test'
+  ...
+# Subtest: discovery pagination is hidden when only one page of results exists
+ok 64 - discovery pagination is hidden when only one page of results exists
+  ---
+  duration_ms: 717.879553
+  type: 'test'
+  ...
+# Subtest: Creator Studio header opens the upload workflow for the active channel
+ok 65 - Creator Studio header opens the upload workflow for the active channel
+  ---
+  duration_ms: 7.751257
+  type: 'test'
+  ...
+# Subtest: Shorts wheel and keyboard navigation do not hijack comment scrolling
+ok 66 - Shorts wheel and keyboard navigation do not hijack comment scrolling
+  ---
+  duration_ms: 5.178636
+  type: 'test'
+  ...
+# Subtest: dark surfaces use neutral near-black tokens with blue/cyan accents
+ok 67 - dark surfaces use neutral near-black tokens with blue/cyan accents
+  ---
+  duration_ms: 4.607195
+  type: 'test'
+  ...
+# Subtest: staff portals provide confirmation, pending, and success feedback states
+ok 68 - staff portals provide confirmation, pending, and success feedback states
+  ---
+  duration_ms: 6.214417
+  type: 'test'
+  ...
+# Subtest: one-channel account presents its channel without a switching control
+ok 69 - one-channel account presents its channel without a switching control
+  ---
+  duration_ms: 3.357693
+  type: 'test'
+  ...
+# Subtest: FounderPortal renders all 16 required executive and founder-exclusive sections for SUPER_ADMIN
+ok 70 - FounderPortal renders all 16 required executive and founder-exclusive sections for SUPER_ADMIN
+  ---
+  duration_ms: 2416.378374
+  type: 'test'
+  ...
+# Subtest: PartnerAdminPortal renders all 9 required operational sections for partner ADMIN
+ok 71 - PartnerAdminPortal renders all 9 required operational sections for partner ADMIN
+  ---
+  duration_ms: 259.033798
+  type: 'test'
+  ...
+# Subtest: ModeratorPortal renders the active assignment and scoped report queue
+ok 72 - ModeratorPortal renders the active assignment and scoped report queue
+  ---
+  duration_ms: 249.832339
+  type: 'test'
+  ...
+# Subtest: Founder portal exposes moderator lifecycle separately from the fixed ADMIN positions
+ok 73 - Founder portal exposes moderator lifecycle separately from the fixed ADMIN positions
+  ---
+  duration_ms: 4.249417
+  type: 'test'
+  ...
+# Subtest: Founder partner management exposes reset and session controls without password fields
+ok 74 - Founder partner management exposes reset and session controls without password fields
+  ---
+  duration_ms: 3.118796
+  type: 'test'
+  ...
+# Subtest: AdminEntryGate blocks unauthorized users with safe non-revealing message
+ok 75 - AdminEntryGate blocks unauthorized users with safe non-revealing message
+  ---
+  duration_ms: 125.363454
+  type: 'test'
+  ...
+# Subtest: CreatorOperationalLookup renders operational standing and payment escalation callout without wallet balances
+ok 76 - CreatorOperationalLookup renders operational standing and payment escalation callout without wallet balances
+  ---
+  duration_ms: 122.301785
+  type: 'test'
+  ...
+# Subtest: apps/web/vercel.json specifies valid schema and SPA rewrite rules
+ok 77 - apps/web/vercel.json specifies valid schema and SPA rewrite rules
+  ---
+  duration_ms: 1.645376
+  type: 'test'
+  ...
+# Subtest: vercel.json routing rules match client routes and preserve api routes
+ok 78 - vercel.json routing rules match client routes and preserve api routes
+  ---
+  duration_ms: 0.804746
+  type: 'test'
+  ...
+# Subtest: WatchPage implements comment replies, optimistic reactions with rollback, and report modals
+ok 79 - WatchPage implements comment replies, optimistic reactions with rollback, and report modals
+  ---
+  duration_ms: 11.806415
+  type: 'test'
+  ...
+# Subtest: VideoPlayer implements advertising resilience with fail-open behavior and telemetry
+ok 80 - VideoPlayer implements advertising resilience with fail-open behavior and telemetry
+  ---
+  duration_ms: 5.430137
+  type: 'test'
+  ...
+# Subtest: ShortsPage enforces vertical 9:16 presentation, duration <= 180s, and reliable navigation
+ok 81 - ShortsPage enforces vertical 9:16 presentation, duration <= 180s, and reliable navigation
+  ---
+  duration_ms: 39.319038
+  type: 'test'
+  ...
+# Subtest: ShortsContent renders vertical 9:16 presentation, duration limit, and filters ineligible videos
+ok 82 - ShortsContent renders vertical 9:16 presentation, duration limit, and filters ineligible videos
+  ---
+  duration_ms: 1514.7574
+  type: 'test'
+  ...
+# Subtest: Phase 7 player, WatchPage, and ShortsPage reliability fixes preserve HLS, state resets, telemetry safety, and ad isolation
+ok 83 - Phase 7 player, WatchPage, and ShortsPage reliability fixes preserve HLS, state resets, telemetry safety, and ad isolation
+  ---
+  duration_ms: 8.618945
+  type: 'test'
+  ...
+# Subtest: viewer loading, error, and empty states expose their intended accessible content
+ok 84 - viewer loading, error, and empty states expose their intended accessible content
+  ---
+  duration_ms: 1053.645021
+  type: 'test'
+  ...
+# Subtest: Vite proxies API requests to the configured API port
+ok 85 - Vite proxies API requests to the configured API port
+  ---
+  duration_ms: 1408.571877
+  type: 'test'
+  ...
+# Subtest: Vite does not use the web PORT as the API port
+ok 86 - Vite does not use the web PORT as the API port
+  ---
+  duration_ms: 76.796957
+  type: 'test'
+  ...
+# Subtest: Vite normalizes localhost API overrides to IPv4 and preserves API paths
+ok 87 - Vite normalizes localhost API overrides to IPv4 and preserves API paths
+  ---
+  duration_ms: 245.707791
+  type: 'test'
+  ...
+# Subtest: Vite rejects a non-loopback API proxy target in normal development mode
+ok 88 - Vite rejects a non-loopback API proxy target in normal development mode
+  ---
+  duration_ms: 97.658144
+  type: 'test'
+  ...
+# Subtest: local Vite reports an API gateway failure when its loopback API is unavailable
+ok 89 - local Vite reports an API gateway failure when its loopback API is unavailable
+  ---
+  duration_ms: 329.574218
+  type: 'test'
+  ...
+1..89
+# tests 121
+# suites 0
+# pass 121
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46594.05125

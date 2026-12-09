@@ -1,0 +1,9 @@
+{
+  "scope": "final source, original migration checksums and generated client bundles",
+  "at": "2026-12-08T20:06:40.771402+00:00",
+  "clientBundlesScanned": 75,
+  "knownSensitiveValueHits": 0,
+  "unchangedPrismaSchemaAndChronologicalMigrations": 14,
+  "originalWorkerTestsUnchanged": 2,
+  "productionChanges": false
+}

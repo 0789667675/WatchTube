@@ -1,0 +1,429 @@
+{
+  "apps/api/scripts/dev-local.cjs": [
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "NODE_ENV",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_DIRECT_URL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/scripts/migrate-wtpp-pii.cjs": [
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_DIRECT_URL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/scripts/start.cjs": [
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_DIRECT_URL"
+  ],
+  "apps/api/scripts/storage-check.cjs": [
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/scripts/test-env.cjs": [
+    "JWT_SECRET",
+    "NODE_ENV"
+  ],
+  "apps/api/src/application.ts": [
+    "API_ALLOWED_ORIGINS",
+    "DATABASE_URL",
+    "NODE_ENV",
+    "REDIS_HOST",
+    "REDIS_URL",
+    "WATCHTUBE_ALLOW_EXTERNAL_SERVICES",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/src/config/adminUrls.ts": [
+    "ADMIN_PORTAL_PATH",
+    "FOUNDER_PORTAL_PATH",
+    "MODERATOR_PORTAL_PATH",
+    "WATCHTUBE_ADMIN_PORTAL_PATH",
+    "WATCHTUBE_FOUNDER_PORTAL_PATH",
+    "WATCHTUBE_MODERATOR_PORTAL_PATH"
+  ],
+  "apps/api/src/config/ads.ts": [
+    "ADS_TRACKING_SECRET",
+    "JWT_SECRET",
+    "NODE_ENV"
+  ],
+  "apps/api/src/config/jwt.ts": [
+    "JWT_SECRET",
+    "NODE_ENV"
+  ],
+  "apps/api/src/index.ts": [
+    "API_PORT",
+    "PORT",
+    "VERCEL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/src/middleware/auth.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/routes/admin.route.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/routes/auth.route.ts": [
+    "NODE_ENV",
+    "WATCHTUBE_UNIFIED_APP"
+  ],
+  "apps/api/src/routes/founder.route.ts": [
+    "FOUNDER_SETUP_KEY",
+    "NODE_ENV",
+    "WATCHTUBE_UNIFIED_APP"
+  ],
+  "apps/api/src/routes/monetization.route.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/routes/wallet.route.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/runtime/abuse.ts": [
+    "NODE_ENV",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/src/runtime/queues.ts": [
+    "REDIS_HOST",
+    "REDIS_PORT",
+    "REDIS_URL"
+  ],
+  "apps/api/src/security/wtppPii.ts": [
+    "WTPP_PII_ENCRYPTION_KEY"
+  ],
+  "apps/api/src/services/advertising/adToken.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/advertising/adapters.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/advertising/revenueAttribution.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/audit.service.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/authEmail.service.ts": [
+    "EMAIL_FROM",
+    "SMTP_FROM",
+    "WATCHTUBE_LOCAL_ONLY",
+    "WATCHTUBE_PUBLIC_ORIGIN"
+  ],
+  "apps/api/src/services/ceoDashboard.service.ts": [
+    "AIRTEL_MONEY_CLIENT_SECRET",
+    "AIRTEL_MONEY_ENVIRONMENT",
+    "AIRTEL_MONEY_WEBHOOK_SECRET",
+    "MTN_MOMO_ENVIRONMENT",
+    "MTN_MOMO_PRIMARY_KEY",
+    "MTN_MOMO_WEBHOOK_SECRET",
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/email/emailDispatcher.ts": [
+    "WATCHTUBE_UNIFIED_APP"
+  ],
+  "apps/api/src/services/email/transports.ts": [
+    "EMAIL_FROM",
+    "MOCK_EMAIL",
+    "NODE_ENV",
+    "SMTP_FROM",
+    "SMTP_HOST",
+    "SMTP_PASS",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/src/services/finance/creatorStatements.service.ts": [
+    "AIRTEL_MONEY_CLIENT_SECRET",
+    "AIRTEL_MONEY_WEBHOOK_SECRET",
+    "MTN_MOMO_PRIMARY_KEY",
+    "MTN_MOMO_WEBHOOK_SECRET"
+  ],
+  "apps/api/src/services/payments/airtelMoneyAdapter.ts": [
+    "AIRTEL_MONEY_API_URL",
+    "AIRTEL_MONEY_CLIENT_ID",
+    "AIRTEL_MONEY_CLIENT_SECRET",
+    "AIRTEL_MONEY_COUNTRY",
+    "AIRTEL_MONEY_CURRENCY",
+    "AIRTEL_MONEY_PIN",
+    "AIRTEL_MONEY_WEBHOOK_SECRET",
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/payments/mockAdapters.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/payments/mtnMoMoAdapter.ts": [
+    "MTN_MOMO_API_KEY",
+    "MTN_MOMO_API_URL",
+    "MTN_MOMO_API_USER",
+    "MTN_MOMO_SUBSCRIPTION_KEY",
+    "MTN_MOMO_TARGET_ENVIRONMENT",
+    "MTN_MOMO_WEBHOOK_SECRET",
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/payments/paymentOrchestrator.service.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/src/services/storage.service.ts": [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "NODE_ENV",
+    "R2_ACCESS_KEY_ID",
+    "R2_BUCKET_PUBLIC",
+    "R2_BUCKET_PUBLIC_URL",
+    "R2_BUCKET_RAW",
+    "R2_PUBLIC_DOMAIN",
+    "R2_SECRET_ACCESS_KEY",
+    "WATCHTUBE_TEST_S3_ENDPOINT"
+  ],
+  "apps/api/tests/ads-distributed-replay.test.ts": [
+    "REDIS_HOST",
+    "REDIS_PORT"
+  ],
+  "apps/api/tests/db-financial-integration.test.ts": [
+    "DATABASE_URL",
+    "WATCHTUBE_DATABASE_URL"
+  ],
+  "apps/api/tests/db-settlement-multi-currency-integration.test.ts": [
+    "DATABASE_URL",
+    "NODE_ENV",
+    "WATCHTUBE_DATABASE_URL"
+  ],
+  "apps/api/tests/loopback-s3-upload-pipeline.test.ts": [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "NODE_ENV",
+    "R2_ACCESS_KEY_ID",
+    "R2_BUCKET_PUBLIC",
+    "R2_BUCKET_RAW",
+    "R2_PUBLIC_DOMAIN",
+    "R2_SECRET_ACCESS_KEY",
+    "WATCHTUBE_TEST_S3_ENDPOINT"
+  ],
+  "apps/api/tests/monetization-reliability-and-integrity.test.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/tests/phase7-1-integrated-journeys.test.ts": [
+    "DATABASE_URL",
+    "WATCHTUBE_DATABASE_URL"
+  ],
+  "apps/api/tests/provider-settlement-persistence.test.ts": [
+    "NODE_ENV"
+  ],
+  "apps/api/tests/storage-readiness.test.ts": [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "NODE_ENV",
+    "R2_ACCESS_KEY_ID",
+    "R2_BUCKET_PUBLIC",
+    "R2_BUCKET_RAW",
+    "R2_PUBLIC_DOMAIN",
+    "R2_SECRET_ACCESS_KEY",
+    "WATCHTUBE_TEST_S3_ENDPOINT"
+  ],
+  "apps/api/tests/vercel-function-entrypoint.test.ts": [
+    "API_PORT",
+    "VERCEL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/api/tests/wtpp-application.route.test.ts": [
+    "WTPP_PII_ENCRYPTION_KEY"
+  ],
+  "apps/api/tests/wtpp-pii.test.ts": [
+    "WTPP_PII_ENCRYPTION_KEY"
+  ],
+  "apps/app/server/dispatch.ts": [
+    "WATCHTUBE_UNIFIED_APP"
+  ],
+  "apps/app/server/private-portals.ts": [
+    "ADMIN_PORTAL_PATH",
+    "FOUNDER_PORTAL_PATH",
+    "MODERATOR_PORTAL_PATH",
+    "WATCHTUBE_ADMIN_PORTAL_PATH",
+    "WATCHTUBE_FOUNDER_PORTAL_PATH",
+    "WATCHTUBE_MODERATOR_PORTAL_PATH"
+  ],
+  "apps/app/server/transport.ts": [
+    "API_ALLOWED_ORIGINS",
+    "VERCEL",
+    "WATCHTUBE_LOCAL_ONLY",
+    "WATCHTUBE_PUBLIC_ORIGIN"
+  ],
+  "apps/app/tests/runtime-parity.test.ts": [
+    "JWT_SECRET",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/app/tests/transport.test.ts": [
+    "WATCHTUBE_PUBLIC_ORIGIN"
+  ],
+  "apps/mobile/src/api/client.ts": [
+    "EXPO_PUBLIC_API_BASE_URL"
+  ],
+  "apps/mobile/tests/api.integration.test.mjs": [
+    "WATCHTUBE_API_BASE_URL"
+  ],
+  "apps/web/scripts/dev-local.cjs": [
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/web/src/api/apiClient.ts": [
+    "PROD"
+  ],
+  "apps/web/src/config/adminRoutes.ts": [
+    "VITE_ADMIN_PORTAL_PATH",
+    "VITE_FOUNDER_PORTAL_PATH",
+    "VITE_MODERATOR_PORTAL_PATH"
+  ],
+  "apps/web/src/pages/studio/StudioLayout.tsx": [
+    "VITE_ENABLE_AI_ASSISTANT"
+  ],
+  "apps/web/tests/e2e/phase7-1-browser-journeys.test.mjs": [
+    "API_PORT",
+    "CHROME_EXECUTABLE_PATH",
+    "DATABASE_URL",
+    "LOCALAPPDATA",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/web/tests/viteProxy.integration.test.mjs": [
+    "API_PORT",
+    "API_PROXY_TARGET",
+    "PORT",
+    "VITE_API_BASE_URL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/web/vite.config.ts": [
+    "API_PORT",
+    "API_PROXY_TARGET",
+    "VITE_API_BASE_URL",
+    "WATCHTUBE_ALLOW_EXTERNAL_SERVICES",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/worker/scripts/dev-local.cjs": [
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "NODE_ENV",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_DIRECT_URL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/worker/scripts/start.cjs": [
+    "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_DIRECT_URL"
+  ],
+  "apps/worker/scripts/storage-check.cjs": [
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/worker/scripts/test-isolated.cjs": [
+    "DATABASE_URL",
+    "NODE_ENV",
+    "WATCHTUBE_DATABASE_URL",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/worker/src/services/email/transports.ts": [
+    "EMAIL_FROM",
+    "MOCK_EMAIL",
+    "NODE_ENV",
+    "SMTP_FROM",
+    "SMTP_HOST",
+    "SMTP_PASS",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "WATCHTUBE_LOCAL_ONLY"
+  ],
+  "apps/worker/src/services/storage.service.ts": [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "NODE_ENV",
+    "R2_ACCESS_KEY_ID",
+    "R2_BUCKET_PUBLIC_URL",
+    "R2_BUCKET_RAW",
+    "R2_PUBLIC_DOMAIN",
+    "R2_SECRET_ACCESS_KEY",
+    "WATCHTUBE_TEST_S3_ENDPOINT"
+  ],
+  "apps/worker/src/services/transcode.service.ts": [
+    "FFMPEG_PATH",
+    "FFPROBE_PATH"
+  ],
+  "apps/worker/src/worker.ts": [
+    "DATABASE_URL",
+    "EMAIL_OUTBOX_BATCH_SIZE",
+    "EMAIL_OUTBOX_INTERVAL_MS",
+    "NODE_ENV",
+    "R2_BUCKET_PUBLIC_URL",
+    "R2_PUBLIC_DOMAIN",
+    "REDIS_HOST",
+    "REDIS_PORT",
+    "REDIS_URL",
+    "WATCHTUBE_ALLOW_EXTERNAL_SERVICES",
+    "WATCHTUBE_LOCAL_ONLY",
+    "WATCHTUBE_TEMP_DIR"
+  ],
+  "apps/worker/tests/worker.emailOutbox.test.ts": [
+    "DATABASE_URL",
+    "EMAIL_OUTBOX_INTERVAL_MS",
+    "MOCK_EMAIL",
+    "WATCHTUBE_DATABASE_URL"
+  ],
+  "apps/worker/tests/worker.lifecycle.test.ts": [
+    "MOCK_EMAIL",
+    "NODE_ENV"
+  ],
+  "apps/worker/tests/worker.queue.integration.test.ts": [
+    "WATCHTUBE_RUN_QUEUE_TESTS",
+    "WATCHTUBE_TEST_REDIS_PORT"
+  ],
+  "apps/worker/tests/worker.reliability.test.ts": [
+    "FFMPEG_PATH",
+    "FFPROBE_PATH",
+    "R2_BUCKET_PUBLIC_URL",
+    "R2_PUBLIC_DOMAIN"
+  ],
+  "packages/ai/src/service.ts": [
+    "NODE_ENV"
+  ],
+  "packages/database/src/index.ts": [
+    "DATABASE_URL_UNPOOLED",
+    "NODE_ENV",
+    "WATCHTUBE_DIRECT_URL"
+  ],
+  "packages/database/tests/database-url.test.cjs": [
+    "DATABASE_URL",
+    "WATCHTUBE_DATABASE_URL"
+  ],
+  "tools/backup-system/cli.mjs": [
+    "DATABASE_URL",
+    "WATCHTUBE_BACKUP_ROOT",
+    "WATCHTUBE_RESTORE_TEST",
+    "WATCHTUBE_RESTORE_TEST_URL"
+  ],
+  "tools/backup-system/postgres.mjs": [
+    "DATABASE_URL",
+    "PG_BIN"
+  ],
+  "tools/backup-system/requeue-processing.mjs": [
+    "DATABASE_URL",
+    "R2_BUCKET_RAW",
+    "REDIS_HOST",
+    "REDIS_PORT",
+    "REDIS_URL",
+    "WATCHTUBE_REQUEUE_PROCESSING",
+    "WATCHTUBE_REQUEUE_STORAGE_ISOLATED"
+  ],
+  "tools/backup-system/storage.mjs": [
+    "BACKUP_S3_REGION",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "R2_BUCKET_PUBLIC",
+    "R2_BUCKET_RAW",
+    "RESTORE_S3_REGION"
+  ],
+  "tools/verification/browser-smoke.cjs": [
+    "CHROMIUM_PATH",
+    "WATCHTUBE_BROWSER_ORIGIN",
+    "WATCHTUBE_BROWSER_TOOLS"
+  ],
+  "tools/verification/run-browser.cjs": [
+    "WATCHTUBE_VERIFICATION_ENV_FILE"
+  ],
+  "tools/verification/run-check.cjs": [
+    "WATCHTUBE_VERIFICATION_ENV_FILE"
+  ]
+}

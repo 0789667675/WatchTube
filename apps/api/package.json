@@ -1,0 +1,52 @@
+{
+  "name": "@watchtube/api",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc -p tsconfig.test.json && node -r ./scripts/test-env.cjs --test dist-test/tests/auth.middleware.test.js dist-test/tests/auth.security.test.js dist-test/tests/jwt.config.test.js dist-test/tests/public-content-access.test.js dist-test/tests/monetization.route.test.js dist-test/tests/shorts-monetization-admin.route.test.js dist-test/tests/video-upload.route.test.js dist-test/tests/creator-comments.route.test.js dist-test/tests/channel.route.test.js dist-test/tests/channel-image-upload.route.test.js dist-test/tests/channel-image-storage.test.js dist-test/tests/channel-image-validation.test.js dist-test/tests/service-endpoint-safety.test.js dist-test/tests/viewer-feed.test.js dist-test/tests/health.route.test.js dist-test/tests/storage-readiness.test.js dist-test/tests/loopback-s3-upload-pipeline.test.js dist-test/tests/wtpp-application.route.test.js dist-test/tests/wtpp-applications.route.test.js dist-test/tests/wtpp-review.route.test.js dist-test/tests/wtpp-pii.test.js dist-test/tests/wallet-payout.route.test.js dist-test/tests/mobile-money-payments.test.js dist-test/tests/studio.route.test.js dist-test/tests/company-administration.test.js dist-test/tests/company-administration-routes.test.js dist-test/tests/advertising-engine.test.js dist-test/tests/ad-delivery-api.test.js dist-test/tests/ads-distributed-replay.test.js dist-test/tests/revenue-attribution.test.js dist-test/tests/financial-ledger-mobile-money.test.js dist-test/tests/monetization-reliability-and-integrity.test.js dist-test/tests/db-financial-integration.test.js dist-test/tests/financial-events.test.js dist-test/tests/channel-uniqueness.test.js dist-test/tests/email-dispatcher.test.js dist-test/tests/notifications.route.test.js dist-test/tests/email-outbox.test.js dist-test/tests/platform-events.test.js dist-test/tests/notification-preferences.route.test.js dist-test/tests/admin-email-health.route.test.js dist-test/tests/admin-governance.test.js dist-test/tests/monetization-ratelimit.test.js dist-test/tests/vercel-function-entrypoint.test.js dist-test/tests/financial-reconciliation-engine.test.js dist-test/tests/multi-currency-financial-ledger.test.js dist-test/tests/provider-settlement-persistence.test.js dist-test/tests/db-settlement-multi-currency-integration.test.js dist-test/tests/staff-security-and-portals.test.js dist-test/tests/founder-access.test.js dist-test/tests/founder-authority.test.js dist-test/tests/moderator-lifecycle.test.js dist-test/tests/creator-financial-experience.test.js dist-test/tests/phase7-viewer-studio-reliability.test.js dist-test/tests/phase7-1-integrated-journeys.test.js",
+    "dev": "node scripts/dev-local.cjs",
+    "dev:api": "node scripts/dev-local.cjs",
+    "start": "node scripts/start.cjs",
+    "storage:check": "node scripts/storage-check.cjs",
+    "wtpp:pii:dry-run": "node scripts/migrate-wtpp-pii.cjs",
+    "wtpp:pii:encrypt-local": "node scripts/migrate-wtpp-pii.cjs --apply --confirm-local-watchtube --confirm-backup-verified",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0",
+    "@watchtube/database": "workspace:*",
+    "@watchtube/types": "workspace:*",
+    "bcryptjs": "^3.0.3",
+    "bullmq": "^4.0.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.18.0",
+    "helmet": "^7.0.0",
+    "ioredis": "^5.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "sharp": "^0.35.5",
+    "uuid": "^14.0.3",
+    "zod": "^3.0.0",
+    "@watchtube/ai": "workspace:*",
+    "nodemailer": "10.6.4"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^4.17.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^11.0.0",
+    "@watchtube/config": "workspace:*",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.0.0"
+  },
+  "exports": {
+    "./application": {
+      "types": "./types/application.d.ts",
+      "default": "./dist/application.js"
+    }
+  }
+}

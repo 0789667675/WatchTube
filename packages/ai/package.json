@@ -1,0 +1,19 @@
+{
+  "name": "@watchtube/ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional server-side AI contracts and governed creator suggestions",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "browser": "./dist/browser.js", "default": "./dist/index.js" },
+    "./contracts": { "types": "./dist/contracts.d.ts", "default": "./dist/contracts.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm build && node --test --test-concurrency=1 tests/*.test.cjs"
+  },
+  "dependencies": { "zod": "^3.0.0" },
+  "devDependencies": { "@types/node": "^20.0.0", "typescript": "^5.0.0" }
+}

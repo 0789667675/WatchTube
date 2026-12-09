@@ -1,0 +1,40 @@
+{
+  "name": "@watchtube/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-local.cjs",
+    "dev:web": "node scripts/dev-local.cjs",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/videoUploadWorkflow.test.js dist-test/tests/channelImageUpload.test.js dist-test/tests/studioApi.test.js tests/viteProxy.integration.test.mjs tests/communityFeedback.test.mjs tests/apiAvailability.test.mjs tests/apiClient.test.mjs tests/creatorStudioNavigation.test.mjs tests/monetizationPresentation.test.mjs tests/viewerState.test.mjs tests/discoveryPages.test.mjs tests/authSession.test.mjs tests/adminPortal.test.mjs tests/viewerPlayback.test.mjs tests/playerAdvertising.test.mjs tests/displayAndInFeedAds.test.mjs tests/creatorStudioUpload.test.mjs tests/vercelRouting.test.mjs tests/staffPortals.test.mjs tests/founderAccess.test.mjs tests/multiCurrencyUi.test.mjs tests/creatorFinancialDashboard.test.mjs tests/productReadiness.test.mjs",
+    "test:e2e": "node --test tests/e2e/phase7-1-browser-journeys.test.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^6.0.2",
+    "@tanstack/react-query": "^5.0.0",
+    "axios": "^1.21.0",
+    "hls.js": "^1.7.4",
+    "lucide-react": "^1.65.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-dropzone": "^20.1.4",
+    "react-hook-form": "^7.91.0",
+    "react-router-dom": "^7.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "autoprefixer": "^10.4.0",
+    "oxlint": "^1.89.0",
+    "playwright-core": "^1.65.1",
+    "postcss": "^8.4.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.5"
+  }
+}

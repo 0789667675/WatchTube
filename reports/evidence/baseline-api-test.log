@@ -1,0 +1,2589 @@
+
+> @watchtube/api@1.0.0 test /workspace/watchtube/apps/api
+> tsc -p tsconfig.test.json && node -r ./scripts/test-env.cjs --test dist-test/tests/auth.middleware.test.js dist-test/tests/auth.security.test.js dist-test/tests/jwt.config.test.js dist-test/tests/public-content-access.test.js dist-test/tests/monetization.route.test.js dist-test/tests/shorts-monetization-admin.route.test.js dist-test/tests/video-upload.route.test.js dist-test/tests/creator-comments.route.test.js dist-test/tests/channel.route.test.js dist-test/tests/channel-image-upload.route.test.js dist-test/tests/channel-image-storage.test.js dist-test/tests/channel-image-validation.test.js dist-test/tests/service-endpoint-safety.test.js dist-test/tests/viewer-feed.test.js dist-test/tests/health.route.test.js dist-test/tests/storage-readiness.test.js dist-test/tests/loopback-s3-upload-pipeline.test.js dist-test/tests/wtpp-application.route.test.js dist-test/tests/wtpp-applications.route.test.js dist-test/tests/wtpp-review.route.test.js dist-test/tests/wtpp-pii.test.js dist-test/tests/wallet-payout.route.test.js dist-test/tests/mobile-money-payments.test.js dist-test/tests/studio.route.test.js dist-test/tests/company-administration.test.js dist-test/tests/company-administration-routes.test.js dist-test/tests/advertising-engine.test.js dist-test/tests/ad-delivery-api.test.js dist-test/tests/ads-distributed-replay.test.js dist-test/tests/revenue-attribution.test.js dist-test/tests/financial-ledger-mobile-money.test.js dist-test/tests/monetization-reliability-and-integrity.test.js dist-test/tests/db-financial-integration.test.js dist-test/tests/financial-events.test.js dist-test/tests/channel-uniqueness.test.js dist-test/tests/email-dispatcher.test.js dist-test/tests/notifications.route.test.js dist-test/tests/email-outbox.test.js dist-test/tests/platform-events.test.js dist-test/tests/notification-preferences.route.test.js dist-test/tests/admin-email-health.route.test.js dist-test/tests/admin-governance.test.js dist-test/tests/monetization-ratelimit.test.js dist-test/tests/vercel-function-entrypoint.test.js dist-test/tests/financial-reconciliation-engine.test.js dist-test/tests/multi-currency-financial-ledger.test.js dist-test/tests/provider-settlement-persistence.test.js dist-test/tests/db-settlement-multi-currency-integration.test.js dist-test/tests/staff-security-and-portals.test.js dist-test/tests/founder-access.test.js dist-test/tests/founder-authority.test.js dist-test/tests/moderator-lifecycle.test.js dist-test/tests/creator-financial-experience.test.js dist-test/tests/phase7-viewer-studio-reliability.test.js dist-test/tests/phase7-1-integrated-journeys.test.js
+
+TAP version 13
+# Subtest: POST /decision returns SERVE with valid VAST config and signed tracking token for monetized video
+ok 1 - POST /decision returns SERVE with valid VAST config and signed tracking token for monetized video
+  ---
+  duration_ms: 106.573813
+  type: 'test'
+  ...
+# Subtest: POST /decision fails open with NO_FILL when channel is not monetized in WTPP
+ok 2 - POST /decision fails open with NO_FILL when channel is not monetized in WTPP
+  ---
+  duration_ms: 65.659219
+  type: 'test'
+  ...
+# Subtest: POST /decision fails open with NO_FILL when video is private
+ok 3 - POST /decision fails open with NO_FILL when video is private
+  ---
+  duration_ms: 14.966305
+  type: 'test'
+  ...
+# Subtest: POST /decision fails open with NO_FILL when video is blocked by copyright
+ok 4 - POST /decision fails open with NO_FILL when video is blocked by copyright
+  ---
+  duration_ms: 27.925434
+  type: 'test'
+  ...
+# Subtest: POST /decision fails open with NO_FILL when creator has an active monetization strike
+ok 5 - POST /decision fails open with NO_FILL when creator has an active monetization strike
+  ---
+  duration_ms: 27.261576
+  type: 'test'
+  ...
+# Subtest: POST /decision rejects invalid placement request with 400
+ok 6 - POST /decision rejects invalid placement request with 400
+  ---
+  duration_ms: 18.442056
+  type: 'test'
+  ...
+# Subtest: POST /ad-event ingests valid lifecycle events with signed token
+ok 7 - POST /ad-event ingests valid lifecycle events with signed token
+  ---
+  duration_ms: 75.09147
+  type: 'test'
+  ...
+# Subtest: POST /ad-event rejects duplicate billable impression on same session with 409
+ok 8 - POST /ad-event rejects duplicate billable impression on same session with 409
+  ---
+  duration_ms: 87.115527
+  type: 'test'
+  ...
+# Subtest: POST /ad-event atomically rejects concurrent duplicate impressions
+ok 9 - POST /ad-event atomically rejects concurrent duplicate impressions
+  ---
+  duration_ms: 43.350588
+  type: 'test'
+  ...
+# Subtest: POST /ad-event rejects tampered token (altered videoId) with 400
+ok 10 - POST /ad-event rejects tampered token (altered videoId) with 400
+  ---
+  duration_ms: 8.993199
+  type: 'test'
+  ...
+# Subtest: POST /ad-event rejects client-submitted revenue or unexpected properties with 400
+ok 11 - POST /ad-event rejects client-submitted revenue or unexpected properties with 400
+  ---
+  duration_ms: 7.168923
+  type: 'test'
+  ...
+# Subtest: POST /ad-event rejects expired token with 400
+ok 12 - POST /ad-event rejects expired token with 400
+  ---
+  duration_ms: 18.010871
+  type: 'test'
+  ...
+# Subtest: Admin provider management rejects ordinary users and unprivileged admins with 403
+ok 13 - Admin provider management rejects ordinary users and unprivileged admins with 403
+  ---
+  duration_ms: 23.613749
+  type: 'test'
+  ...
+# Subtest: Admin provider management allows SUPER_ADMIN
+ok 14 - Admin provider management allows SUPER_ADMIN
+  ---
+  duration_ms: 7.130943
+  type: 'test'
+  ...
+# Subtest: Admin Email Health: rejects unauthenticated requests with HTTP 401
+ok 15 - Admin Email Health: rejects unauthenticated requests with HTTP 401
+  ---
+  duration_ms: 113.865997
+  type: 'test'
+  ...
+# Subtest: Admin Email Health: rejects regular USER with HTTP 403 Forbidden
+ok 16 - Admin Email Health: rejects regular USER with HTTP 403 Forbidden
+  ---
+  duration_ms: 29.079994
+  type: 'test'
+  ...
+# Subtest: Admin Email Health: returns operational health stats to ADMIN and SUPER_ADMIN without leaking PII
+ok 17 - Admin Email Health: returns operational health stats to ADMIN and SUPER_ADMIN without leaking PII
+  ---
+  duration_ms: 31.103214
+  type: 'test'
+  ...
+# Subtest: Admin Email Retry: ordinary ADMIN cannot retry outbox jobs (SUPER_ADMIN only)
+ok 18 - Admin Email Retry: ordinary ADMIN cannot retry outbox jobs (SUPER_ADMIN only)
+  ---
+  duration_ms: 17.674266
+  type: 'test'
+  ...
+# Subtest: Admin Email Retry: SUPER_ADMIN re-queues failed outbox job
+ok 19 - Admin Email Retry: SUPER_ADMIN re-queues failed outbox job
+  ---
+  duration_ms: 37.014129
+  type: 'test'
+  ...
+# Subtest: WatchTube Admin Governance & Platform Health Test Suite
+    # Subtest: User Management API & Policy Invariants
+        # Subtest: allows an authorized admin to search users and verifies passwordHash is omitted
+        ok 1 - allows an authorized admin to search users and verifies passwordHash is omitted
+          ---
+          duration_ms: 73.351879
+          type: 'test'
+          ...
+        # Subtest: rejects user lookup or suspension if actor lacks required permissions
+        ok 2 - rejects user lookup or suspension if actor lacks required permissions
+          ---
+          duration_ms: 34.635848
+          type: 'test'
+          ...
+        # Subtest: enforces self-suspension guard (admin cannot suspend self)
+        ok 3 - enforces self-suspension guard (admin cannot suspend self)
+          ---
+          duration_ms: 30.217471
+          type: 'test'
+          ...
+        # Subtest: enforces SUPER_ADMIN protection (super admin accounts cannot be suspended)
+        ok 4 - enforces SUPER_ADMIN protection (super admin accounts cannot be suspended)
+          ---
+          duration_ms: 24.512653
+          type: 'test'
+          ...
+        # Subtest: successfully suspends an ordinary user and prevents redundant re-suspension
+        ok 5 - successfully suspends an ordinary user and prevents redundant re-suspension
+          ---
+          duration_ms: 42.96008
+          type: 'test'
+          ...
+        # Subtest: successfully reinstates a suspended user and rejects reinstating an active user
+        ok 6 - successfully reinstates a suspended user and rejects reinstating an active user
+          ---
+          duration_ms: 37.148024
+          type: 'test'
+          ...
+        # Subtest: retrieves user strikes list for an existing user
+        ok 7 - retrieves user strikes list for an existing user
+          ---
+          duration_ms: 28.159903
+          type: 'test'
+          ...
+        1..7
+    ok 1 - User Management API & Policy Invariants
+      ---
+      duration_ms: 277.328362
+      type: 'suite'
+      ...
+    # Subtest: Platform Health & Truthful Metrics Verification
+        # Subtest: returns truthful platform health indicators including database and queue backlogs
+        not ok 1 - returns truthful platform health indicators including database and queue backlogs
+          ---
+          duration_ms: 41.589739
+          type: 'test'
+          location: '/workspace/watchtube/apps/api/dist-test/tests/admin-governance.test.js:326:28'
+          failureType: 'testCodeFailure'
+          error: |-
+            
+            Invalid `database_1.db.video.count()` invocation in
+            /workspace/watchtube/apps/api/dist-test/src/services/ceoDashboard.service.js:124:29
+            
+              121 }
+              122 const storageStatus = (0, storage_service_1.getStorageConfigurationStatus)();
+              123 const [processingVideos, uploadedVideos, failedVideos, readyVideos,] = await Promise.all([
+            → 124     database_1.db.video.count(
+            error: Environment variable not found: WATCHTUBE_DATABASE_URL.
+              -->  schema.prisma:7
+               | 
+             6 |   provider  = "postgresql"
+             7 |   url       = env("WATCHTUBE_DATABASE_URL")
+               | 
+            
+            Validation Error Count: 1
+          code: 'ERR_TEST_FAILURE'
+          stack: |-
+            $n.handleRequestError (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7615)
+            $n.handleAndLogRequestError (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+            $n.request (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+            async l (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+            async Promise.all (index 0)
+            async getPlatformHealthOverview (/workspace/watchtube/apps/api/dist-test/src/services/ceoDashboard.service.js:123:76)
+            async TestContext.<anonymous> (/workspace/watchtube/apps/api/dist-test/tests/admin-governance.test.js:327:28)
+            async Test.run (node:internal/test_runner/test:1054:7)
+            async Promise.all (index 0)
+            async Suite.run (node:internal/test_runner/test:1442:7)
+          ...
+        # Subtest: returns operational overview without company financial intelligence
+        not ok 2 - returns operational overview without company financial intelligence
+          ---
+          duration_ms: 59.225682
+          type: 'test'
+          location: '/workspace/watchtube/apps/api/dist-test/tests/admin-governance.test.js:342:28'
+          failureType: 'testCodeFailure'
+          error: |-
+            
+            Invalid `database_1.db.user.count()` invocation in
+            /workspace/watchtube/apps/api/dist-test/src/services/ceoDashboard.service.js:217:28
+            
+              214  */
+              215 async function getOperationalOverview() {
+              216     const [totalUsers, goodStandingUsers, warningUsers, restrictedUsers, suspendedUsers, totalChannels, verifiedChannels, monetizedChannels, totalVideos, publishedVideos, processingVideos, failedVideos, shortsCount, standardVideosCount, totalViewsAggregate, openCases, urgentCases, openReports, pendingWtpp, openClaims, pendingApprovals,] = await Promise.all([
+            → 217         database_1.db.user.count(
+            error: Environment variable not found: WATCHTUBE_DATABASE_URL.
+              -->  schema.prisma:7
+               | 
+             6 |   provider  = "postgresql"
+             7 |   url       = env("WATCHTUBE_DATABASE_URL")
+               | 
+            
+            Validation Error Count: 1
+          code: 'ERR_TEST_FAILURE'
+          stack: |-
+            $n.handleRequestError (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:7615)
+            $n.handleAndLogRequestError (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6623)
+            $n.request (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:121:6307)
+            async l (/workspace/watchtube/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client/runtime/library.js:130:9633)
+            async Promise.all (index 0)
+            async getOperationalOverview (/workspace/watchtube/apps/api/dist-test/src/services/ceoDashboard.service.js:216:342)
+            async TestContext.<anonymous> (/workspace/watchtube/apps/api/dist-test/tests/admin-governance.test.js:343:30)
+            async Test.run (node:internal/test_runner/test:1054:7)
+            async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+          ...
+        1..2
+    not ok 2 - Platform Health & Truthful Metrics Verification
+      ---
+      duration_ms: 101.852651
+      type: 'suite'
+      location: '/workspace/watchtube/apps/api/dist-test/tests/admin-governance.test.js:325:30'
+      failureType: 'subtestsFailed'
+      error: '2 subtests failed'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    # Subtest: WTPP Application Detail & Masking Verification
+        # Subtest: returns application detail and masks identity numbers via boolean flags
+        ok 1 - returns application detail and masks identity numbers via boolean flags
+          ---
+          duration_ms: 63.126271
+          type: 'test'
+          ...
+        1..1
+    ok 3 - WTPP Application Detail & Masking Verification
+      ---
+      duration_ms: 63.444685
+      type: 'suite'
+      ...
+    # Subtest: Audit Log Operational Filtering & Access Control
+        # Subtest: verifies that RESTRICTED_OWNER_AUDIT_RESOURCES contains financial, security, and payment resources
+        ok 1 - verifies that RESTRICTED_OWNER_AUDIT_RESOURCES contains financial, security, and payment resources
+          ---
+          duration_ms: 0.341233
+          type: 'test'
+          ...
+        # Subtest: rejects operational query for restricted owner resources when operationalOnly is true
+        ok 2 - rejects operational query for restricted owner resources when operationalOnly is true
+          ---
+          duration_ms: 0.452065
+          type: 'test'
+          ...
+        1..2
+    ok 4 - Audit Log Operational Filtering & Access Control
+      ---
+      duration_ms: 0.96759
+      type: 'suite'
+      ...
+    1..4
+not ok 20 - WatchTube Admin Governance & Platform Health Test Suite
+  ---
+  duration_ms: 444.927607
+  type: 'suite'
+  location: '/workspace/watchtube/apps/api/dist-test/tests/admin-governance.test.js:190:26'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: ADS_TRACKING_SECRET enforces cryptographic separation from JWT_SECRET and rejects insecure values
+ok 21 - ADS_TRACKING_SECRET enforces cryptographic separation from JWT_SECRET and rejects insecure values
+  ---
+  duration_ms: 3.871626
+  type: 'test'
+  ...
+# Subtest: resolveAdTelemetryNonceStore never silently falls back to in-memory outside test mode
+ok 22 - resolveAdTelemetryNonceStore never silently falls back to in-memory outside test mode
+  ---
+  duration_ms: 2.244002
+  type: 'test'
+  ...
+# Subtest: valid full lifecycle event sequence succeeds and persists distinct non-lossy events
+ok 23 - valid full lifecycle event sequence succeeds and persists distinct non-lossy events
+  ---
+  duration_ms: 258.198212
+  type: 'test'
+  ...
+# Subtest: enforces strict lifecycle event ordering and rejects out-of-order sequences
+ok 24 - enforces strict lifecycle event ordering and rejects out-of-order sequences
+  ---
+  duration_ms: 86.95213
+  type: 'test'
+  ...
+# Subtest: rejects invalid token binding across decision, session, video, placement, and provider
+ok 25 - rejects invalid token binding across decision, session, video, placement, and provider
+  ---
+  duration_ms: 44.989334
+  type: 'test'
+  ...
+# [RateLimit] Redis rate limiter error for ad-event; falling back to local memory store.
+# [RedisAdTelemetryNonceStore] Error during nonce consumption: ECONNREFUSED Redis down
+# [AdEventRouter] Database persistence error: Error: ECONNREFUSED: PostgreSQL unavailable
+#     at Object.create (/workspace/watchtube/apps/api/dist-test/tests/ads-distributed-replay.test.js:60:27)
+#     at /workspace/watchtube/apps/api/dist-test/src/routes/monetization.route.js:471:40
+#     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+# Subtest: persistence failure (Redis unavailable or DB failure) returns 503 and creates zero attribution
+ok 26 - persistence failure (Redis unavailable or DB failure) returns 503 and creates zero attribution
+  ---
+  duration_ms: 41.891067
+  type: 'test'
+  ...
+# [AdDecisionEngine] Provider "Slow Provider" error: [Timeout] Provider "Slow Provider" exceeded 40ms limit.
+# [AdDecisionEngine] Provider "Slow Provider" error: [Timeout] Provider "Slow Provider" exceeded 40ms limit.
+# Subtest: AdDecisionEngine handles provider timeout cleanly and fails open with NO_FILL
+ok 27 - AdDecisionEngine handles provider timeout cleanly and fails open with NO_FILL
+  ---
+  duration_ms: 84.297917
+  type: 'test'
+  ...
+# Subtest: Real Redis distributed replay defense: multi-instance concurrent requests and process restart
+ok 28 - Real Redis distributed replay defense: multi-instance concurrent requests and process restart # SKIP Local Redis server unavailable on 127.0.0.1:6379
+  ---
+  duration_ms: 7.851779
+  type: 'test'
+  ...
+# [AdDecisionEngine] Provider "Broken Provider" error: Third-party API connection timeout or socket hangup
+# Subtest: signs and verifies valid ad telemetry tokens with HMAC-SHA256
+ok 29 - signs and verifies valid ad telemetry tokens with HMAC-SHA256
+  ---
+  duration_ms: 6.453521
+  type: 'test'
+  ...
+# Subtest: rejects tampered ad telemetry tokens
+ok 30 - rejects tampered ad telemetry tokens
+  ---
+  duration_ms: 0.945674
+  type: 'test'
+  ...
+# Subtest: rejects expired ad telemetry tokens
+ok 31 - rejects expired ad telemetry tokens
+  ---
+  duration_ms: 0.505588
+  type: 'test'
+  ...
+# Subtest: VastAdProviderAdapter serves valid VAST pre-roll configuration
+ok 32 - VastAdProviderAdapter serves valid VAST pre-roll configuration
+  ---
+  duration_ms: 1.503296
+  type: 'test'
+  ...
+# Subtest: AdsterraDisplayAdapter serves sandboxed banner placements
+ok 33 - AdsterraDisplayAdapter serves sandboxed banner placements
+  ---
+  duration_ms: 1.878307
+  type: 'test'
+  ...
+# Subtest: DirectAdvertiserAdapter serves self-hosted campaigns
+ok 34 - DirectAdvertiserAdapter serves self-hosted campaigns
+  ---
+  duration_ms: 0.556473
+  type: 'test'
+  ...
+# Subtest: AdDecisionEngine enforces fail-open: returns NO_FILL on empty providers
+ok 35 - AdDecisionEngine enforces fail-open: returns NO_FILL on empty providers
+  ---
+  duration_ms: 1.588785
+  type: 'test'
+  ...
+# Subtest: AdDecisionEngine executes waterfall and returns signed tracking token
+ok 36 - AdDecisionEngine executes waterfall and returns signed tracking token
+  ---
+  duration_ms: 2.493898
+  type: 'test'
+  ...
+# Subtest: AdDecisionEngine fails open safely when a provider throws an unexpected error
+ok 37 - AdDecisionEngine fails open safely when a provider throws an unexpected error
+  ---
+  duration_ms: 2.518761
+  type: 'test'
+  ...
+# Subtest: AdDecisionEngine waterfalls to secondary provider when primary no-fills
+ok 38 - AdDecisionEngine waterfalls to secondary provider when primary no-fills
+  ---
+  duration_ms: 0.954216
+  type: 'test'
+  ...
+# Subtest: RedisAdTelemetryNonceStore consumes events atomically and prevents replay
+ok 39 - RedisAdTelemetryNonceStore consumes events atomically and prevents replay
+  ---
+  duration_ms: 0.704651
+  type: 'test'
+  ...
+# Subtest: RedisAdTelemetryNonceStore enforces lifecycle state conflict protection
+ok 40 - RedisAdTelemetryNonceStore enforces lifecycle state conflict protection
+  ---
+  duration_ms: 0.222013
+  type: 'test'
+  ...
+# Subtest: RedisAdTelemetryNonceStore handles multi-instance concurrent requests atomically
+ok 41 - RedisAdTelemetryNonceStore handles multi-instance concurrent requests atomically
+  ---
+  duration_ms: 0.338794
+  type: 'test'
+  ...
+# Subtest: RedisAdTelemetryNonceStore rejects expired sessions immediately
+ok 42 - RedisAdTelemetryNonceStore rejects expired sessions immediately
+  ---
+  duration_ms: 0.161119
+  type: 'test'
+  ...
+# Subtest: authentication uses the current database role instead of a stale JWT role
+ok 43 - authentication uses the current database role instead of a stale JWT role
+  ---
+  duration_ms: 137.256262
+  type: 'test'
+  ...
+# Subtest: authentication rejects users whose accounts are restricted or suspended
+ok 44 - authentication rejects users whose accounts are restricted or suspended
+  ---
+  duration_ms: 45.61466
+  type: 'test'
+  ...
+# Subtest: authentication rejects tokens for users that no longer exist
+ok 45 - authentication rejects tokens for users that no longer exist
+  ---
+  duration_ms: 18.096621
+  type: 'test'
+  ...
+# Subtest: authentication restores an account from the session cookie
+ok 46 - authentication restores an account from the session cookie
+  ---
+  duration_ms: 27.857643
+  type: 'test'
+  ...
+# Subtest: authentication rejects an expired session cookie
+ok 47 - authentication rejects an expired session cookie
+  ---
+  duration_ms: 22.039192
+  type: 'test'
+  ...
+# Subtest: authentication reports database lookup failures instead of accepting stale claims
+ok 48 - authentication reports database lookup failures instead of accepting stale claims
+  ---
+  duration_ms: 22.552958
+  type: 'test'
+  ...
+# Subtest: authentication explains database initialization failures without exposing details
+ok 49 - authentication explains database initialization failures without exposing details
+  ---
+  duration_ms: 16.718487
+  type: 'test'
+  ...
+# Subtest: LoginThrottle applies a temporary policy by socket address and normalized email
+ok 50 - LoginThrottle applies a temporary policy by socket address and normalized email
+  ---
+  duration_ms: 2.53111
+  type: 'test'
+  ...
+# Subtest: password reset requests resist account enumeration and confirmation rejects invalid tokens
+ok 51 - password reset requests resist account enumeration and confirmation rejects invalid tokens
+  ---
+  duration_ms: 267.69592
+  type: 'test'
+  ...
+# Subtest: email verification and session lifecycle reject reuse and revoke owned sessions
+ok 52 - email verification and session lifecycle reject reuse and revoke owned sessions
+  ---
+  duration_ms: 48.036069
+  type: 'test'
+  ...
+# Subtest: ordinary registration and login select only the fields they use
+ok 53 - ordinary registration and login select only the fields they use
+  ---
+  duration_ms: 259.709931
+  type: 'test'
+  ...
+# Subtest: ordinary login fails closed when persistent session storage is unavailable
+ok 54 - ordinary login fails closed when persistent session storage is unavailable
+  ---
+  duration_ms: 16.75824
+  type: 'test'
+  ...
+# Subtest: ordinary login returns 503 and sets no cookie when AuthSession is missing
+ok 55 - ordinary login returns 503 and sets no cookie when AuthSession is missing
+  ---
+  duration_ms: 16.840966
+  type: 'test'
+  ...
+# Subtest: Founder login fails closed when persistent session storage is unavailable
+ok 56 - Founder login fails closed when persistent session storage is unavailable
+  ---
+  duration_ms: 20.510438
+  type: 'test'
+  ...
+# Subtest: logout reports a database failure when the active session cannot be revoked
+ok 57 - logout reports a database failure when the active session cannot be revoked
+  ---
+  duration_ms: 10.642072
+  type: 'test'
+  ...
+# Subtest: password change does not partially update credentials when session revocation fails
+ok 58 - password change does not partially update credentials when session revocation fails
+  ---
+  duration_ms: 145.724207
+  type: 'test'
+  ...
+# Subtest: password change updates the password and revokes sessions in one transaction
+ok 59 - password change updates the password and revokes sessions in one transaction
+  ---
+  duration_ms: 403.261719
+  type: 'test'
+  ...
+# Subtest: upload target uses a unique server-generated channel-image key in the private bucket
+ok 60 - upload target uses a unique server-generated channel-image key in the private bucket
+  ---
+  duration_ms: 16.152767
+  type: 'test'
+  ...
+# Subtest: upload target rejects unsupported media types and oversized files
+ok 61 - upload target rejects unsupported media types and oversized files
+  ---
+  duration_ms: 7.850987
+  type: 'test'
+  ...
+# Subtest: confirmation checks uploaded object metadata, decodes it, and writes a normalized public WebP
+ok 62 - confirmation checks uploaded object metadata, decodes it, and writes a normalized public WebP
+  ---
+  duration_ms: 50.348673
+  type: 'test'
+  ...
+# Subtest: confirmation rejects uploaded metadata that differs from the authorized request
+ok 63 - confirmation rejects uploaded metadata that differs from the authorized request
+  ---
+  duration_ms: 4.942024
+  type: 'test'
+  ...
+# Subtest: confirmation rejects a body that exceeds its authorized size and malformed upload IDs
+ok 64 - confirmation rejects a body that exceeds its authorized size and malformed upload IDs
+  ---
+  duration_ms: 5.333229
+  type: 'test'
+  ...
+# Subtest: confirmation rejects missing objects without creating public media
+ok 65 - confirmation rejects missing objects without creating public media
+  ---
+  duration_ms: 4.735057
+  type: 'test'
+  ...
+# Subtest: confirmation rejects invalid image bytes even when storage metadata claims PNG
+ok 66 - confirmation rejects invalid image bytes even when storage metadata claims PNG
+  ---
+  duration_ms: 5.055943
+  type: 'test'
+  ...
+# Subtest: unsupported public media URL configuration is rejected before any object is written
+ok 67 - unsupported public media URL configuration is rejected before any object is written
+  ---
+  duration_ms: 43.382098
+  type: 'test'
+  ...
+# Subtest: missing public media URL reports configuration names before creating an upload target
+ok 68 - missing public media URL reports configuration names before creating an upload target
+  ---
+  duration_ms: 5.347887
+  type: 'test'
+  ...
+# Subtest: HTTP public domain configuration is served over HTTPS like the video worker
+ok 69 - HTTP public domain configuration is served over HTTPS like the video worker
+  ---
+  duration_ms: 41.497139
+  type: 'test'
+  ...
+# Subtest: upload intent requires authentication and owner authorization
+ok 70 - upload intent requires authentication and owner authorization
+  ---
+  duration_ms: 112.597314
+  type: 'test'
+  ...
+# Subtest: upload intent accepts supported types and returns a short-lived target without an object key
+ok 71 - upload intent accepts supported types and returns a short-lived target without an object key
+  ---
+  duration_ms: 53.513496
+  type: 'test'
+  ...
+# Subtest: upload intent rejects unsupported types, invalid sizes, and forged keys
+ok 72 - upload intent rejects unsupported types, invalid sizes, and forged keys
+  ---
+  duration_ms: 41.906234
+  type: 'test'
+  ...
+# Subtest: confirmation rechecks channel ownership before accessing the uploaded object
+ok 73 - confirmation rechecks channel ownership before accessing the uploaded object
+  ---
+  duration_ms: 59.443389
+  type: 'test'
+  ...
+# Subtest: confirmation rejects missing objects, invalid image content, and arbitrary image URLs
+ok 74 - confirmation rejects missing objects, invalid image content, and arbitrary image URLs
+  ---
+  duration_ms: 53.365504
+  type: 'test'
+  ...
+# Subtest: confirmation reports transient storage failures without persisting an image URL
+ok 75 - confirmation reports transient storage failures without persisting an image URL
+  ---
+  duration_ms: 13.280549
+  type: 'test'
+  ...
+# Subtest: confirmation reports missing storage configuration without exposing credentials
+ok 76 - confirmation reports missing storage configuration without exposing credentials
+  ---
+  duration_ms: 21.138041
+  type: 'test'
+  ...
+# Subtest: confirmation reports persistence failures without returning a successful image URL
+ok 77 - confirmation reports persistence failures without returning a successful image URL
+  ---
+  duration_ms: 21.659674
+  type: 'test'
+  ...
+# Subtest: a valid ticket cannot be replayed for another channel or by another user
+ok 78 - a valid ticket cannot be replayed for another channel or by another user
+  ---
+  duration_ms: 43.023045
+  type: 'test'
+  ...
+# Subtest: verified avatar uploads persist only the avatar URL on the authorized channel
+ok 79 - verified avatar uploads persist only the avatar URL on the authorized channel
+  ---
+  duration_ms: 21.243563
+  type: 'test'
+  ...
+# Subtest: verified banner uploads persist only the banner URL on the authorized channel
+ok 80 - verified banner uploads persist only the banner URL on the authorized channel
+  ---
+  duration_ms: 15.429625
+  type: 'test'
+  ...
+# Subtest: avatar images are decoded, normalized to WebP, and resized to 512 square
+ok 81 - avatar images are decoded, normalized to WebP, and resized to 512 square
+  ---
+  duration_ms: 64.97278
+  type: 'test'
+  ...
+# Subtest: banner images are decoded, normalized to WebP, and resized to 1920 by 640
+ok 82 - banner images are decoded, normalized to WebP, and resized to 1920 by 640
+  ---
+  duration_ms: 179.001942
+  type: 'test'
+  ...
+# Subtest: banner dimensions account for EXIF orientation
+ok 83 - banner dimensions account for EXIF orientation
+  ---
+  duration_ms: 228.172672
+  type: 'test'
+  ...
+# Subtest: image processing rejects unsupported, mislabeled, malformed, and undersized content
+ok 84 - image processing rejects unsupported, mislabeled, malformed, and undersized content
+  ---
+  duration_ms: 29.780335
+  type: 'test'
+  ...
+# Subtest: video thumbnails validate their image bytes and normalize to a 1280 by 720 WebP
+ok 85 - video thumbnails validate their image bytes and normalize to a 1280 by 720 WebP
+  ---
+  duration_ms: 140.607444
+  type: 'test'
+  ...
+# Subtest: Short thumbnails require portrait dimensions and normalize to a 720 by 1280 WebP
+ok 86 - Short thumbnails require portrait dimensions and normalize to a 720 by 1280 WebP
+  ---
+  duration_ms: 273.559086
+  type: 'test'
+  ...
+# Subtest: Channel uniqueness: successfully creates first channel for user with unique handle
+ok 87 - Channel uniqueness: successfully creates first channel for user with unique handle
+  ---
+  duration_ms: 139.153131
+  type: 'test'
+  ...
+# Subtest: Channel uniqueness: rejects creation with 409 when user already owns a channel
+ok 88 - Channel uniqueness: rejects creation with 409 when user already owns a channel
+  ---
+  duration_ms: 17.482134
+  type: 'test'
+  ...
+# Subtest: Channel uniqueness: handles race-condition P2002 on userId with 409 account channel error
+ok 89 - Channel uniqueness: handles race-condition P2002 on userId with 409 account channel error
+  ---
+  duration_ms: 17.316766
+  type: 'test'
+  ...
+# Subtest: Channel uniqueness: concurrent submissions are isolated and only one mock creation succeeds
+ok 90 - Channel uniqueness: concurrent submissions are isolated and only one mock creation succeeds
+  ---
+  duration_ms: 42.216419
+  type: 'test'
+  ...
+# Subtest: Channel uniqueness: handles duplicate handle with 409 handle already in use
+ok 91 - Channel uniqueness: handles duplicate handle with 409 handle already in use
+  ---
+  duration_ms: 22.989726
+  type: 'test'
+  ...
+# Subtest: public channel videos use validated bounded pagination with a lookahead page
+ok 92 - public channel videos use validated bounded pagination with a lookahead page
+  ---
+  duration_ms: 122.242489
+  type: 'test'
+  ...
+# Subtest: only an authenticated channel owner can retrieve settings
+ok 93 - only an authenticated channel owner can retrieve settings
+  ---
+  duration_ms: 38.244862
+  type: 'test'
+  ...
+# Subtest: an owner can update channel fields and the public channel endpoint returns the saved values
+ok 94 - an owner can update channel fields and the public channel endpoint returns the saved values
+  ---
+  duration_ms: 60.745701
+  type: 'test'
+  ...
+# Subtest: unauthenticated and non-owner update attempts cannot change a channel
+ok 95 - unauthenticated and non-owner update attempts cannot change a channel
+  ---
+  duration_ms: 34.941068
+  type: 'test'
+  ...
+# Subtest: duplicate handles are rejected without updating the channel
+ok 96 - duplicate handles are rejected without updating the channel
+  ---
+  duration_ms: 26.972454
+  type: 'test'
+  ...
+# Subtest: invalid fields, image references, public links and account fields are rejected
+ok 97 - invalid fields, image references, public links and account fields are rejected
+  ---
+  duration_ms: 62.990384
+  type: 'test'
+  ...
+# Subtest: multiple owned channels remain isolated during updates
+ok 98 - multiple owned channels remain isolated during updates
+  ---
+  duration_ms: 9.074175
+  type: 'test'
+  ...
+# Subtest: malformed channel IDs are rejected before repository access
+ok 99 - malformed channel IDs are rejected before repository access
+  ---
+  duration_ms: 10.647278
+  type: 'test'
+  ...
+# Subtest: Company Administration & Ownership Protection HTTP Endpoints
+    # Subtest: Public invitation verify rejects non-existent tokens with HTTP 400
+    ok 1 - Public invitation verify rejects non-existent tokens with HTTP 400
+      ---
+      duration_ms: 142.57584
+      type: 'test'
+      ...
+    # Subtest: Public invitation verify succeeds for valid token
+    ok 2 - Public invitation verify succeeds for valid token
+      ---
+      duration_ms: 48.795412
+      type: 'test'
+      ...
+    # Subtest: Public invitation accept validates password length
+    ok 3 - Public invitation accept validates password length
+      ---
+      duration_ms: 40.93066
+      type: 'test'
+      ...
+    # Subtest: Public invitation accept succeeds with valid token and password
+    ok 4 - Public invitation accept succeeds with valid token and password
+      ---
+      duration_ms: 30.361769
+      type: 'test'
+      ...
+    # Subtest: Unauthenticated requests to admin management are rejected with HTTP 401
+    ok 5 - Unauthenticated requests to admin management are rejected with HTTP 401
+      ---
+      duration_ms: 34.525781
+      type: 'test'
+      ...
+    # Subtest: Ordinary USER accounts are forbidden from admin routes with HTTP 403
+    ok 6 - Ordinary USER accounts are forbidden from admin routes with HTTP 403
+      ---
+      duration_ms: 54.401694
+      type: 'test'
+      ...
+    # Subtest: Ordinary ADMIN can access operational routes and the limited assignment directory
+    ok 7 - Ordinary ADMIN can access operational routes and the limited assignment directory
+      ---
+      duration_ms: 56.415082
+      type: 'test'
+      ...
+    # Subtest: Ordinary ADMIN is strictly forbidden from CEO financial intelligence (HTTP 403)
+    ok 8 - Ordinary ADMIN is strictly forbidden from CEO financial intelligence (HTTP 403)
+      ---
+      duration_ms: 44.729924
+      type: 'test'
+      ...
+    # Subtest: Ordinary ADMIN is strictly forbidden from inviting partners or suspending positions (HTTP 403)
+    ok 9 - Ordinary ADMIN is strictly forbidden from inviting partners or suspending positions (HTTP 403)
+      ---
+      duration_ms: 60.442625
+      type: 'test'
+      ...
+    # Subtest: SUPER_ADMIN has authorized access to CEO dashboard, financial intelligence, and invitations
+    ok 10 - SUPER_ADMIN has authorized access to CEO dashboard, financial intelligence, and invitations
+      ---
+      duration_ms: 54.132258
+      type: 'test'
+      ...
+    1..10
+ok 100 - Company Administration & Ownership Protection HTTP Endpoints
+  ---
+  duration_ms: 573.767813
+  type: 'suite'
+  ...
+# Subtest: Company Administration & Security Architecture
+    # Subtest: RBAC & Permission Matrix Enforcement
+        # Subtest: SUPER_ADMIN (Owner/CEO) has full access across all platform capabilities
+        ok 1 - SUPER_ADMIN (Owner/CEO) has full access across all platform capabilities
+          ---
+          duration_ms: 1.39532
+          type: 'test'
+          ...
+        # Subtest: ADMIN receives all base creator-support permissions automatically
+        ok 2 - ADMIN receives all base creator-support permissions automatically
+          ---
+          duration_ms: 0.444058
+          type: 'test'
+          ...
+        # Subtest: ADMIN without an occupied position receives no administrative authority
+        ok 3 - ADMIN without an occupied position receives no administrative authority
+          ---
+          duration_ms: 0.29959
+          type: 'test'
+          ...
+        # Subtest: ADMIN is strictly forbidden from all OWNER_ONLY_PERMISSIONS
+        ok 4 - ADMIN is strictly forbidden from all OWNER_ONLY_PERMISSIONS
+          ---
+          duration_ms: 0.233844
+          type: 'test'
+          ...
+        # Subtest: ADMIN receives individually assigned non-financial permissions
+        ok 5 - ADMIN receives individually assigned non-financial permissions
+          ---
+          duration_ms: 0.232809
+          type: 'test'
+          ...
+        # Subtest: ADMIN namespace wildcards and unknown permissions are denied
+        ok 6 - ADMIN namespace wildcards and unknown permissions are denied
+          ---
+          duration_ms: 0.198268
+          type: 'test'
+          ...
+        # Subtest: Suspended or restricted accounts cannot perform privileged operations
+        ok 7 - Suspended or restricted accounts cannot perform privileged operations
+          ---
+          duration_ms: 0.300573
+          type: 'test'
+          ...
+        # Subtest: Ordinary USER accounts have no administrative or creator-support permissions
+        ok 8 - Ordinary USER accounts have no administrative or creator-support permissions
+          ---
+          duration_ms: 0.279199
+          type: 'test'
+          ...
+        1..8
+    ok 1 - RBAC & Permission Matrix Enforcement
+      ---
+      duration_ms: 4.974382
+      type: 'suite'
+      ...
+    # Subtest: Admin Invitation & Token Security
+        # Subtest: Token hashing is deterministic and irreversible using sha256
+        ok 1 - Token hashing is deterministic and irreversible using sha256
+          ---
+          duration_ms: 0.976154
+          type: 'test'
+          ...
+        # Subtest: Owner-only permissions cannot be passed into invitation customPermissions
+        ok 2 - Owner-only permissions cannot be passed into invitation customPermissions
+          ---
+          duration_ms: 1.194871
+          type: 'test'
+          ...
+        # Subtest: Invitation permission sanitizer rejects financial, owner-only, wildcard, and unknown grants
+        ok 3 - Invitation permission sanitizer rejects financial, owner-only, wildcard, and unknown grants
+          ---
+          duration_ms: 0.851824
+          type: 'test'
+          ...
+        1..3
+    ok 2 - Admin Invitation & Token Security
+      ---
+      duration_ms: 3.384848
+      type: 'suite'
+      ...
+    # Subtest: Audit Log Sanitization & Security
+        # Subtest: Redacts sensitive credentials, tokens, and PII from audit metadata
+        ok 1 - Redacts sensitive credentials, tokens, and PII from audit metadata
+          ---
+          duration_ms: 0.494318
+          type: 'test'
+          ...
+        # Subtest: Leaves non-object primitive metadata untouched
+        ok 2 - Leaves non-object primitive metadata untouched
+          ---
+          duration_ms: 0.139643
+          type: 'test'
+          ...
+        1..2
+    ok 3 - Audit Log Sanitization & Security
+      ---
+      duration_ms: 0.77495
+      type: 'suite'
+      ...
+    1..3
+ok 101 - Company Administration & Security Architecture
+  ---
+  duration_ms: 10.142206
+  type: 'suite'
+  ...
+# Subtest: an authenticated channel owner can list comments with author, video, and date data
+ok 102 - an authenticated channel owner can list comments with author, video, and date data
+  ---
+  duration_ms: 116.44392
+  type: 'test'
+  ...
+# Subtest: comment listing rejects unauthenticated users and channel non-owners
+ok 103 - comment listing rejects unauthenticated users and channel non-owners
+  ---
+  duration_ms: 30.467067
+  type: 'test'
+  ...
+# Subtest: listing validates and forwards pagination and search filters
+ok 104 - listing validates and forwards pagination and search filters
+  ---
+  duration_ms: 37.998342
+  type: 'test'
+  ...
+# Subtest: an empty comment result reports zero pages
+ok 105 - an empty comment result reports zero pages
+  ---
+  duration_ms: 22.433061
+  type: 'test'
+  ...
+# Subtest: an owner can permanently delete a comment only within the owned channel
+ok 106 - an owner can permanently delete a comment only within the owned channel
+  ---
+  duration_ms: 31.765328
+  type: 'test'
+  ...
+# Subtest: deletion validates IDs and cannot remove a comment belonging to another channel
+ok 107 - deletion validates IDs and cannot remove a comment belonging to another channel
+  ---
+  duration_ms: 32.507653
+  type: 'test'
+  ...
+# Subtest: Creator Financial Experience, Statements, Escrows & Withdrawal Readiness (Phase 6D)
+    # Subtest: 1. Enforces strict 401 unauthenticated rejection and cross-creator ownership isolation across all Phase 6D routes
+    ok 1 - 1. Enforces strict 401 unauthenticated rejection and cross-creator ownership isolation across all Phase 6D routes
+      ---
+      duration_ms: 314.070583
+      type: 'test'
+      ...
+    # Subtest: 2. Computes exact BigInt opening/movement/closing statements per currency and prevents cross-currency aggregation
+    ok 2 - 2. Computes exact BigInt opening/movement/closing statements per currency and prevents cross-currency aggregation
+      ---
+      duration_ms: 79.735584
+      type: 'test'
+      ...
+    # Subtest: 3. Exposes transaction details, earnings explanations, escrow history, and omits ALL confidential/PII fields
+    ok 3 - 3. Exposes transaction details, earnings explanations, escrow history, and omits ALL confidential/PII fields
+      ---
+      duration_ms: 74.744323
+      type: 'test'
+      ...
+    # Subtest: 4. Detects statement discrepancies, blocks authoritative export (409), and sanitizes raw transaction export
+    ok 4 - 4. Detects statement discrepancies, blocks authoritative export (409), and sanitizes raw transaction export
+      ---
+      duration_ms: 31.716876
+      type: 'test'
+      ...
+    # Subtest: 5. Enforces BigInt precision above Number.MAX_SAFE_INTEGER, explicit unavailable pending earnings, withdrawal readiness blockers, and legacy schema capability limitations
+    ok 5 - 5. Enforces BigInt precision above Number.MAX_SAFE_INTEGER, explicit unavailable pending earnings, withdrawal readiness blockers, and legacy schema capability limitations
+      ---
+      duration_ms: 38.389051
+      type: 'test'
+      ...
+    # Subtest: 6. Enforces exact available vs restricted escrow vs pending payout pool accounting across holds and forfeitures
+    ok 6 - 6. Enforces exact available vs restricted escrow vs pending payout pool accounting across holds and forfeitures
+      ---
+      duration_ms: 1.943881
+      type: 'test'
+      ...
+    # Subtest: 7. Detects escrow sync mismatches, cross-currency attribution collisions, orphan payout settlements, and superseded reconciliation revisions
+    ok 7 - 7. Detects escrow sync mismatches, cross-currency attribution collisions, orphan payout settlements, and superseded reconciliation revisions
+      ---
+      duration_ms: 13.421827
+      type: 'test'
+      ...
+    # Subtest: 8. Enforces EscrowLifecycleService creator ownership, partial resolution block, duplicate resolution block, and unscanned detail lookup (>200 holds)
+    ok 8 - 8. Enforces EscrowLifecycleService creator ownership, partial resolution block, duplicate resolution block, and unscanned detail lookup (>200 holds)
+      ---
+      duration_ms: 5.104971
+      type: 'test'
+      ...
+# [API] Database request unavailable (P1001).
+# [API] Database request unavailable (P1001).
+# [API] Database request unavailable (P1001).
+# [API] Database request unavailable (P1001).
+    # Subtest: 9. Inspects all payment transactions beyond 100 rows for reconciliation and fails safely (503) when database throws
+    ok 9 - 9. Inspects all payment transactions beyond 100 rows for reconciliation and fails safely (503) when database throws
+      ---
+      duration_ms: 45.817254
+      type: 'test'
+      ...
+    # Subtest: 10. Rejects invalid date/UUID/currency inputs and enforces rate limiting on financial endpoints
+    ok 10 - 10. Rejects invalid date/UUID/currency inputs and enforces rate limiting on financial endpoints
+      ---
+      duration_ms: 29.8829
+      type: 'test'
+      ...
+    1..10
+ok 108 - Creator Financial Experience, Statements, Escrows & Withdrawal Readiness (Phase 6D)
+  ---
+  duration_ms: 641.795861
+  type: 'suite'
+  ...
+# Subtest: Workstream C: Real PostgreSQL & Redis Financial Persistence Integration
+    # Subtest: 1. Wallet Ledger on real PostgreSQL: append-only, FOR UPDATE concurrency, rollback, reversal & settlement
+    not ok 1 - 1. Wallet Ledger on real PostgreSQL: append-only, FOR UPDATE concurrency, rollback, reversal & settlement
+      ---
+      duration_ms: 0
+      type: 'test'
+      location: '/workspace/watchtube/apps/api/dist-test/tests/db-financial-integration.test.js:294:26'
+      failureType: 'cancelledByParent'
+      error: 'test did not finish before its parent and was cancelled'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    # Subtest: 2. Advertising DB + live Redis integration: AD_SERVED, ordered client events, replay, persistence failure, attribution cross-ref
+    not ok 2 - 2. Advertising DB + live Redis integration: AD_SERVED, ordered client events, replay, persistence failure, attribution cross-ref
+      ---
+      duration_ms: 0
+      type: 'test'
+      location: '/workspace/watchtube/apps/api/dist-test/tests/db-financial-integration.test.js:409:26'
+      failureType: 'cancelledByParent'
+      error: 'test did not finish before its parent and was cancelled'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    # Subtest: 3. Durable Payment & Webhook Persistence: PrismaPaymentTransactionStore across restarts, webhook hash dedup, payout reversal, refunds & nullable refs
+    not ok 3 - 3. Durable Payment & Webhook Persistence: PrismaPaymentTransactionStore across restarts, webhook hash dedup, payout reversal, refunds & nullable refs
+      ---
+      duration_ms: 0
+      type: 'test'
+      location: '/workspace/watchtube/apps/api/dist-test/tests/db-financial-integration.test.js:562:26'
+      failureType: 'cancelledByParent'
+      error: 'test did not finish before its parent and was cancelled'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    # Subtest: 4. Revenue Attribution Persistence: real Shorts 30% DB setting, AdRevenueAttributionLine, EscrowHold withholding, and idempotency
+    not ok 4 - 4. Revenue Attribution Persistence: real Shorts 30% DB setting, AdRevenueAttributionLine, EscrowHold withholding, and idempotency
+      ---
+      duration_ms: 0
+      type: 'test'
+      location: '/workspace/watchtube/apps/api/dist-test/tests/db-financial-integration.test.js:834:26'
+      failureType: 'cancelledByParent'
+      error: 'test did not finish before its parent and was cancelled'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    1..4
+not ok 109 - Workstream C: Real PostgreSQL & Redis Financial Persistence Integration
+  ---
+  duration_ms: 2.832397
+  type: 'suite'
+  location: '/workspace/watchtube/apps/api/dist-test/tests/db-financial-integration.test.js:129:26'
+  failureType: 'hookFailed'
+  error: 'Local PostgreSQL URL unavailable for Workstream C integration test.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    resolveValidatedLocalPostgresUrl (/workspace/watchtube/apps/api/dist-test/tests/db-financial-integration.test.js:71:15)
+    SuiteContext.<anonymous> (/workspace/watchtube/apps/api/dist-test/tests/db-financial-integration.test.js:146:26)
+    TestHook.runInAsyncScope (node:async_hooks:214:14)
+    TestHook.run (node:internal/test_runner/test:1047:25)
+    TestHook.run (node:internal/test_runner/test:1354:18)
+    TestHook.run (node:internal/util:580:20)
+    Suite.runHook (node:internal/test_runner/test:965:20)
+    Suite.run (node:internal/test_runner/test:1436:18)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Phase 6C.3: Real Isolated Migrated PostgreSQL Verification & Earnings Readiness
+not ok 110 - Phase 6C.3: Real Isolated Migrated PostgreSQL Verification & Earnings Readiness
+  ---
+  duration_ms: 0.75057
+  type: 'suite'
+  location: '/workspace/watchtube/apps/api/dist-test/tests/db-settlement-multi-currency-integration.test.js:229:26'
+  failureType: 'testCodeFailure'
+  error: 'No local PostgreSQL URL available to provision an isolated disposable test database.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    resolveValidatedLocalBaseUrl (/workspace/watchtube/apps/api/dist-test/tests/db-settlement-multi-currency-integration.test.js:64:15)
+    SuiteContext.<anonymous> (/workspace/watchtube/apps/api/dist-test/tests/db-settlement-multi-currency-integration.test.js:231:21)
+    Suite.runInAsyncScope (node:async_hooks:214:14)
+    Suite.createBuild (node:internal/test_runner/test:1402:13)
+    new Suite (node:internal/test_runner/test:1393:28)
+    Test.createSubtest (node:internal/test_runner/test:808:18)
+    run (node:internal/test_runner/harness:302:28)
+    test (node:internal/test_runner/harness:316:12)
+    Object.<anonymous> (/workspace/watchtube/apps/api/dist-test/tests/db-settlement-multi-currency-integration.test.js:229:26)
+    Module._compile (node:internal/modules/cjs/loader:1781:14)
+  ...
+# Subtest: EmailDispatcher: dispatches using MockEmailTransport and records sent messages
+ok 111 - EmailDispatcher: dispatches using MockEmailTransport and records sent messages
+  ---
+  duration_ms: 2.42598
+  type: 'test'
+  ...
+# Subtest: EmailDispatcher: all template generators produce valid text and HTML formats
+ok 112 - EmailDispatcher: all template generators produce valid text and HTML formats
+  ---
+  duration_ms: 1.0122
+  type: 'test'
+  ...
+# Subtest: EmailDispatcher: rejects invalid recipient emails cleanly without throwing
+ok 113 - EmailDispatcher: rejects invalid recipient emails cleanly without throwing
+  ---
+  duration_ms: 0.427567
+  type: 'test'
+  ...
+# Subtest: EmailDispatcher: fail-safe handling isolates transport failure cleanly
+ok 114 - EmailDispatcher: fail-safe handling isolates transport failure cleanly
+  ---
+  duration_ms: 0.320093
+  type: 'test'
+  ...
+# Subtest: SmtpEmailTransport: reports unconfigured without throwing when environment is missing
+ok 115 - SmtpEmailTransport: reports unconfigured without throwing when environment is missing
+  ---
+  duration_ms: 0.575654
+  type: 'test'
+  ...
+# Subtest: EmailOutbox: durable enqueueing persists message as PENDING and enforces idempotency
+ok 116 - EmailOutbox: durable enqueueing persists message as PENDING and enforces idempotency
+  ---
+  duration_ms: 2.695865
+  type: 'test'
+  ...
+# Subtest: EmailOutbox: claims pending jobs atomically and processes them to SENT via transport
+ok 117 - EmailOutbox: claims pending jobs atomically and processes them to SENT via transport
+  ---
+  duration_ms: 1.478726
+  type: 'test'
+  ...
+# Subtest: EmailOutbox: transient failure triggers retry with exponential backoff
+ok 118 - EmailOutbox: transient failure triggers retry with exponential backoff
+  ---
+  duration_ms: 1.029703
+  type: 'test'
+  ...
+# Subtest: EmailOutbox: permanent errors transition immediately to PERMANENT_FAILURE without retrying
+ok 119 - EmailOutbox: permanent errors transition immediately to PERMANENT_FAILURE without retrying
+  ---
+  duration_ms: 1.032208
+  type: 'test'
+  ...
+# Subtest: EmailOutbox: bounded retry stops at maxAttempts and allows admin manual retry
+ok 120 - EmailOutbox: bounded retry stops at maxAttempts and allows admin manual retry
+  ---
+  duration_ms: 0.832723
+  type: 'test'
+  ...
+# Subtest: EmailOutbox: helper functions calculate backoff with jitter and detect permanent error codes
+ok 121 - EmailOutbox: helper functions calculate backoff with jitter and detect permanent error codes
+  ---
+  duration_ms: 0.407938
+  type: 'test'
+  ...
+# [FinanceNotification] Sync listener threw on WITHDRAWAL_REQUESTED for channel chan-002: Sync catastrophe in notification listener
+# [FinanceNotification] Listener failed on WITHDRAWAL_REQUESTED for channel chan-002: Async rejection in notification listener
+# Subtest: Financial Events: Listener registration, event delivery, and deregistration
+ok 122 - Financial Events: Listener registration, event delivery, and deregistration
+  ---
+  duration_ms: 2.927156
+  type: 'test'
+  ...
+# Subtest: Financial Events: Fail-safe isolation ensures broken listeners do not throw
+ok 123 - Financial Events: Fail-safe isolation ensures broken listeners do not throw
+  ---
+  duration_ms: 3.573804
+  type: 'test'
+  ...
+# Subtest: Financial Events: PaymentOrchestrator emits financial events on payout lifecycle
+ok 124 - Financial Events: PaymentOrchestrator emits financial events on payout lifecycle
+  ---
+  duration_ms: 10.136654
+  type: 'test'
+  ...
+# Subtest: Ledger validates RWF BigInt precision strictly, prevents concurrent lost updates, and preserves immutability
+ok 125 - Ledger validates RWF BigInt precision strictly, prevents concurrent lost updates, and preserves immutability
+  ---
+  duration_ms: 9.872018
+  type: 'test'
+  ...
+# Subtest: MTN MoMo and Airtel Money adapters fail closed outside test without official transport and forbid mocks in production
+ok 126 - MTN MoMo and Airtel Money adapters fail closed outside test without official transport and forbid mocks in production
+  ---
+  duration_ms: 1.216426
+  type: 'test'
+  ...
+# Subtest: PaymentOrchestrator executes MTN MoMo & Airtel Money payouts/payments with idempotency, timeouts, webhooks, and reversals
+ok 127 - PaymentOrchestrator executes MTN MoMo & Airtel Money payouts/payments with idempotency, timeouts, webhooks, and reversals
+  ---
+  duration_ms: 109.009883
+  type: 'test'
+  ...
+# Subtest: HTTP /wallet and /payments endpoints enforce permissions, ownership, webhooks, and unconfigured 501 fail-closed
+ok 128 - HTTP /wallet and /payments endpoints enforce permissions, ownership, webhooks, and unconfigured 501 fail-closed
+  ---
+  duration_ms: 314.647935
+  type: 'test'
+  ...
+# Subtest: Owner-only permissions and audit log redaction strictly isolate financial secrets and provider credentials
+ok 129 - Owner-only permissions and audit log redaction strictly isolate financial secrets and provider credentials
+  ---
+  duration_ms: 7.251671
+  type: 'test'
+  ...
+# Subtest: WatchTube Financial Ledger & Reconciliation Engine
+    # Subtest: Scenario 1: Exact integer and basis-point arithmetic with round-half-away-from-zero
+    ok 1 - Scenario 1: Exact integer and basis-point arithmetic with round-half-away-from-zero
+      ---
+      duration_ms: 2.151009
+      type: 'test'
+      ...
+    # Subtest: Scenario 2: Zero-value, 1-cent, boundary, and overflow protection
+    ok 2 - Scenario 2: Zero-value, 1-cent, boundary, and overflow protection
+      ---
+      duration_ms: 1.955501
+      type: 'test'
+      ...
+    # Subtest: Scenario 3: Duplicate settlement events inside batch and across batches are rejected as DUPLICATE_REPORT
+    ok 3 - Scenario 3: Duplicate settlement events inside batch and across batches are rejected as DUPLICATE_REPORT
+      ---
+      duration_ms: 0.511482
+      type: 'test'
+      ...
+    # Subtest: Scenario 4: Duplicate ledger posting returns duplicate=true without double-crediting
+    ok 4 - Scenario 4: Duplicate ledger posting returns duplicate=true without double-crediting
+      ---
+      duration_ms: 2.834148
+      type: 'test'
+      ...
+    # Subtest: Scenario 5: Concurrent posting attempts serialize cleanly and maintain running balance chain
+    ok 5 - Scenario 5: Concurrent posting attempts serialize cleanly and maintain running balance chain
+      ---
+      duration_ms: 4.213753
+      type: 'test'
+      ...
+    # Subtest: Scenario 6: Immutable posted entries: balance chain corruption is detected and reports violation
+    ok 6 - Scenario 6: Immutable posted entries: balance chain corruption is detected and reports violation
+      ---
+      duration_ms: 1.164635
+      type: 'test'
+      ...
+    # Subtest: Scenario 7: Reversal, refund, and escrow adjustment accounting
+    ok 7 - Scenario 7: Reversal, refund, and escrow adjustment accounting
+      ---
+      duration_ms: 2.123019
+      type: 'test'
+      ...
+    # Subtest: Scenario 8: Updating global Shorts rate preserves historical attribution lines and ledger records
+    ok 8 - Scenario 8: Updating global Shorts rate preserves historical attribution lines and ledger records
+      ---
+      duration_ms: 1.015291
+      type: 'test'
+      ...
+    # Subtest: Scenario 9: Deterministic wallet-to-ledger reconciliation computes exact balance sheet
+    ok 9 - Scenario 9: Deterministic wallet-to-ledger reconciliation computes exact balance sheet
+      ---
+      duration_ms: 4.103642
+      type: 'test'
+      ...
+    # Subtest: Scenario 10: Provider gross/net matches sum of platform, creator, and escrow allocations
+    ok 10 - Scenario 10: Provider gross/net matches sum of platform, creator, and escrow allocations
+      ---
+      duration_ms: 0.98917
+      type: 'test'
+      ...
+    # Subtest: Scenario 11: Deliberate mismatches (uncredited lines, orphan credits, net math errors) flagged as discrepancies
+    ok 11 - Scenario 11: Deliberate mismatches (uncredited lines, orphan credits, net math errors) flagged as discrepancies
+      ---
+      duration_ms: 0.914999
+      type: 'test'
+      ...
+    # Subtest: Scenario 12: Payout status mismatches and stuck pending withdrawals are detected
+    ok 12 - Scenario 12: Payout status mismatches and stuck pending withdrawals are detected
+      ---
+      duration_ms: 0.886293
+      type: 'test'
+      ...
+    # Subtest: Scenario 13: Unauthorized financial access fails with 401/403 for non-owners
+    ok 13 - Scenario 13: Unauthorized financial access fails with 401/403 for non-owners
+      ---
+      duration_ms: 129.458709
+      type: 'test'
+      ...
+    # Subtest: Scenario 14: Repeated reconciliation audits are deterministic, repeatable, and produce identical outputs
+    ok 14 - Scenario 14: Repeated reconciliation audits are deterministic, repeatable, and produce identical outputs
+      ---
+      duration_ms: 4.479579
+      type: 'test'
+      ...
+    # Subtest: Scenario 15: Escrow lifecycle, mutual exclusion, amount matching, and forfeiture invariants
+    ok 15 - Scenario 15: Escrow lifecycle, mutual exclusion, amount matching, and forfeiture invariants
+      ---
+      duration_ms: 5.840665
+      type: 'test'
+      ...
+    # Subtest: Scenario 16: Payout lifecycle safety, mutual exclusion, reversal idempotency, and non-overdraw
+    ok 16 - Scenario 16: Payout lifecycle safety, mutual exclusion, reversal idempotency, and non-overdraw
+      ---
+      duration_ms: 5.904314
+      type: 'test'
+      ...
+    # Subtest: Scenario 17: Route-level reconciliation endpoint authorization, pagination bounds, and sanitization
+    ok 17 - Scenario 17: Route-level reconciliation endpoint authorization, pagination bounds, and sanitization
+      ---
+      duration_ms: 108.757123
+      type: 'test'
+      ...
+    # Subtest: Scenario 18: Populated-lifecycle integration fixture verifies all 10 Section 7 invariants
+    ok 18 - Scenario 18: Populated-lifecycle integration fixture verifies all 10 Section 7 invariants
+      ---
+      duration_ms: 23.859731
+      type: 'test'
+      ...
+    1..18
+ok 130 - WatchTube Financial Ledger & Reconciliation Engine
+  ---
+  duration_ms: 303.977741
+  type: 'suite'
+  ...
+# Subtest: Private Founder initialization and authentication isolation
+    # Subtest: initializes exactly one SUPER_ADMIN and permanently closes public setup
+    ok 1 - initializes exactly one SUPER_ADMIN and permanently closes public setup
+      ---
+      duration_ms: 931.484827
+      type: 'test'
+      ...
+    # Subtest: refuses initialization when no strong setup key is configured
+    ok 2 - refuses initialization when no strong setup key is configured
+      ---
+      duration_ms: 24.797404
+      type: 'test'
+      ...
+    # Subtest: isolates Founder login, denies non-founders, and revokes the session on logout
+    ok 3 - isolates Founder login, denies non-founders, and revokes the session on logout
+      ---
+      duration_ms: 47.751471
+      type: 'test'
+      ...
+    # Subtest: denies suspended Founder accounts and rate-limits repeated setup attempts
+    ok 4 - denies suspended Founder accounts and rate-limits repeated setup attempts
+      ---
+      duration_ms: 52.672059
+      type: 'test'
+      ...
+    1..4
+ok 131 - Private Founder initialization and authentication isolation
+  ---
+  duration_ms: 1058.74451
+  type: 'suite'
+  ...
+# Subtest: Founder-only management, WTP oversight, and partner containment
+    # Subtest: limits partner ADMIN to the assignment directory and denies staff management
+    ok 1 - limits partner ADMIN to the assignment directory and denies staff management
+      ---
+      duration_ms: 195.561587
+      type: 'test'
+      ...
+    # Subtest: grants the Founder full staff management and audited WTP decision authority
+    ok 2 - grants the Founder full staff management and audited WTP decision authority
+      ---
+      duration_ms: 63.71374
+      type: 'test'
+      ...
+    # Subtest: requires a rejection note and blocks non-founders from WTP decisions
+    ok 3 - requires a rejection note and blocks non-founders from WTP decisions
+      ---
+      duration_ms: 38.081476
+      type: 'test'
+      ...
+    1..3
+ok 132 - Founder-only management, WTP oversight, and partner containment
+  ---
+  duration_ms: 298.987558
+  type: 'suite'
+  ...
+# Subtest: Case locks and permission separation invariants
+    # Subtest: locks escalated, resolved, and closed cases to the SUPER_ADMIN
+    ok 1 - locks escalated, resolved, and closed cases to the SUPER_ADMIN
+      ---
+      duration_ms: 0.6456
+      type: 'test'
+      ...
+    # Subtest: denies partner ADMIN financial and wildcard access even with forged stored permissions
+    ok 2 - denies partner ADMIN financial and wildcard access even with forged stored permissions
+      ---
+      duration_ms: 0.832066
+      type: 'test'
+      ...
+    # Subtest: grants moderators only explicit permissions from an active profile
+    ok 3 - grants moderators only explicit permissions from an active profile
+      ---
+      duration_ms: 0.716498
+      type: 'test'
+      ...
+    1..3
+ok 133 - Case locks and permission separation invariants
+  ---
+  duration_ms: 7.021573
+  type: 'suite'
+  ...
+# Subtest: liveness remains healthy without probing unavailable dependencies
+ok 134 - liveness remains healthy without probing unavailable dependencies
+  ---
+  duration_ms: 115.990892
+  type: 'test'
+  ...
+# Subtest: readiness returns a sanitized 503 when the local database is not configured
+ok 135 - readiness returns a sanitized 503 when the local database is not configured
+  ---
+  duration_ms: 17.83334
+  type: 'test'
+  ...
+# Subtest: database readiness keeps basic API ready when optional Redis and storage are unavailable
+ok 136 - database readiness keeps basic API ready when optional Redis and storage are unavailable
+  ---
+  duration_ms: 18.781298
+  type: 'test'
+  ...
+# Subtest: production rejects the documented JWT secret placeholder
+ok 137 - production rejects the documented JWT secret placeholder
+  ---
+  duration_ms: 2.396514
+  type: 'test'
+  ...
+# Subtest: non-local runtimes fail closed when no JWT secret is configured
+ok 138 - non-local runtimes fail closed when no JWT secret is configured
+  ---
+  duration_ms: 0.58925
+  type: 'test'
+  ...
+# Subtest: only explicit development and test modes may use the fallback secret
+ok 139 - only explicit development and test modes may use the fallback secret
+  ---
+  duration_ms: 0.434623
+  type: 'test'
+  ...
+# Subtest: non-local runtimes accept a configured non-placeholder secret
+ok 140 - non-local runtimes accept a configured non-placeholder secret
+  ---
+  duration_ms: 0.267809
+  type: 'test'
+  ...
+# Subtest: Loopback S3: Video-only upload transfers successfully with host-only signed headers
+ok 141 - Loopback S3: Video-only upload transfers successfully with host-only signed headers
+  ---
+  duration_ms: 201.966576
+  type: 'test'
+  ...
+# Subtest: Loopback S3: Video-plus-thumbnail upload transfers and normalizes custom thumbnail to WebP
+ok 142 - Loopback S3: Video-plus-thumbnail upload transfers and normalizes custom thumbnail to WebP
+  ---
+  duration_ms: 258.863204
+  type: 'test'
+  ...
+# Subtest: Loopback S3: Server inspectRawObject accurately identifies missing objects
+ok 143 - Loopback S3: Server inspectRawObject accurately identifies missing objects
+  ---
+  duration_ms: 26.843056
+  type: 'test'
+  ...
+# Subtest: normalizeRwandaPhoneNumber formats 10-digit, 9-digit, and international formats
+ok 144 - normalizeRwandaPhoneNumber formats 10-digit, 9-digit, and international formats
+  ---
+  duration_ms: 2.047363
+  type: 'test'
+  ...
+# Subtest: MtnMoMoAdapter validates configuration and rejects invalid phone prefixes
+ok 145 - MtnMoMoAdapter validates configuration and rejects invalid phone prefixes
+  ---
+  duration_ms: 1.066695
+  type: 'test'
+  ...
+# Subtest: AirtelMoneyAdapter validates configuration and rejects invalid phone prefixes
+ok 146 - AirtelMoneyAdapter validates configuration and rejects invalid phone prefixes
+  ---
+  duration_ms: 0.656103
+  type: 'test'
+  ...
+# Subtest: MtnMoMoAdapter verifies webhook signature using HMAC-SHA256 and fails closed
+ok 147 - MtnMoMoAdapter verifies webhook signature using HMAC-SHA256 and fails closed
+  ---
+  duration_ms: 1.736595
+  type: 'test'
+  ...
+# Subtest: PaymentService enforces idempotency: repeat request returns existing transaction without double debit
+ok 148 - PaymentService enforces idempotency: repeat request returns existing transaction without double debit
+  ---
+  duration_ms: 3.042124
+  type: 'test'
+  ...
+# Subtest: PaymentService rejects payout when wallet balance is insufficient
+ok 149 - PaymentService rejects payout when wallet balance is insufficient
+  ---
+  duration_ms: 0.7437
+  type: 'test'
+  ...
+# Subtest: PaymentService creates compensating ADJUSTMENT transaction when provider dispatch fails
+ok 150 - PaymentService creates compensating ADJUSTMENT transaction when provider dispatch fails
+  ---
+  duration_ms: 1.421762
+  type: 'test'
+  ...
+# Subtest: PaymentService processes webhook callbacks: marks PAID on success and refunds on failure
+ok 151 - PaymentService processes webhook callbacks: marks PAID on success and refunds on failure
+  ---
+  duration_ms: 1.892307
+  type: 'test'
+  ...
+# Subtest: Founder-only Moderator lifecycle
+    # Subtest: requires an authenticated Founder for every Moderator management operation
+    ok 1 - requires an authenticated Founder for every Moderator management operation
+      ---
+      duration_ms: 368.827028
+      type: 'test'
+      ...
+    # Subtest: allows the Founder to invite a moderator and update scoped permissions
+    ok 2 - allows the Founder to invite a moderator and update scoped permissions
+      ---
+      duration_ms: 50.007074
+      type: 'test'
+      ...
+    # Subtest: grants only active moderators their explicit permissions and no inherited roles
+    ok 3 - grants only active moderators their explicit permissions and no inherited roles
+      ---
+      duration_ms: 0.622695
+      type: 'test'
+      ...
+    # Subtest: allows report resolution only for an active, authorized moderator assigned to an open report
+    ok 4 - allows report resolution only for an active, authorized moderator assigned to an open report
+      ---
+      duration_ms: 0.466575
+      type: 'test'
+      ...
+    # Subtest: suspends, restores, revokes sessions, and permanently revokes moderator access with audit events
+    ok 5 - suspends, restores, revokes sessions, and permanently revokes moderator access with audit events
+      ---
+      duration_ms: 1.516387
+      type: 'test'
+      ...
+    # Subtest: defines an audit action for each moderator lifecycle and moderation transition
+    ok 6 - defines an audit action for each moderator lifecycle and moderation transition
+      ---
+      duration_ms: 0.431173
+      type: 'test'
+      ...
+    # Subtest: verifies and accepts public moderator invitations only with a valid token shape
+    ok 7 - verifies and accepts public moderator invitations only with a valid token shape
+      ---
+      duration_ms: 28.796137
+      type: 'test'
+      ...
+    # Subtest: uses single-window expiry boundaries and throttles public invitation verification
+    ok 8 - uses single-window expiry boundaries and throttles public invitation verification
+      ---
+      duration_ms: 53.188308
+      type: 'test'
+      ...
+    1..8
+ok 152 - Founder-only Moderator lifecycle
+  ---
+  duration_ms: 506.445097
+  type: 'suite'
+  ...
+# [RateLimit] Redis rate limiter error for decision; falling back to local memory store.
+# [RateLimit] Redis rate limiter error for decision; falling back to local memory store.
+# [RateLimit] Redis rate limiter error for decision; falling back to local memory store.
+# Subtest: Monetization IP Rate Limiter - Redis & In-Memory Fallback
+    # Subtest: in-memory rate limiter enforces limit and resets after window
+    ok 1 - in-memory rate limiter enforces limit and resets after window
+      ---
+      duration_ms: 1.288163
+      type: 'test'
+      ...
+    # Subtest: checkIpRateLimit uses Redis client atomically when available
+    ok 2 - checkIpRateLimit uses Redis client atomically when available
+      ---
+      duration_ms: 0.521971
+      type: 'test'
+      ...
+    # Subtest: checkIpRateLimit gracefully falls back to local memory on Redis failure
+    ok 3 - checkIpRateLimit gracefully falls back to local memory on Redis failure
+      ---
+      duration_ms: 2.48455
+      type: 'test'
+      ...
+    # Subtest: HTTP endpoints return 429 when rate limit is exceeded
+    ok 4 - HTTP endpoints return 429 when rate limit is exceeded
+      ---
+      duration_ms: 118.922461
+      type: 'test'
+      ...
+    1..4
+ok 153 - Monetization IP Rate Limiter - Redis & In-Memory Fallback
+  ---
+  duration_ms: 125.202547
+  type: 'suite'
+  ...
+# Subtest: Placeholder domains are clearly identified and fail open outside test mode
+ok 154 - Placeholder domains are clearly identified and fail open outside test mode
+  ---
+  duration_ms: 2.715219
+  type: 'test'
+  ...
+# [AdDecisionRouter] Decision engine error: Error: ECONNREFUSED PostgreSQL unreachable
+#     at checkEligibility (/workspace/watchtube/apps/api/dist-test/tests/monetization-reliability-and-integrity.test.js:120:19)
+#     at /workspace/watchtube/apps/api/dist-test/src/routes/monetization.route.js:196:43
+#     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+# Subtest: POST /decision fails open cleanly on eligibility DB outage, missing videoId on PRE_ROLL, and placement filtering
+ok 155 - POST /decision fails open cleanly on eligibility DB outage, missing videoId on PRE_ROLL, and placement filtering
+  ---
+  duration_ms: 125.153935
+  type: 'test'
+  ...
+# Subtest: POST /ad-event blocks late telemetry when content becomes copyright-blocked without consuming nonce
+ok 156 - POST /ad-event blocks late telemetry when content becomes copyright-blocked without consuming nonce
+  ---
+  duration_ms: 37.234361
+  type: 'test'
+  ...
+# Subtest: RevenueAttributionService pre-validates batches atomically, deduplicates concurrent escrow races, and handles IVT clawbacks
+ok 157 - RevenueAttributionService pre-validates batches atomically, deduplicates concurrent escrow races, and handles IVT clawbacks
+  ---
+  duration_ms: 22.88292
+  type: 'test'
+  ...
+# Subtest: Ledger handles mixed concurrent credits and payout reservations without race corruption and accounts PAID payout reversals cleanly
+ok 158 - Ledger handles mixed concurrent credits and payout reservations without race corruption and accounts PAID payout reversals cleanly
+  ---
+  duration_ms: 14.58453
+  type: 'test'
+  ...
+# Subtest: PaymentOrchestrator & /wallet/webhooks handle PAID->REFUNDED/REVERSED webhooks, terminal conflicts, and insufficient-funds refunds safely
+ok 159 - PaymentOrchestrator & /wallet/webhooks handle PAID->REFUNDED/REVERSED webhooks, terminal conflicts, and insufficient-funds refunds safely
+  ---
+  duration_ms: 186.492136
+  type: 'test'
+  ...
+# Subtest: GET /config excludes placeholder URLs outside test mode cleanly
+ok 160 - GET /config excludes placeholder URLs outside test mode cleanly
+  ---
+  duration_ms: 18.555738
+  type: 'test'
+  ...
+# Subtest: createMonetizationRouter exposes unconfigured reconciliation 501 cleanly
+ok 161 - createMonetizationRouter exposes unconfigured reconciliation 501 cleanly
+  ---
+  duration_ms: 6.888927
+  type: 'test'
+  ...
+# Subtest: ad events require authentication and remain disabled until provider verification exists
+ok 162 - ad events require authentication and remain disabled until provider verification exists
+  ---
+  duration_ms: 101.236674
+  type: 'test'
+  ...
+# Subtest: ad config reports no ads when no provider is configured
+ok 163 - ad config reports no ads when no provider is configured
+  ---
+  duration_ms: 20.210218
+  type: 'test'
+  ...
+# Subtest: reconciliation remains admin-only and unavailable without verified allocation
+ok 164 - reconciliation remains admin-only and unavailable without verified allocation
+  ---
+  duration_ms: 41.26886
+  type: 'test'
+  ...
+# Subtest: WatchTube Phase 6C: Multi-Currency Financial Architecture and Ledger Compatibility
+    # Subtest: 1. RWF Whole-Unit Representation
+        # Subtest: defines RWF as a zero-decimal whole-unit currency
+        ok 1 - defines RWF as a zero-decimal whole-unit currency
+          ---
+          duration_ms: 1.30338
+          type: 'test'
+          ...
+        # Subtest: formats RWF amounts without dividing by 100 or producing decimals
+        ok 2 - formats RWF amounts without dividing by 100 or producing decimals
+          ---
+          duration_ms: 26.775624
+          type: 'test'
+          ...
+        # Subtest: creates exact monetary value preserving RWF scale 0
+        ok 3 - creates exact monetary value preserving RWF scale 0
+          ---
+          duration_ms: 0.545137
+          type: 'test'
+          ...
+        1..3
+    ok 1 - 1. RWF Whole-Unit Representation
+      ---
+      duration_ms: 30.186883
+      type: 'suite'
+      ...
+    # Subtest: 2. USD Minor-Unit Representation
+        # Subtest: defines USD as default creator currency with 2 decimals (cents scale)
+        ok 1 - defines USD as default creator currency with 2 decimals (cents scale)
+          ---
+          duration_ms: 0.339284
+          type: 'test'
+          ...
+        # Subtest: formats USD cents with exact two-decimal representation
+        ok 2 - formats USD cents with exact two-decimal representation
+          ---
+          duration_ms: 0.367781
+          type: 'test'
+          ...
+        # Subtest: creates exact monetary value preserving USD scale 2
+        ok 3 - creates exact monetary value preserving USD scale 2
+          ---
+          duration_ms: 0.43708
+          type: 'test'
+          ...
+        1..3
+    ok 2 - 2. USD Minor-Unit Representation
+      ---
+      duration_ms: 1.71974
+      type: 'suite'
+      ...
+    # Subtest: 3. Currency Mismatch Rejection
+        # Subtest: assertMatchingCurrencies throws CurrencyMismatchError when comparing different currencies
+        ok 1 - assertMatchingCurrencies throws CurrencyMismatchError when comparing different currencies
+          ---
+          duration_ms: 1.062757
+          type: 'test'
+          ...
+        # Subtest: rejects unsupported currency codes with InvalidCurrencyError
+        ok 2 - rejects unsupported currency codes with InvalidCurrencyError
+          ---
+          duration_ms: 0.41949
+          type: 'test'
+          ...
+        # Subtest: accepts valid supported currencies case-insensitively and normalizes to uppercase
+        ok 3 - accepts valid supported currencies case-insensitively and normalizes to uppercase
+          ---
+          duration_ms: 0.44942
+          type: 'test'
+          ...
+        1..3
+    ok 3 - 3. Currency Mismatch Rejection
+      ---
+      duration_ms: 2.581757
+      type: 'suite'
+      ...
+    # Subtest: 4. Preventing USD and RWF Balances from Being Combined
+        # Subtest: deriveChannelBalanceFromEntries isolates balances strictly by target currency
+        ok 1 - deriveChannelBalanceFromEntries isolates balances strictly by target currency
+          ---
+          duration_ms: 1.173176
+          type: 'test'
+          ...
+        # Subtest: deriveAllChannelBalancesFromEntries outputs separate balances per currency
+        ok 2 - deriveAllChannelBalancesFromEntries outputs separate balances per currency
+          ---
+          duration_ms: 0.733653
+          type: 'test'
+          ...
+        1..2
+    ok 4 - 4. Preventing USD and RWF Balances from Being Combined
+      ---
+      duration_ms: 2.134978
+      type: 'suite'
+      ...
+    # Subtest: 5. Creator Wallet Balance Isolation via WalletLedgerService
+        # Subtest: maintains strict concurrency isolation for channels with multiple currencies
+        ok 1 - maintains strict concurrency isolation for channels with multiple currencies
+          ---
+          duration_ms: 3.809073
+          type: 'test'
+          ...
+        # Subtest: rejects payout reservation exceeding currency-specific available balance
+        ok 2 - rejects payout reservation exceeding currency-specific available balance
+          ---
+          duration_ms: 1.25162
+          type: 'test'
+          ...
+        1..2
+    ok 5 - 5. Creator Wallet Balance Isolation via WalletLedgerService
+      ---
+      duration_ms: 5.370758
+      type: 'suite'
+      ...
+    # Subtest: 6. Revenue Attribution and Conservation in Each Currency
+        # Subtest: conserves revenue allocation exactly in USD minor units (cents)
+        ok 1 - conserves revenue allocation exactly in USD minor units (cents)
+          ---
+          duration_ms: 0.86623
+          type: 'test'
+          ...
+        # Subtest: conserves revenue allocation exactly in RWF whole units
+        ok 2 - conserves revenue allocation exactly in RWF whole units
+          ---
+          duration_ms: 0.381248
+          type: 'test'
+          ...
+        # Subtest: conserves revenue when active escrow hold is placed
+        ok 3 - conserves revenue when active escrow hold is placed
+          ---
+          duration_ms: 0.340063
+          type: 'test'
+          ...
+        1..3
+    ok 6 - 6. Revenue Attribution and Conservation in Each Currency
+      ---
+      duration_ms: 1.887514
+      type: 'suite'
+      ...
+    # Subtest: 7. Provider Settlement Replay and Idempotency
+        # Subtest: ingests settlement idempotently on replay without duplicate records
+        ok 1 - ingests settlement idempotently on replay without duplicate records
+          ---
+          duration_ms: 1.734715
+          type: 'test'
+          ...
+        1..1
+    ok 7 - 7. Provider Settlement Replay and Idempotency
+      ---
+      duration_ms: 1.912288
+      type: 'suite'
+      ...
+    # Subtest: 8. Multi-Provider Settlement Currency Preservation
+        # Subtest: preserves native currencies across different advertising providers
+        ok 1 - preserves native currencies across different advertising providers
+          ---
+          duration_ms: 0.733242
+          type: 'test'
+          ...
+        1..1
+    ok 8 - 8. Multi-Provider Settlement Currency Preservation
+      ---
+      duration_ms: 0.913794
+      type: 'suite'
+      ...
+    # Subtest: 9. Actual Conversion Records and Fee Handling
+        # Subtest: records verifiable bank conversion evidence with exact integer rate and fees
+        ok 1 - records verifiable bank conversion evidence with exact integer rate and fees
+          ---
+          duration_ms: 2.01017
+          type: 'test'
+          ...
+        1..1
+    ok 9 - 9. Actual Conversion Records and Fee Handling
+      ---
+      duration_ms: 2.180355
+      type: 'suite'
+      ...
+    # Subtest: 10. Missing Exchange-Rate Evidence Rejection
+        # Subtest: throws MissingConversionEvidenceError when received currency differs from settlement without conversion evidence
+        ok 1 - throws MissingConversionEvidenceError when received currency differs from settlement without conversion evidence
+          ---
+          duration_ms: 0.859894
+          type: 'test'
+          ...
+        # Subtest: rejects invalid or non-positive exchange rates in conversion evidence
+        ok 2 - rejects invalid or non-positive exchange rates in conversion evidence
+          ---
+          duration_ms: 0.273598
+          type: 'test'
+          ...
+        1..2
+    ok 10 - 10. Missing Exchange-Rate Evidence Rejection
+      ---
+      duration_ms: 1.389873
+      type: 'suite'
+      ...
+    # Subtest: 11. Payout and Reversal Currency Consistency
+        # Subtest: reverses failed payout preserving the exact currency without currency mutation
+        ok 1 - reverses failed payout preserving the exact currency without currency mutation
+          ---
+          duration_ms: 3.005882
+          type: 'test'
+          ...
+        1..1
+    ok 11 - 11. Payout and Reversal Currency Consistency
+      ---
+      duration_ms: 3.17516
+      type: 'suite'
+      ...
+    # Subtest: 12. Historical Transaction Compatibility
+        # Subtest: treats legacy entries without explicit currency as RWF scale 0
+        ok 1 - treats legacy entries without explicit currency as RWF scale 0
+          ---
+          duration_ms: 0.537384
+          type: 'test'
+          ...
+        1..1
+    ok 12 - 12. Historical Transaction Compatibility
+      ---
+      duration_ms: 0.714803
+      type: 'suite'
+      ...
+    # Subtest: 13. No Automatic Currency Conversion Policy
+        # Subtest: strictly forbids allocating estimated provider earnings without confirmed settlement
+        ok 1 - strictly forbids allocating estimated provider earnings without confirmed settlement
+          ---
+          duration_ms: 0.905012
+          type: 'test'
+          ...
+        # Subtest: creator earnings retain their designated currency without synthetic FX conversion
+        ok 2 - creator earnings retain their designated currency without synthetic FX conversion
+          ---
+          duration_ms: 0.612309
+          type: 'test'
+          ...
+        1..2
+    ok 13 - 13. No Automatic Currency Conversion Policy
+      ---
+      duration_ms: 1.747652
+      type: 'suite'
+      ...
+    # Subtest: 14. Additional Currencies, Decimal Parsing & Serialization
+        # Subtest: supports EUR and GBP as two-decimal currencies and UGX/JPY as zero-decimal
+        ok 1 - supports EUR and GBP as two-decimal currencies and UGX/JPY as zero-decimal
+          ---
+          duration_ms: 0.553697
+          type: 'test'
+          ...
+        # Subtest: parses decimal strings to minor units without floating-point math
+        ok 2 - parses decimal strings to minor units without floating-point math
+          ---
+          duration_ms: 0.55536
+          type: 'test'
+          ...
+        # Subtest: rejects fractions for zero-decimal currencies like RWF
+        ok 3 - rejects fractions for zero-decimal currencies like RWF
+          ---
+          duration_ms: 0.35832
+          type: 'test'
+          ...
+        # Subtest: rejects fractional precision exceeding currency scale
+        ok 4 - rejects fractional precision exceeding currency scale
+          ---
+          duration_ms: 0.501309
+          type: 'test'
+          ...
+        # Subtest: converts minor units back to exact decimal string
+        ok 5 - converts minor units back to exact decimal string
+          ---
+          duration_ms: 0.574005
+          type: 'test'
+          ...
+        # Subtest: safely serializes monetary values with scale metadata
+        ok 6 - safely serializes monetary values with scale metadata
+          ---
+          duration_ms: 0.567334
+          type: 'test'
+          ...
+        # Subtest: handles large monetary amounts safely without numeric overflow
+        ok 7 - handles large monetary amounts safely without numeric overflow
+          ---
+          duration_ms: 0.357916
+          type: 'test'
+          ...
+        1..7
+    ok 14 - 14. Additional Currencies, Decimal Parsing & Serialization
+      ---
+      duration_ms: 4.505328
+      type: 'suite'
+      ...
+    # Subtest: 15. Advanced Wallet Isolation, Negative Adjustments & Escrow Lifecycles
+        # Subtest: applies negative adjustments in USD without affecting RWF balance
+        ok 1 - applies negative adjustments in USD without affecting RWF balance
+          ---
+          duration_ms: 1.777144
+          type: 'test'
+          ...
+        # Subtest: manages escrow hold, release and forfeiture lifecycle in USD
+        ok 2 - manages escrow hold, release and forfeiture lifecycle in USD
+          ---
+          duration_ms: 1.383124
+          type: 'test'
+          ...
+        # Subtest: rejects cross-currency payout reversal
+        ok 3 - rejects cross-currency payout reversal
+          ---
+          duration_ms: 0.901365
+          type: 'test'
+          ...
+        # Subtest: rejects duplicate transaction reference IDs across all transactions
+        ok 4 - rejects duplicate transaction reference IDs across all transactions
+          ---
+          duration_ms: 0.323357
+          type: 'test'
+          ...
+        1..4
+    ok 15 - 15. Advanced Wallet Isolation, Negative Adjustments & Escrow Lifecycles
+      ---
+      duration_ms: 4.717756
+      type: 'suite'
+      ...
+    # Subtest: 16. Provider Settlement Multi-Currency Scenarios & Reporting
+        # Subtest: records USD provider settlement received as RWF with exact bank conversion evidence
+        ok 1 - records USD provider settlement received as RWF with exact bank conversion evidence
+          ---
+          duration_ms: 1.586486
+          type: 'test'
+          ...
+        # Subtest: rejects foreign currency receipt when actual conversion evidence is omitted
+        ok 2 - rejects foreign currency receipt when actual conversion evidence is omitted
+          ---
+          duration_ms: 4.978398
+          type: 'test'
+          ...
+        # Subtest: rejects unsupported currency code during settlement ingestion
+        ok 3 - rejects unsupported currency code during settlement ingestion
+          ---
+          duration_ms: 0.537365
+          type: 'test'
+          ...
+        1..3
+    ok 16 - 16. Provider Settlement Multi-Currency Scenarios & Reporting
+      ---
+      duration_ms: 7.380005
+      type: 'suite'
+      ...
+    # Subtest: 17. Phase 6C.1 Hardening & Integration Regression Coverage
+        # Subtest: defaults empty creator wallet lookup to USD without inventing RWF rows
+        ok 1 - defaults empty creator wallet lookup to USD without inventing RWF rows
+          ---
+          duration_ms: 1.188114
+          type: 'test'
+          ...
+        # Subtest: isolates USD and RWF metrics in summaryByCurrency and detects CURRENCY_MISMATCH
+        ok 2 - isolates USD and RWF metrics in summaryByCurrency and detects CURRENCY_MISMATCH
+          ---
+          duration_ms: 9.095059
+          type: 'test'
+          ...
+        # Subtest: reverses credited USD attribution lines strictly within USD ledger bucket
+        ok 3 - reverses credited USD attribution lines strictly within USD ledger bucket
+          ---
+          duration_ms: 1.962732
+          type: 'test'
+          ...
+        # Subtest: returns HTTP 400 INVALID_CURRENCY on invalid wallet and audit currency query parameters
+        ok 4 - returns HTTP 400 INVALID_CURRENCY on invalid wallet and audit currency query parameters
+          ---
+          duration_ms: 212.912513
+          type: 'test'
+          ...
+        # Subtest: formats multi-currency notifications and emails without appending RWF to USD amounts
+        ok 5 - formats multi-currency notifications and emails without appending RWF to USD amounts
+          ---
+          duration_ms: 7.063714
+          type: 'test'
+          ...
+        # Subtest: detects reconciliation tampering, missing escrow events, webhook evidence gaps, reversal mismatches, and treasury-to-creator currency substitution
+        ok 6 - detects reconciliation tampering, missing escrow events, webhook evidence gaps, reversal mismatches, and treasury-to-creator currency substitution
+          ---
+          duration_ms: 11.835362
+          type: 'test'
+          ...
+        1..6
+    ok 17 - 17. Phase 6C.1 Hardening & Integration Regression Coverage
+      ---
+      duration_ms: 244.640737
+      type: 'suite'
+      ...
+    1..17
+ok 165 - WatchTube Phase 6C: Multi-Currency Financial Architecture and Ledger Compatibility
+  ---
+  duration_ms: 319.679878
+  type: 'suite'
+  ...
+# Subtest: Notification Preferences API: authentication required for GET and PATCH
+ok 166 - Notification Preferences API: authentication required for GET and PATCH
+  ---
+  duration_ms: 173.275295
+  type: 'test'
+  ...
+# Subtest: Notification Preferences API: returns safe defaults on first fetch
+ok 167 - Notification Preferences API: returns safe defaults on first fetch
+  ---
+  duration_ms: 19.12533
+  type: 'test'
+  ...
+# Subtest: Notification Preferences API: updates preferences and strictly prevents disabling security alerts
+ok 168 - Notification Preferences API: updates preferences and strictly prevents disabling security alerts
+  ---
+  duration_ms: 43.22804
+  type: 'test'
+  ...
+# Subtest: Notification Preferences API: input validation rejects unknown attributes
+ok 169 - Notification Preferences API: input validation rejects unknown attributes
+  ---
+  duration_ms: 24.288086
+  type: 'test'
+  ...
+# Subtest: Notification Preferences API: strict isolation between distinct users
+ok 170 - Notification Preferences API: strict isolation between distinct users
+  ---
+  duration_ms: 43.644957
+  type: 'test'
+  ...
+# Subtest: Notifications Route: authentication required on all endpoints
+ok 171 - Notifications Route: authentication required on all endpoints
+  ---
+  duration_ms: 147.04902
+  type: 'test'
+  ...
+# Subtest: Notifications Route: listing, pagination, unread filtering, and read status transitions
+ok 172 - Notifications Route: listing, pagination, unread filtering, and read status transitions
+  ---
+  duration_ms: 108.328786
+  type: 'test'
+  ...
+# Subtest: FinancialNotificationConsumer: translates Workstream A events to notifications and emails
+ok 173 - FinancialNotificationConsumer: translates Workstream A events to notifications and emails
+  ---
+  duration_ms: 50.245182
+  type: 'test'
+  ...
+# Subtest: Phase 7.1 Integrated Stack (Isolated PostgreSQL + Loopback S3 + API + Real Worker)
+not ok 174 - Phase 7.1 Integrated Stack (Isolated PostgreSQL + Loopback S3 + API + Real Worker)
+  ---
+  duration_ms: 3.961183
+  type: 'test'
+  location: '/workspace/watchtube/apps/api/dist-test/tests/phase7-1-integrated-journeys.test.js:380:22'
+  failureType: 'testCodeFailure'
+  error: 'No loopback PostgreSQL connection URL found for isolated test DB creation.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    resolveLocalBaseDatabaseUrl (/workspace/watchtube/apps/api/dist-test/tests/phase7-1-integrated-journeys.test.js:96:11)
+    TestContext.<anonymous> (/workspace/watchtube/apps/api/dist-test/tests/phase7-1-integrated-journeys.test.js:382:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and persists watch progress
+ok 175 - analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and persists watch progress
+  ---
+  duration_ms: 269.303506
+  type: 'test'
+  ...
+# Subtest: viewer interaction routes validate UUIDs, reject blank comments, isolate cross-video replies, and enforce channel restrictions
+ok 176 - viewer interaction routes validate UUIDs, reject blank comments, isolate cross-video replies, and enforce channel restrictions
+  ---
+  duration_ms: 131.994893
+  type: 'test'
+  ...
+# Subtest: public channel handle route normalizes missing @ prefix and blocks empty handles
+ok 177 - public channel handle route normalizes missing @ prefix and blocks empty handles
+  ---
+  duration_ms: 11.256662
+  type: 'test'
+  ...
+# Subtest: publicContent and home discovery enforce copyright block and creator account restrictions consistently
+ok 178 - publicContent and home discovery enforce copyright block and creator account restrictions consistently
+  ---
+  duration_ms: 9.289254
+  type: 'test'
+  ...
+# Subtest: Platform Events: WTPP Application lifecycle (received, reviewed, approved, rejected, changes requested)
+ok 179 - Platform Events: WTPP Application lifecycle (received, reviewed, approved, rejected, changes requested)
+  ---
+  duration_ms: 4.262529
+  type: 'test'
+  ...
+# Subtest: Platform Events: Video lifecycle events (completed, failed, published)
+ok 180 - Platform Events: Video lifecycle events (completed, failed, published)
+  ---
+  duration_ms: 1.062005
+  type: 'test'
+  ...
+# Subtest: Platform Events: Mandatory security alerts override preferences and cannot be silenced
+ok 181 - Platform Events: Mandatory security alerts override preferences and cannot be silenced
+  ---
+  duration_ms: 1.166366
+  type: 'test'
+  ...
+# Subtest: Platform Events: User notification preferences are honored for non-mandatory events
+ok 182 - Platform Events: User notification preferences are honored for non-mandatory events
+  ---
+  duration_ms: 0.402254
+  type: 'test'
+  ...
+# Subtest: Platform Events: Admin role change notifications and copyright decisions
+ok 183 - Platform Events: Admin role change notifications and copyright decisions
+  ---
+  duration_ms: 1.298389
+  type: 'test'
+  ...
+# Subtest: Phase 6C.2: Persistent Provider Settlements Repository & Lifecycle
+    # Subtest: persists settlements, isolates uniqueness by providerAccountRef, handles replays, and rejects conflicting duplicates
+    ok 1 - persists settlements, isolates uniqueness by providerAccountRef, handles replays, and rejects conflicting duplicates
+      ---
+      duration_ms: 9.001065
+      type: 'test'
+      ...
+    # Subtest: enforces ACID rollback when event persistence fails during FX conversion
+    ok 2 - enforces ACID rollback when event persistence fails during FX conversion
+      ---
+      duration_ms: 3.861004
+      type: 'test'
+      ...
+    # Subtest: fails closed with 503 MigrationRequiredError when PostgreSQL migration has not been applied
+    ok 3 - fails closed with 503 MigrationRequiredError when PostgreSQL migration has not been applied
+      ---
+      duration_ms: 1.093159
+      type: 'test'
+      ...
+    # Subtest: handles USD->USD direct receipt, USD->RWF verified FX, partial installment accumulation, revisions, and policy gates
+    ok 4 - handles USD->USD direct receipt, USD->RWF verified FX, partial installment accumulation, revisions, and policy gates
+      ---
+      duration_ms: 6.383984
+      type: 'test'
+      ...
+    1..4
+ok 184 - Phase 6C.2: Persistent Provider Settlements Repository & Lifecycle
+  ---
+  duration_ms: 22.163954
+  type: 'suite'
+  ...
+# Subtest: Phase 6C.2: Settlement Reconciliation Pass 8 Audit
+    # Subtest: detects missing FX evidence, partial shortfall, over-allocation, duplicate reports, and isolates currency summaries
+    ok 1 - detects missing FX evidence, partial shortfall, over-allocation, duplicate reports, and isolates currency summaries
+      ---
+      duration_ms: 5.072498
+      type: 'test'
+      ...
+    1..1
+ok 185 - Phase 6C.2: Settlement Reconciliation Pass 8 Audit
+  ---
+  duration_ms: 5.492609
+  type: 'suite'
+  ...
+# Subtest: Phase 6C.2: SUPER_ADMIN HTTP Route Security, Mass Assignment & Bounded Pagination
+    # Subtest: enforces 401/403 RBAC, strict validation, bounded pagination, and full settlement HTTP lifecycle
+    ok 1 - enforces 401/403 RBAC, strict validation, bounded pagination, and full settlement HTTP lifecycle
+      ---
+      duration_ms: 433.133989
+      type: 'test'
+      ...
+    1..1
+ok 186 - Phase 6C.2: SUPER_ADMIN HTTP Route Security, Mass Assignment & Bounded Pagination
+  ---
+  duration_ms: 433.672169
+  type: 'suite'
+  ...
+# Subtest: Phase 6C.2: Legacy PaymentService Production Isolation
+    # Subtest: blocks deprecated PaymentService routes in production with 410 and rejects non-RWF currencies
+    ok 1 - blocks deprecated PaymentService routes in production with 410 and rejects non-RWF currencies
+      ---
+      duration_ms: 62.440973
+      type: 'test'
+      ...
+    1..1
+ok 187 - Phase 6C.2: Legacy PaymentService Production Isolation
+  ---
+  duration_ms: 62.847421
+  type: 'suite'
+  ...
+# Subtest: public video lookup excludes private and non-ready videos
+ok 188 - public video lookup excludes private and non-ready videos
+  ---
+  duration_ms: 3.074413
+  type: 'test'
+  ...
+# Subtest: public top-level comments require a ready public or unlisted video
+ok 189 - public top-level comments require a ready public or unlisted video
+  ---
+  duration_ms: 0.651825
+  type: 'test'
+  ...
+# Subtest: public replies require both the reply and parent videos to be accessible
+ok 190 - public replies require both the reply and parent videos to be accessible
+  ---
+  duration_ms: 0.60484
+  type: 'test'
+  ...
+# Subtest: rejects client telemetry as proof of revenue and requires explicit approved policy
+ok 191 - rejects client telemetry as proof of revenue and requires explicit approved policy
+  ---
+  duration_ms: 3.521681
+  type: 'test'
+  ...
+# Subtest: reconciles verified provider reports, preserves Shorts 30% prospective rule, blocks invalid/failed traffic, and prevents duplicate credits
+ok 192 - reconciles verified provider reports, preserves Shorts 30% prospective rule, blocks invalid/failed traffic, and prevents duplicate credits
+  ---
+  duration_ms: 6.642258
+  type: 'test'
+  ...
+# Subtest: POST /reconcile strictly enforces SUPER_ADMIN ownership and fails with 501 when policy unconfigured
+ok 193 - POST /reconcile strictly enforces SUPER_ADMIN ownership and fails with 501 when policy unconfigured
+  ---
+  duration_ms: 175.874001
+  type: 'test'
+  ...
+# Subtest: local-only mode accepts loopback PostgreSQL and Redis endpoints
+ok 194 - local-only mode accepts loopback PostgreSQL and Redis endpoints
+  ---
+  duration_ms: 1.669424
+  type: 'test'
+  ...
+# Subtest: local-only mode rejects external PostgreSQL before a connection is attempted
+ok 195 - local-only mode rejects external PostgreSQL before a connection is attempted
+  ---
+  duration_ms: 1.113728
+  type: 'test'
+  ...
+# Subtest: local-only mode rejects external Redis endpoints and hosts
+ok 196 - local-only mode rejects external Redis endpoints and hosts
+  ---
+  duration_ms: 0.59784
+  type: 'test'
+  ...
+# Subtest: external opt-in works for ordinary development but cannot bypass local-only mode
+ok 197 - external opt-in works for ordinary development but cannot bypass local-only mode
+  ---
+  duration_ms: 0.410606
+  type: 'test'
+  ...
+# Subtest: production startup is not subject to development endpoint restrictions
+ok 198 - production startup is not subject to development endpoint restrictions
+  ---
+  duration_ms: 0.206819
+  type: 'test'
+  ...
+# Subtest: Shorts rate endpoint returns the database-backed default and its audit history
+ok 199 - Shorts rate endpoint returns the database-backed default and its audit history
+  ---
+  duration_ms: 123.316314
+  type: 'test'
+  ...
+# Subtest: missing database settings fail closed instead of returning a success-shaped default
+ok 200 - missing database settings fail closed instead of returning a success-shaped default
+  ---
+  duration_ms: 17.789236
+  type: 'test'
+  ...
+# Subtest: only administrators can read or change the Shorts rate
+ok 201 - only administrators can read or change the Shorts rate
+  ---
+  duration_ms: 57.931966
+  type: 'test'
+  ...
+# Subtest: rate changes persist the actor and old/new values in the audit record
+ok 202 - rate changes persist the actor and old/new values in the audit record
+  ---
+  duration_ms: 47.096303
+  type: 'test'
+  ...
+# Subtest: invalid percentages and concurrent updates are rejected without a success response
+ok 203 - invalid percentages and concurrent updates are rejected without a success response
+  ---
+  duration_ms: 93.359804
+  type: 'test'
+  ...
+# Subtest: Shorts earnings apply the configured rate to eligible standard earnings with integer rounding
+ok 204 - Shorts earnings apply the configured rate to eligible standard earnings with integer rounding
+  ---
+  duration_ms: 0.945776
+  type: 'test'
+  ...
+# Subtest: WatchTube Staff Security, RBAC & Role Portals Verification
+    # Subtest: Configurable non-obvious administration entry URLs are defined and non-predictable
+    ok 1 - Configurable non-obvious administration entry URLs are defined and non-predictable
+      ---
+      duration_ms: 2.205632
+      type: 'test'
+      ...
+    # Subtest: BASE_ADMIN_PERMISSIONS grants operational and creator support capabilities to both partner admins
+    ok 2 - BASE_ADMIN_PERMISSIONS grants operational and creator support capabilities to both partner admins
+      ---
+      duration_ms: 0.902454
+      type: 'test'
+      ...
+    # Subtest: OWNER_ONLY_PERMISSIONS strictly reserves financial intelligence, settlements, and staff invitations
+    ok 3 - OWNER_ONLY_PERMISSIONS strictly reserves financial intelligence, settlements, and staff invitations
+      ---
+      duration_ms: 0.571621
+      type: 'test'
+      ...
+    # Subtest: hasPermission enforces deny-by-default on non-staff and suspended accounts
+    ok 4 - hasPermission enforces deny-by-default on non-staff and suspended accounts
+      ---
+      duration_ms: 1.060574
+      type: 'test'
+      ...
+    # Subtest: Ordinary ADMIN is strictly forbidden from CEO financial intelligence with HTTP 403
+    ok 5 - Ordinary ADMIN is strictly forbidden from CEO financial intelligence with HTTP 403
+      ---
+      duration_ms: 124.084393
+      type: 'test'
+      ...
+    # Subtest: Ordinary ADMIN is strictly forbidden from provider settlements oversight with HTTP 403
+    ok 6 - Ordinary ADMIN is strictly forbidden from provider settlements oversight with HTTP 403
+      ---
+      duration_ms: 25.531698
+      type: 'test'
+      ...
+    # Subtest: Ordinary ADMIN is strictly forbidden from confidential creator financial lookup with HTTP 403
+    ok 7 - Ordinary ADMIN is strictly forbidden from confidential creator financial lookup with HTTP 403
+      ---
+      duration_ms: 14.003384
+      type: 'test'
+      ...
+    # Subtest: Ordinary ADMIN can access Creator Operational Profile without leaking confidential financial balances
+    ok 8 - Ordinary ADMIN can access Creator Operational Profile without leaking confidential financial balances
+      ---
+      duration_ms: 15.79984
+      type: 'test'
+      ...
+    # Subtest: SUPER_ADMIN has authorized access to confidential financial intelligence and creator wallets
+    ok 9 - SUPER_ADMIN has authorized access to confidential financial intelligence and creator wallets
+      ---
+      duration_ms: 42.899429
+      type: 'test'
+      ...
+    # Subtest: SUPER_ADMIN can inspect staff workload breakdown across both partner positions
+    ok 10 - SUPER_ADMIN can inspect staff workload breakdown across both partner positions
+      ---
+      duration_ms: 14.17721
+      type: 'test'
+      ...
+    # Subtest: Both partner administrators can collaborate on cases, reassign to each other, and post internal notes
+    ok 11 - Both partner administrators can collaborate on cases, reassign to each other, and post internal notes
+      ---
+      duration_ms: 122.065165
+      type: 'test'
+      ...
+    # Subtest: Suspended user account is immediately blocked on all administrative requests
+    ok 12 - Suspended user account is immediately blocked on all administrative requests
+      ---
+      duration_ms: 19.730791
+      type: 'test'
+      ...
+    # Subtest: hashToken produces irreversible, deterministic SHA-256 hashes for invitation security
+    ok 13 - hashToken produces irreversible, deterministic SHA-256 hashes for invitation security
+      ---
+      duration_ms: 0.80019
+      type: 'test'
+      ...
+    # Subtest: sanitizeAuditMetadata redacts passwords, tokens, API keys, and phone PII
+    ok 14 - sanitizeAuditMetadata redacts passwords, tokens, API keys, and phone PII
+      ---
+      duration_ms: 0.576931
+      type: 'test'
+      ...
+    1..14
+ok 205 - WatchTube Staff Security, RBAC & Role Portals Verification
+  ---
+  duration_ms: 387.498127
+  type: 'suite'
+  ...
+# Subtest: storage readiness reports missing configuration names without credentials or values
+ok 206 - storage readiness reports missing configuration names without credentials or values
+  ---
+  duration_ms: 2.643669
+  type: 'test'
+  ...
+# Subtest: storage readiness does not treat environment-template placeholders as configured values
+ok 207 - storage readiness does not treat environment-template placeholders as configured values
+  ---
+  duration_ms: 0.822409
+  type: 'test'
+  ...
+# Subtest: storage readiness rejects malformed account IDs without exposing their values
+ok 208 - storage readiness rejects malformed account IDs without exposing their values
+  ---
+  duration_ms: 0.900975
+  type: 'test'
+  ...
+# Subtest: storage readiness reports configured when all required variables are valid
+ok 209 - storage readiness reports configured when all required variables are valid
+  ---
+  duration_ms: 0.642072
+  type: 'test'
+  ...
+# Subtest: presigned storage operations fail before contacting R2 when credentials are absent
+ok 210 - presigned storage operations fail before contacting R2 when credentials are absent
+  ---
+  duration_ms: 2.325334
+  type: 'test'
+  ...
+# Subtest: presigned upload URL generation signs the configured raw-bucket request without contacting R2
+ok 211 - presigned upload URL generation signs the configured raw-bucket request without contacting R2
+  ---
+  duration_ms: 49.194227
+  type: 'test'
+  ...
+# Subtest: published rendition playlist matching includes Shorts 540p alongside standard renditions
+ok 212 - published rendition playlist matching includes Shorts 540p alongside standard renditions
+  ---
+  duration_ms: 0.648367
+  type: 'test'
+  ...
+# Subtest: loopback test S3 endpoint override rejects non-loopback hosts and is disabled in production
+ok 213 - loopback test S3 endpoint override rejects non-loopback hosts and is disabled in production
+  ---
+  duration_ms: 4.534775
+  type: 'test'
+  ...
+# Subtest: Studio analytics scope events to an owned channel and the requested dates
+ok 214 - Studio analytics scope events to an owned channel and the requested dates
+  ---
+  duration_ms: 157.526548
+  type: 'test'
+  ...
+# Subtest: Studio analytics reject invalid ranges, unauthorized users, and channels they do not own
+ok 215 - Studio analytics reject invalid ranges, unauthorized users, and channels they do not own
+  ---
+  duration_ms: 59.769392
+  type: 'test'
+  ...
+# [API] DATABASE_URL is not configured; database-backed requests will return HTTP 503.
+# [API] Cloud storage is not fully configured. Missing configuration: CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL.
+# Subtest: Vercel Serverless Function Entrypoint & Routing Parity
+    # Subtest: apps/api/vercel.json is valid and contains standard API rewrite
+    ok 1 - apps/api/vercel.json is valid and contains standard API rewrite
+      ---
+      duration_ms: 1.806291
+      type: 'test'
+      ...
+    # Subtest: api/index.ts entrypoint exists and imports from src/index
+    ok 2 - api/index.ts entrypoint exists and imports from src/index
+      ---
+      duration_ms: 1.124127
+      type: 'test'
+      ...
+    # Subtest: compiled API exports application and avoids listening socket when VERCEL=1
+    ok 3 - compiled API exports application and avoids listening socket when VERCEL=1
+      ---
+      duration_ms: 904.694331
+      type: 'test'
+      ...
+# [API] Redis is unavailable (ECONNREFUSED); queue-dependent operations may fail. Check REDIS_URL or REDIS_HOST/REDIS_PORT.
+# [API] Shutting down gracefully...
+    # Subtest: exported application handles health and API routes
+    ok 4 - exported application handles health and API routes
+      ---
+      duration_ms: 104.229296
+      type: 'test'
+      ...
+/workspace/watchtube/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @watchtube/api@1.0.0 test: `tsc -p tsconfig.test.json && node -r ./scripts/test-env.cjs --test dist-test/tests/auth.middleware.test.js dist-test/tests/auth.security.test.js dist-test/tests/jwt.config.test.js dist-test/tests/public-content-access.test.js dist-test/tests/monetization.route.test.js dist-test/tests/shorts-monetization-admin.route.test.js dist-test/tests/video-upload.route.test.js dist-test/tests/creator-comments.route.test.js dist-test/tests/channel.route.test.js dist-test/tests/channel-image-upload.route.test.js dist-test/tests/channel-image-storage.test.js dist-test/tests/channel-image-validation.test.js dist-test/tests/service-endpoint-safety.test.js dist-test/tests/viewer-feed.test.js dist-test/tests/health.route.test.js dist-test/tests/storage-readiness.test.js dist-test/tests/loopback-s3-upload-pipeline.test.js dist-test/tests/wtpp-application.route.test.js dist-test/tests/wtpp-applications.route.test.js dist-test/tests/wtpp-review.route.test.js dist-test/tests/wtpp-pii.test.js dist-test/tests/wallet-payout.route.test.js dist-test/tests/mobile-money-payments.test.js dist-test/tests/studio.route.test.js dist-test/tests/company-administration.test.js dist-test/tests/company-administration-routes.test.js dist-test/tests/advertising-engine.test.js dist-test/tests/ad-delivery-api.test.js dist-test/tests/ads-distributed-replay.test.js dist-test/tests/revenue-attribution.test.js dist-test/tests/financial-ledger-mobile-money.test.js dist-test/tests/monetization-reliability-and-integrity.test.js dist-test/tests/db-financial-integration.test.js dist-test/tests/financial-events.test.js dist-test/tests/channel-uniqueness.test.js dist-test/tests/email-dispatcher.test.js dist-test/tests/notifications.route.test.js dist-test/tests/email-outbox.test.js dist-test/tests/platform-events.test.js dist-test/tests/notification-preferences.route.test.js dist-test/tests/admin-email-health.route.test.js dist-test/tests/admin-governance.test.js dist-test/tests/monetization-ratelimit.test.js dist-test/tests/vercel-function-entrypoint.test.js dist-test/tests/financial-reconciliation-engine.test.js dist-test/tests/multi-currency-financial-ledger.test.js dist-test/tests/provider-settlement-persistence.test.js dist-test/tests/db-settlement-multi-currency-integration.test.js dist-test/tests/staff-security-and-portals.test.js dist-test/tests/founder-access.test.js dist-test/tests/founder-authority.test.js dist-test/tests/moderator-lifecycle.test.js dist-test/tests/creator-financial-experience.test.js dist-test/tests/phase7-viewer-studio-reliability.test.js dist-test/tests/phase7-1-integrated-journeys.test.js`
+Exit status 1

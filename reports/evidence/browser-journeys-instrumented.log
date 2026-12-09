@@ -1,0 +1,13 @@
+PASS Web health without worker
+PASS Public home and empty state
+locator.innerText: Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+    1) <p role="alert" class="text-sm text-red-600">Request origin is not allowed</p> aka getByText('Request origin is not allowed')
+    2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+Call log:
+[2m  - waiting for getByRole('alert')[22m
+
+    at /workspace/watchtube/tools/verification/browser-smoke.cjs:29:174
+    at async /workspace/watchtube/tools/verification/browser-smoke.cjs:29:3 {
+  log: [ "  - waiting for getByRole('alert')" ]
+}

@@ -1,0 +1,50 @@
+Prisma schema loaded from packages/database/prisma/schema.prisma
+Datasource "db": PostgreSQL database "watchtube_verify", schema "public" at "127.0.0.1:5432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20261109070000_baseline_legacy_user`
+Applying migration `20261109082031_init_preserve_legacy_user`
+Applying migration `20261119140000_creator_upload_workflow`
+Applying migration `20261120160500_add_shorts_support`
+Applying migration `20261120170000_shorts_monetization_rate`
+Applying migration `20261121190000_company_administration`
+Applying migration `20261121220000_advertising_lifecycle_telemetry`
+Applying migration `20261122150000_durable_payments_and_revenue_attribution`
+Applying migration `20261123140000_enforce_channel_uniqueness_and_notifications`
+Applying migration `20261123150000_durable_email_outbox_and_preferences`
+Applying migration `20261203120000_account_security_lifecycle`
+Applying migration `20261205140000_moderator_lifecycle`
+Applying migration `20261208113000_add_financial_settlement_currency_schema`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261109070000_baseline_legacy_user/
+    └─ migration.sql
+  └─ 20261109082031_init_preserve_legacy_user/
+    └─ migration.sql
+  └─ 20261119140000_creator_upload_workflow/
+    └─ migration.sql
+  └─ 20261120160500_add_shorts_support/
+    └─ migration.sql
+  └─ 20261120170000_shorts_monetization_rate/
+    └─ migration.sql
+  └─ 20261121190000_company_administration/
+    └─ migration.sql
+  └─ 20261121220000_advertising_lifecycle_telemetry/
+    └─ migration.sql
+  └─ 20261122150000_durable_payments_and_revenue_attribution/
+    └─ migration.sql
+  └─ 20261123140000_enforce_channel_uniqueness_and_notifications/
+    └─ migration.sql
+  └─ 20261123150000_durable_email_outbox_and_preferences/
+    └─ migration.sql
+  └─ 20261203120000_account_security_lifecycle/
+    └─ migration.sql
+  └─ 20261205140000_moderator_lifecycle/
+    └─ migration.sql
+  └─ 20261208113000_add_financial_settlement_currency_schema/
+    └─ migration.sql
+      
+All migrations have been successfully applied.

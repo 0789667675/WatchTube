@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "install",
+    "--frozen-lockfile",
+    "--ignore-scripts"
+  ],
+  "started": "2026-12-08T19:50:48.370Z",
+  "finished": "2026-12-08T19:50:51.997Z",
+  "scope": "local verification; no production writes",
+  "environmentNames": [],
+  "exitCode": 0,
+  "signal": null
+}

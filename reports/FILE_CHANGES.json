@@ -1,0 +1,1418 @@
+{
+  "baseline": "Uploaded source ZIP; no Git metadata present",
+  "changes": [
+    {
+      "path": ".gitignore",
+      "status": "modified",
+      "reason": "Unified dependency/build workflow, setup, architecture and source hygiene"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "modified",
+      "reason": "Unified dependency/build workflow, setup, architecture and source hygiene"
+    },
+    {
+      "path": "README.md",
+      "status": "modified",
+      "reason": "Unified dependency/build workflow, setup, architecture and source hygiene"
+    },
+    {
+      "path": "WATCHTUBE_ADMIN_SECURITY_AND_PORTAL_GUIDE.md",
+      "status": "modified",
+      "reason": "Controlling specification or privacy-redacted historical documentation; source remains preserved"
+    },
+    {
+      "path": "WATCHTUBE_MASTER_COMPLETION_CHECKLIST.md",
+      "status": "modified",
+      "reason": "Controlling specification or privacy-redacted historical documentation; source remains preserved"
+    },
+    {
+      "path": "WATCHTUBE_MASTER_ROADMAP.md",
+      "status": "modified",
+      "reason": "Controlling specification or privacy-redacted historical documentation; source remains preserved"
+    },
+    {
+      "path": "WATCHTUBE_PROGRESS.md",
+      "status": "modified",
+      "reason": "Controlling specification or privacy-redacted historical documentation; source remains preserved"
+    },
+    {
+      "path": "WATCHTUBE_TASK_LOG.md",
+      "status": "modified",
+      "reason": "Controlling specification or privacy-redacted historical documentation; source remains preserved"
+    },
+    {
+      "path": "WATCHTUBE_UNIFIED_MASTER_VERIFICATION_PLAN.md",
+      "status": "modified",
+      "reason": "Controlling specification or privacy-redacted historical documentation; source remains preserved"
+    },
+    {
+      "path": "WATCHTUBE_UNIFIED_NEXTJS_AI_READY_MASTER_SPEC_AND_SOLID_PROMPT.md",
+      "status": "added",
+      "reason": "Controlling specification or privacy-redacted historical documentation; source remains preserved"
+    },
+    {
+      "path": "package.json",
+      "status": "modified",
+      "reason": "Unified dependency/build workflow, setup, architecture and source hygiene"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "status": "modified",
+      "reason": "Unified dependency/build workflow, setup, architecture and source hygiene"
+    },
+    {
+      "path": "apps/worker/Dockerfile",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/package.json",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/src/jobContract.ts",
+      "status": "added",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/src/worker.ts",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/src/services/storage.service.ts",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/src/services/email/emailOutbox.service.ts",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/src/services/email/outboxRepository.ts",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/src/services/email/transports.ts",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/src/services/email/types.ts",
+      "status": "modified",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/tests/worker.lifecycle.test.ts",
+      "status": "added",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/tests/worker.queue.integration.test.ts",
+      "status": "added",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/worker/scripts/test-isolated.cjs",
+      "status": "added",
+      "reason": "Persistent worker lifecycle, delivery truthfulness, isolated integration tests and setup compatibility"
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/config/adminRoutes.ts",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/auth/AuthProvider.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/auth/authApi.ts",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/api/apiClient.ts",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/components/theme/ThemeProvider.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/pages/admin/AdminDashboard.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/pages/studio/StudioChannelSelect.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/pages/studio/StudioLayout.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/pages/auth/LoginPage.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/src/pages/auth/RegisterPage.tsx",
+      "status": "modified",
+      "reason": "Retain product while supporting Next SSR/navigation, one-channel ownership and accessible forms"
+    },
+    {
+      "path": "apps/web/tests/adminPortal.test.mjs",
+      "status": "modified",
+      "reason": "Preserve frontend assertions with one-channel copy and synthetic private-path fixtures"
+    },
+    {
+      "path": "apps/web/tests/founderAccess.test.mjs",
+      "status": "modified",
+      "reason": "Preserve frontend assertions with one-channel copy and synthetic private-path fixtures"
+    },
+    {
+      "path": "apps/web/tests/productReadiness.test.mjs",
+      "status": "modified",
+      "reason": "Preserve frontend assertions with one-channel copy and synthetic private-path fixtures"
+    },
+    {
+      "path": "apps/web/tests/staffPortals.test.mjs",
+      "status": "modified",
+      "reason": "Preserve frontend assertions with one-channel copy and synthetic private-path fixtures"
+    },
+    {
+      "path": "apps/app/.env.example",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/legacy-env.d.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/next-env.d.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/next.config.mjs",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/package.json",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/postcss.config.mjs",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/styles.css",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/tailwind.config.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/tsconfig.json",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/vercel.json",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/public/favicon.svg",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/public/icons.svg",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/public/watchtube-favicon.svg",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/public/brand/watchtube-wordmark-dark.png",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/public/brand/watchtube-wordmark-light.png",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/lib/navigation.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/lib/portal-links.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/tests/runtime-parity.test.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/tests/security-regressions.test.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/tests/transport.test.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/server/dispatch.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/server/private-portals.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/server/transport.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/error.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/layout.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/loading.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/not-found.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/ready/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/[...privatePortal]/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/studio/layout.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/studio/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/studio/settings/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/studio/monetization/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/studio/assistant/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/studio/content/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/studio/comments/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/auth/accept-moderator-invite/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/auth/login/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/auth/verify-email/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/auth/reset-password/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/auth/register/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/auth/accept-invite/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/layout.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/feed/for-you/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/feed/trending/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/feed/subscriptions/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/feed/shorts/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/search/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/shorts/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/channel/[handle]/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/profile/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/(viewer)/watch/[id]/page.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/feed/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/admin/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/founder/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/monetization/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/ready/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/studio/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/analytics/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/auth/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/channels/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/notifications/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/wallet/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/payments/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/videos/[[...segments]]/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/api/v1/health/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/app/health/route.ts",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/components/private-portal.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/components/providers.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/app/components/public-layout.tsx",
+      "status": "added",
+      "reason": "Principal Next.js pages/layouts, in-process route adapter, private server configuration, assets or runtime regressions"
+    },
+    {
+      "path": "apps/api/package.json",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/tsconfig.json",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/types/application.d.ts",
+      "status": "added",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/application.ts",
+      "status": "added",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/index.ts",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/routes/ai.route.ts",
+      "status": "added",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/routes/auth.route.ts",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/routes/founder.route.ts",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/routes/video-upload.route.ts",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/config/adminUrls.ts",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/services/authEmail.service.ts",
+      "status": "added",
+      "reason": "Durable worker-only unified delivery, optional real SMTP, deduplication and sanitized errors"
+    },
+    {
+      "path": "apps/api/src/services/authSecurity.service.ts",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/services/payments/paymentOrchestrator.service.ts",
+      "status": "modified",
+      "reason": "Keep awaited timeout active and clear deadline on completion"
+    },
+    {
+      "path": "apps/api/src/services/payments/paymentService.ts",
+      "status": "modified",
+      "reason": "Keep awaited timeout active and clear deadline on completion"
+    },
+    {
+      "path": "apps/api/src/services/email/emailDispatcher.ts",
+      "status": "modified",
+      "reason": "Durable worker-only unified delivery, optional real SMTP, deduplication and sanitized errors"
+    },
+    {
+      "path": "apps/api/src/services/email/emailOutbox.service.ts",
+      "status": "modified",
+      "reason": "Durable worker-only unified delivery, optional real SMTP, deduplication and sanitized errors"
+    },
+    {
+      "path": "apps/api/src/services/email/transports.ts",
+      "status": "modified",
+      "reason": "Durable worker-only unified delivery, optional real SMTP, deduplication and sanitized errors"
+    },
+    {
+      "path": "apps/api/src/services/email/types.ts",
+      "status": "modified",
+      "reason": "Durable worker-only unified delivery, optional real SMTP, deduplication and sanitized errors"
+    },
+    {
+      "path": "apps/api/src/runtime/abuse.ts",
+      "status": "added",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/runtime/queues.ts",
+      "status": "added",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/src/middleware/auth.ts",
+      "status": "modified",
+      "reason": "Share API composition in Next, preserve auth/ownership and bound request dependencies"
+    },
+    {
+      "path": "apps/api/tests/db-financial-integration.test.ts",
+      "status": "modified",
+      "reason": "Regression or explicit local fixture correction; preserves existing assertions and role/financial safeguards"
+    },
+    {
+      "path": "apps/api/tests/db-settlement-multi-currency-integration.test.ts",
+      "status": "modified",
+      "reason": "Regression or explicit local fixture correction; preserves existing assertions and role/financial safeguards"
+    },
+    {
+      "path": "apps/api/tests/email-dispatcher.test.ts",
+      "status": "modified",
+      "reason": "Regression or explicit local fixture correction; preserves existing assertions and role/financial safeguards"
+    },
+    {
+      "path": "apps/api/tests/staff-security-and-portals.test.ts",
+      "status": "modified",
+      "reason": "Regression or explicit local fixture correction; preserves existing assertions and role/financial safeguards"
+    },
+    {
+      "path": "reports/AI_REPORT.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/API_ROUTE_INVENTORY.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/ARCHITECTURE.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/DATABASE_AND_R2.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/DATABASE_READ_ONLY_EVIDENCE.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/DELIVERY_CHECKS.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/DISCOVERY.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/ENVIRONMENT_INVENTORY.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/FILE_CHANGES.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/FUNCTION_MAPPING.csv",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/IMPLEMENTATION_REPORT.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/MIGRATION_MAP.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/RELEASE_CHECKLIST.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/ROUTE_MAPPING.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/SERVICE_COMPATIBILITY_EVIDENCE.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/SOURCE_INVENTORY.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/TEST_RESULTS.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/VERIFICATION_LEDGER.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/WORKER_REPORT.md",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-build-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-build-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-build-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-build-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-build-verified.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-build-verified.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression-delivery-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression-delivery-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/api-regression.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-api-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-api-test.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-db-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-db-test.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-generate.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-install.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-lint.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-mobile-test.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-web-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/baseline-web-test.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-db-migrate-local.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-db-migrate-local.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-db-migrate.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-db-migrate.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-configured.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-configured.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-instrumented.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-instrumented.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-origin-fixed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys-origin-fixed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-journeys.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-server.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/browser-smoke.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/final-install.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/frozen-install-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/frozen-install-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/home-desktop.png",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/legacy-web-build-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/legacy-web-build-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/local-db-migrate.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/migration-api-build-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/migration-api-build-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/migration-api-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-origin-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-origin-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-responsive-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-responsive-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-retry.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-retry.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-install.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-lint-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-lint-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-lint.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-lint.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-tests-origin-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-tests-origin-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-tests-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-tests-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-tests.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-tests.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-typecheck-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-typecheck-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-typecheck-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-typecheck-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/next-typecheck.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/production-build-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/production-build-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/source-security-check.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/studio-mobile.png",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-lint-responsive-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-lint-responsive-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-lint-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-lint-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-regression-responsive-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-regression-responsive-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-regression-reviewed.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-regression-reviewed.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-regression.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/web-regression.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-baseline-heap-failure.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-baseline.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-db-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-db-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-final-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-initial-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-initial-updated-suite.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-isolated-final.json",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-isolated-final.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-pre-startup-build.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-redis.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "reports/evidence/worker-unit-and-redis.log",
+      "status": "added",
+      "reason": "Current discovery, mapping, compatibility, change list, raw verification evidence or release review"
+    },
+    {
+      "path": "tools/verification/browser-smoke.cjs",
+      "status": "added",
+      "reason": "Reproducible local-only verification recording and standalone browser journeys"
+    },
+    {
+      "path": "tools/verification/run-browser.cjs",
+      "status": "added",
+      "reason": "Reproducible local-only verification recording and standalone browser journeys"
+    },
+    {
+      "path": "tools/verification/run-check.cjs",
+      "status": "added",
+      "reason": "Reproducible local-only verification recording and standalone browser journeys"
+    },
+    {
+      "path": "packages/database/prisma/proposed_multi_currency_migration.sql",
+      "status": "modified",
+      "reason": "Fix proposed-only CHECK constraints when tables already exist; no production execution"
+    },
+    {
+      "path": "packages/ai/README.md",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/package.json",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/tsconfig.json",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/analysis-contracts.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/browser.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/contracts.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/discovery.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/governance.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/index.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/policy.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/prompts.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/provider.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/safety.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/src/service.ts",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/tests/discovery.test.cjs",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/tests/governance.test.cjs",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/tests/provider.test.cjs",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "packages/ai/tests/service.test.cjs",
+      "status": "added",
+      "reason": "Optional governed AI capability package, contracts, no-provider fallback and safety tests"
+    },
+    {
+      "path": "secret.env",
+      "status": "excluded from archive",
+      "reason": "Credentials, local metadata or generated artifacts excluded; original remains in workspace"
+    },
+    {
+      "path": "-",
+      "status": "excluded from archive",
+      "reason": "Credentials, local metadata or generated artifacts excluded; original remains in workspace"
+    },
+    {
+      "path": ".neon (private local metadata)",
+      "status": "excluded from archive",
+      "reason": "Credentials, local metadata or generated artifacts excluded; original remains in workspace"
+    }
+  ],
+  "diagnosticRedactions": [],
+  "deliveredFiles": 689,
+  "credentialScan": "No known supplied credential values or private staff path values found"
+}

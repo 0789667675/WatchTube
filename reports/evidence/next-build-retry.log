@@ -1,0 +1,24 @@
+
+> @watchtube/app@1.0.0 build /workspace/watchtube/apps/app
+> next build --webpack
+
+▲ Next.js 16.5.1 (webpack)
+✓ Running next.config.mjs took 51ms
+- Experiments (use with caution):
+  ⨯ webpackBuildWorker
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 61s
+  Running TypeScript ...
+
+  We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+  The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+  	- include was updated to add '.next/dev/types/**/*.ts'
+
+tests/runtime-parity.test.ts(5,13): error TS2540: Cannot assign to 'NODE_ENV' because it is a read-only property.
+Failed to type check.
+
+/workspace/watchtube/apps/app:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @watchtube/app@1.0.0 build: `next build --webpack`
+Exit status 1

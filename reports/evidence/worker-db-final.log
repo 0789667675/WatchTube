@@ -1,0 +1,530 @@
+
+> @watchtube/worker@1.0.0 test /workspace/watchtube/apps/worker
+> node -r ts-node/register --test --test-concurrency=1 tests/worker.reliability.test.ts tests/worker.emailOutbox.test.ts tests/worker.lifecycle.test.ts tests/worker.queue.integration.test.ts
+
+TAP version 13
+# Subtest: EmailOutboxProcessor lifecycle: starts interval timer and stops cleanly with idempotency
+ok 1 - EmailOutboxProcessor lifecycle: starts interval timer and stops cleanly with idempotency
+  ---
+  duration_ms: 4.148714
+  type: 'test'
+  ...
+# [EmailOutboxProcessor] Batch failed; pending messages will be retried.
+# Shutting down worker gracefully...
+# [EmailOutboxProcessor] Batch failed; pending messages will be retried.
+# Shutting down worker gracefully...
+# Subtest: EmailOutboxProcessor shutdown awaits in-flight batch completion before resolving
+ok 2 - EmailOutboxProcessor shutdown awaits in-flight batch completion before resolving
+  ---
+  duration_ms: 52.893846
+  type: 'test'
+  ...
+# Subtest: EmailOutboxProcessor tick drains pending jobs into MockEmailTransport and marks SENT
+ok 3 - EmailOutboxProcessor tick drains pending jobs into MockEmailTransport and marks SENT
+  ---
+  duration_ms: 1.658451
+  type: 'test'
+  ...
+# Subtest: Transient delivery error transitions job to RETRYABLE_FAILURE with future nextAttemptAt and incremented attempts
+ok 4 - Transient delivery error transitions job to RETRYABLE_FAILURE with future nextAttemptAt and incremented attempts
+  ---
+  duration_ms: 1.432806
+  type: 'test'
+  ...
+# Subtest: Max attempts exhaustion transitions to PERMANENT_FAILURE without further auto-retries
+ok 5 - Max attempts exhaustion transitions to PERMANENT_FAILURE without further auto-retries
+  ---
+  duration_ms: 0.848617
+  type: 'test'
+  ...
+# Subtest: Permanent failure detected by error pattern transitions immediately to PERMANENT_FAILURE
+ok 6 - Permanent failure detected by error pattern transitions immediately to PERMANENT_FAILURE
+  ---
+  duration_ms: 0.970111
+  type: 'test'
+  ...
+# Subtest: Expired lease recovery re-claims stale PROCESSING jobs past claimExpiryMs
+ok 7 - Expired lease recovery re-claims stale PROCESSING jobs past claimExpiryMs
+  ---
+  duration_ms: 0.541361
+  type: 'test'
+  ...
+# Subtest: Concurrent worker lease isolation prevents duplicate processing of the same job
+ok 8 - Concurrent worker lease isolation prevents duplicate processing of the same job
+  ---
+  duration_ms: 0.366982
+  type: 'test'
+  ...
+# Subtest: Processor tick error resilience: unexpected exception during tick does not crash processor or prevent next tick
+ok 9 - Processor tick error resilience: unexpected exception during tick does not crash processor or prevent next tick
+  ---
+  duration_ms: 3.381146
+  type: 'test'
+  ...
+# Subtest: Worker integration: shutdownWorker halts activeEmailProcessor cleanly and is safe for repeated calls
+ok 10 - Worker integration: shutdownWorker halts activeEmailProcessor cleanly and is safe for repeated calls
+  ---
+  duration_ms: 3.909297
+  type: 'test'
+  ...
+# Subtest: Admin manual retry re-queues PERMANENT_FAILURE job to PENDING with attempts reset
+ok 11 - Admin manual retry re-queues PERMANENT_FAILURE job to PENDING with attempts reset
+  ---
+  duration_ms: 1.018982
+  type: 'test'
+  ...
+# Subtest: Helper functions: backoff with jitter and permanent error code detection
+ok 12 - Helper functions: backoff with jitter and permanent error code detection
+  ---
+  duration_ms: 0.422655
+  type: 'test'
+  ...
+# Subtest: Future-scheduled emails are not claimed prematurely
+ok 13 - Future-scheduled emails are not claimed prematurely
+  ---
+  duration_ms: 0.593997
+  type: 'test'
+  ...
+# Subtest: Video and email isolation: email processor error does not prevent video worker or crash process
+ok 14 - Video and email isolation: email processor error does not prevent video worker or crash process
+  ---
+  duration_ms: 2.65219
+  type: 'test'
+  ...
+# Subtest: Video and email isolation: shutdown sequence awaits email processor before closing Redis and video worker
+ok 15 - Video and email isolation: shutdown sequence awaits email processor before closing Redis and video worker
+  ---
+  duration_ms: 53.796808
+  type: 'test'
+  ...
+# [Worker] Cloud storage is not fully configured. Missing configuration: CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+# Subtest: Full end-to-end automatic worker lifecycle: startWorker() automatically drains pending outbox record via interval without manual tick, verifies SENT, prevents double-send, and cleanly shuts down
+not ok 16 - Full end-to-end automatic worker lifecycle: startWorker() automatically drains pending outbox record via interval without manual tick, verifies SENT, prevents double-send, and cleanly shuts down
+  ---
+  duration_ms: 166.867383
+  type: 'test'
+  location: '/workspace/watchtube/apps/worker/tests/worker.emailOutbox.test.ts:415:22'
+  failureType: 'testCodeFailure'
+  error: 'EmailOutboxProcessor must be instantiated'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/watchtube/apps/worker/tests/worker.emailOutbox.test.ts:511:16)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Concurrent database worker lease isolation: two independent processors claiming overlapping records never double-claim or double-deliver
+ok 17 - Concurrent database worker lease isolation: two independent processors claiming overlapping records never double-claim or double-deliver
+  ---
+  duration_ms: 155.766622
+  type: 'test'
+  ...
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Subtest: job contract accepts legacy/version-1 payloads and rejects unknown versions without echoing data
+ok 18 - job contract accepts legacy/version-1 payloads and rejects unknown versions without echoing data
+  ---
+  duration_ms: 7.423411
+  type: 'test'
+  ...
+# [Worker] Downloading input. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Extracting metadata for 11111111-1111-4111-8111-111111111111
+# Extracting thumbnails for 11111111-1111-4111-8111-111111111111
+# Uploading poster...
+# Uploading preview thumbnails...
+# Processing rendition 360p for 11111111-1111-4111-8111-111111111111
+# Processing rendition 720p for 11111111-1111-4111-8111-111111111111
+# Processing rendition 1080p for 11111111-1111-4111-8111-111111111111
+# Job for video 11111111-1111-4111-8111-111111111111 completed successfully.
+# [Worker] Cleaning attempt scratch files. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Obsolete or already processed job skipped. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Obsolete or already processed job skipped. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Obsolete or already processed job skipped. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Subtest: completion, duplicate delivery and scratch cleanup use the real processor control flow
+ok 19 - completion, duplicate delivery and scratch cleanup use the real processor control flow
+  ---
+  duration_ms: 79.552971
+  type: 'test'
+  ...
+# Subtest: old generation and blocked videos are acknowledged without media writes
+ok 20 - old generation and blocked videos are acknowledged without media writes
+  ---
+  duration_ms: 2.372115
+  type: 'test'
+  ...
+# [Worker] Downloading input. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Extracting metadata for 11111111-1111-4111-8111-111111111111
+# Extracting thumbnails for 11111111-1111-4111-8111-111111111111
+# Uploading poster...
+# [Worker] Processing attempt failed. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1,
+#   terminal: false
+# }
+# Job for video 11111111-1111-4111-8111-111111111111 failed on attempt 1; leaving status PROCESSING for retry
+# [Worker] Cleaning attempt scratch files. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3
+# }
+# [Worker] Downloading input. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3
+# }
+# Extracting metadata for 11111111-1111-4111-8111-111111111111
+# Extracting thumbnails for 11111111-1111-4111-8111-111111111111
+# Uploading poster...
+# [Worker] Cleaning attempt scratch files. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3
+# }
+# [Worker] Processing attempt failed. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3,
+#   terminal: true
+# }
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Subtest: transient retries retain PROCESSING, clean scratch, and sanitize persisted queue errors
+ok 21 - transient retries retain PROCESSING, clean scratch, and sanitize persisted queue errors
+  ---
+  duration_ms: 44.313714
+  type: 'test'
+  ...
+# [Worker] Downloading input. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Extracting metadata for 11111111-1111-4111-8111-111111111111
+# [Worker] Processing attempt failed. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1,
+#   terminal: true
+# }
+# [Worker] Cleaning attempt scratch files. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Subtest: invalid media fails permanently on the first attempt and cleans scratch
+ok 22 - invalid media fails permanently on the first attempt and cleans scratch
+  ---
+  duration_ms: 18.667297
+  type: 'test'
+  ...
+# [Worker] Downloading input. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# Extracting metadata for 11111111-1111-4111-8111-111111111111
+# [Worker] Cleaning attempt scratch files. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1
+# }
+# [Worker] Processing attempt failed. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 1,
+#   terminal: false
+# }
+# Job for video 11111111-1111-4111-8111-111111111111 failed on attempt 1; leaving status PROCESSING for retry
+# [Worker] Processing job. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3
+# }
+# Subtest: a probe process outage remains retryable rather than declaring media invalid
+ok 23 - a probe process outage remains retryable rather than declaring media invalid
+  ---
+  duration_ms: 17.024517
+  type: 'test'
+  ...
+# Subtest: failed-event reconciliation covers terminal stalls but preserves delayed retries and newer generations
+ok 24 - failed-event reconciliation covers terminal stalls but preserves delayed retries and newer generations
+  ---
+  duration_ms: 3.264972
+  type: 'test'
+  ...
+# [Worker] Downloading input. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3
+# }
+# Extracting metadata for 11111111-1111-4111-8111-111111111111
+# [Worker] Cleaning attempt scratch files. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3
+# }
+# [Worker] Processing attempt failed. {
+#   jobId: '11111111-1111-4111-8111-111111111111',
+#   videoId: '11111111-1111-4111-8111-111111111111',
+#   attempt: 3,
+#   terminal: true
+# }
+# Video 11111111-1111-4111-8111-111111111111 left PROCESSING before terminal failure; preserving its current status.
+# Shutting down worker gracefully...
+# Subtest: a terminal old attempt cannot fail a newer generation started while it was processing
+ok 25 - a terminal old attempt cannot fail a newer generation started while it was processing
+  ---
+  duration_ms: 18.464366
+  type: 'test'
+  ...
+# Subtest: concurrent shutdown callers await the same active drain and health reports stopping
+ok 26 - concurrent shutdown callers await the same active drain and health reports stopping
+  ---
+  duration_ms: 6.457723
+  type: 'test'
+  ...
+# Subtest: unavailable transports never claim delivery or consume pending outbox attempts
+ok 27 - unavailable transports never claim delivery or consume pending outbox attempts
+  ---
+  duration_ms: 4.043242
+  type: 'test'
+  ...
+# Subtest: SMTP sends through the injected client, requires TLS, and records only server-accepted sends
+ok 28 - SMTP sends through the injected client, requires TLS, and records only server-accepted sends
+  ---
+  duration_ms: 3.410356
+  type: 'test'
+  ...
+# Subtest: SMTP rejection is never SENT and numeric permanent errors are retained without server content
+ok 29 - SMTP rejection is never SENT and numeric permanent errors are retained without server content
+  ---
+  duration_ms: 1.453651
+  type: 'test'
+  ...
+# Subtest: SMTP without explicit recipient acceptance remains a retryable failure
+ok 30 - SMTP without explicit recipient acceptance remains a retryable failure
+  ---
+  duration_ms: 0.615745
+  type: 'test'
+  ...
+# Subtest: email batch claims each message immediately before delivery, preventing queued batch lease expiry
+ok 31 - email batch claims each message immediately before delivery, preventing queued batch lease expiry
+  ---
+  duration_ms: 1.117863
+  type: 'test'
+  ...
+# Subtest: stopping email processing drains the current send without claiming the next message
+ok 32 - stopping email processing drains the current send without claiming the next message
+  ---
+  duration_ms: 1.206383
+  type: 'test'
+  ...
+# Subtest: production cannot select mock delivery through MOCK_EMAIL
+ok 33 - production cannot select mock delivery through MOCK_EMAIL
+  ---
+  duration_ms: 0.478476
+  type: 'test'
+  ...
+# Subtest: local Redis verifies installed BullMQ attempt counts, retries and retained terminal failure
+ok 34 - local Redis verifies installed BullMQ attempt counts, retries and retained terminal failure # SKIP
+  ---
+  duration_ms: 2.757788
+  type: 'test'
+  ...
+# Subtest: local Redis graceful close drains the active job and leaves waiting work recoverable
+ok 35 - local Redis graceful close drains the active job and leaves waiting work recoverable # SKIP
+  ---
+  duration_ms: 0.268933
+  type: 'test'
+  ...
+# Shutting down worker gracefully...
+# Subtest: Short media metadata enforces duration and portrait aspect ratio
+ok 36 - Short media metadata enforces duration and portrait aspect ratio
+  ---
+  duration_ms: 2.95326
+  type: 'test'
+  ...
+# Subtest: media tool status reports command availability without exposing paths
+ok 37 - media tool status reports command availability without exposing paths
+  ---
+  duration_ms: 452.493648
+  type: 'test'
+  ...
+# Subtest: Shorts use a portrait-only resolution ladder with matching quality labels
+ok 38 - Shorts use a portrait-only resolution ladder with matching quality labels
+  ---
+  duration_ms: 2.00319
+  type: 'test'
+  ...
+# Subtest: public domain validation rejects missing configuration
+ok 39 - public domain validation rejects missing configuration
+  ---
+  duration_ms: 1.178157
+  type: 'test'
+  ...
+# Subtest: public domain validation rejects template placeholders
+ok 40 - public domain validation rejects template placeholders
+  ---
+  duration_ms: 0.489032
+  type: 'test'
+  ...
+# Subtest: public media URLs keep HTTPS when configured with an HTTP origin
+ok 41 - public media URLs keep HTTPS when configured with an HTTP origin
+  ---
+  duration_ms: 0.650012
+  type: 'test'
+  ...
+# Subtest: local-only worker startup rejects external database and Redis endpoints
+ok 42 - local-only worker startup rejects external database and Redis endpoints
+  ---
+  duration_ms: 1.021434
+  type: 'test'
+  ...
+# Subtest: storage readiness reports missing variable names without values
+ok 43 - storage readiness reports missing variable names without values
+  ---
+  duration_ms: 0.745206
+  type: 'test'
+  ...
+# Subtest: terminal attempt detection follows BullMQ job attempt counts
+ok 44 - terminal attempt detection follows BullMQ job attempt counts
+  ---
+  duration_ms: 0.655765
+  type: 'test'
+  ...
+# Subtest: worker reliability options enable locking, stall protection, and bounded concurrency
+ok 45 - worker reliability options enable locking, stall protection, and bounded concurrency
+  ---
+  duration_ms: 0.869145
+  type: 'test'
+  ...
+# Subtest: processing completion preserves a creator-selected thumbnail and generates a fallback when absent
+ok 46 - processing completion preserves a creator-selected thumbnail and generates a fallback when absent
+  ---
+  duration_ms: 0.761498
+  type: 'test'
+  ...
+# Subtest: processing completion does not advance a video that left PROCESSING
+ok 47 - processing completion does not advance a video that left PROCESSING
+  ---
+  duration_ms: 0.563879
+  type: 'test'
+  ...
+# Subtest: terminal processing failure does not overwrite a video that left PROCESSING
+ok 48 - terminal processing failure does not overwrite a video that left PROCESSING
+  ---
+  duration_ms: 0.322254
+  type: 'test'
+  ...
+# Subtest: shutdown is safe before the worker is started
+ok 49 - shutdown is safe before the worker is started
+  ---
+  duration_ms: 3.164271
+  type: 'test'
+  ...
+# Subtest: storage functions reject unsafe keys before creating a request
+ok 50 - storage functions reject unsafe keys before creating a request
+  ---
+  duration_ms: 0.832338
+  type: 'test'
+  ...
+# Subtest: transcode functions validate paths and rendition values locally
+ok 51 - transcode functions validate paths and rendition values locally
+  ---
+  duration_ms: 1.701283
+  type: 'test'
+  ...
+# Subtest: media tool status respects custom FFMPEG_PATH and FFPROBE_PATH environment variables
+ok 52 - media tool status respects custom FFMPEG_PATH and FFPROBE_PATH environment variables
+  ---
+  duration_ms: 10.474466
+  type: 'test'
+  ...
+# Subtest: UnrecoverableError is immediately treated as a terminal worker attempt
+ok 53 - UnrecoverableError is immediately treated as a terminal worker attempt
+  ---
+  duration_ms: 0.550198
+  type: 'test'
+  ...
+# Subtest: real FFmpeg pipeline handles audio+video MP4 and sub-second silent Short inside spaced temp path
+ok 54 - real FFmpeg pipeline handles audio+video MP4 and sub-second silent Short inside spaced temp path
+  ---
+  duration_ms: 5856.265711
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 51
+# fail 1
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 54911.888567
+/workspace/watchtube/apps/worker:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @watchtube/worker@1.0.0 test: `node -r ts-node/register --test --test-concurrency=1 tests/worker.reliability.test.ts tests/worker.emailOutbox.test.ts tests/worker.lifecycle.test.ts tests/worker.queue.integration.test.ts`
+Exit status 1

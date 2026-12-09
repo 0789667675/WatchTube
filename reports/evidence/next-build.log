@@ -1,0 +1,67 @@
+
+> @watchtube/app@1.0.0 build /workspace/watchtube/apps/app
+> next build --webpack
+
+▲ Next.js 16.5.1 (webpack)
+✓ Running next.config.mjs took 113ms
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+- Experiments (use with caution):
+  ⨯ webpackBuildWorker
+
+  Creating an optimized production build ...
+⚠ Next.js can't recognize the exported `runtime` field in "/ready/route", it may be re-exported from another file. The default config will be used instead.
+⚠ Next.js can't recognize the exported `dynamic` field in "/ready/route", it may be re-exported from another file. The default config will be used instead.
+Failed to compile.
+
+../../node_modules/.pnpm/@img+sharp-libvips-linux-x64@1.3.4/node_modules/@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.7
+Module parse failed: Unexpected character '' (1:0)
+You may need an appropriate loader to handle this file type, currently no loaders are configured to process this file. See https://webpack.js.org/concepts#loaders
+(Source code omitted for this binary file)
+
+Import trace for requested module:
+../../node_modules/.pnpm/@img+sharp-libvips-linux-x64@1.3.4/node_modules/@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.7
+../../node_modules/.pnpm/@img+sharp-linux-x64@0.35.5/node_modules/@img/sharp-linux-x64/index.cjs
+../../node_modules/.pnpm/sharp@0.35.5_@types+node@20.19.43/node_modules/sharp/dist/sharp.cjs
+../../node_modules/.pnpm/sharp@0.35.5_@types+node@20.19.43/node_modules/sharp/dist/constructor.cjs
+../../node_modules/.pnpm/sharp@0.35.5_@types+node@20.19.43/node_modules/sharp/dist/index.cjs
+../api/dist/services/channel-image.service.js
+../api/dist/services/storage.service.js
+../api/dist/application.js
+./server/dispatch.ts
+./app/api/v1/ready/route.ts
+
+../../node_modules/.pnpm/@img+sharp-linux-x64@0.35.5/node_modules/@img/sharp-linux-x64/lib/sharp-linux-x64-0.35.5.node
+Module parse failed: Unexpected character '' (1:0)
+You may need an appropriate loader to handle this file type, currently no loaders are configured to process this file. See https://webpack.js.org/concepts#loaders
+(Source code omitted for this binary file)
+
+Import trace for requested module:
+../../node_modules/.pnpm/@img+sharp-linux-x64@0.35.5/node_modules/@img/sharp-linux-x64/lib/sharp-linux-x64-0.35.5.node
+../../node_modules/.pnpm/@img+sharp-linux-x64@0.35.5/node_modules/@img/sharp-linux-x64/index.cjs
+../../node_modules/.pnpm/sharp@0.35.5_@types+node@20.19.43/node_modules/sharp/dist/sharp.cjs
+../../node_modules/.pnpm/sharp@0.35.5_@types+node@20.19.43/node_modules/sharp/dist/constructor.cjs
+../../node_modules/.pnpm/sharp@0.35.5_@types+node@20.19.43/node_modules/sharp/dist/index.cjs
+../api/dist/services/channel-image.service.js
+../api/dist/services/storage.service.js
+../api/dist/application.js
+./server/dispatch.ts
+./app/api/v1/ready/route.ts
+
+../web/src/api/channelImageUpload.ts
+Module not found: Can't resolve '../pages/studio/studioApi.js'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+../web/src/pages/studio/SettingsPage.tsx
+./app/studio/settings/page.tsx
+
+
+> Build failed because of webpack errors
+/workspace/watchtube/apps/app:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @watchtube/app@1.0.0 build: `next build --webpack`
+Exit status 1

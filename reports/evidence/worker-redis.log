@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: local Redis verifies installed BullMQ attempt counts, retries and retained terminal failure
+ok 1 - local Redis verifies installed BullMQ attempt counts, retries and retained terminal failure
+  ---
+  duration_ms: 189.10089
+  type: 'test'
+  ...
+# Subtest: local Redis graceful close drains the active job and leaves waiting work recoverable
+ok 2 - local Redis graceful close drains the active job and leaves waiting work recoverable
+  ---
+  duration_ms: 49.989783
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15879.662984

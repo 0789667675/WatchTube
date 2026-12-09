@@ -1,0 +1,4 @@
+
+> @watchtube/api@1.0.0 build /workspace/watchtube/apps/api
+> tsc
+

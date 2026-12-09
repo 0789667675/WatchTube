@@ -1,0 +1,152 @@
+
+> @watchtube/mobile@1.0.0 test /workspace/watchtube/apps/mobile
+> node --test tests/contracts.test.mjs
+
+TAP version 13
+# Subtest: feed parser accepts the existing array and paginated response shapes
+ok 1 - feed parser accepts the existing array and paginated response shapes
+  ---
+  duration_ms: 12.875312
+  type: 'test'
+  ...
+# Subtest: search parser preserves independent video and channel pagination
+ok 2 - search parser preserves independent video and channel pagination
+  ---
+  duration_ms: 0.976914
+  type: 'test'
+  ...
+# Subtest: comments parse cursor pagination and append pages without duplicate cursor entries
+ok 3 - comments parse cursor pagination and append pages without duplicate cursor entries
+  ---
+  duration_ms: 0.880077
+  type: 'test'
+  ...
+# Subtest: video, reaction, and subscription response parsers reject malformed payloads
+ok 4 - video, reaction, and subscription response parsers reject malformed payloads
+  ---
+  duration_ms: 1.020364
+  type: 'test'
+  ...
+# Subtest: reaction state loads, updates from the API, and stays hidden across viewers
+ok 5 - reaction state loads, updates from the API, and stays hidden across viewers
+  ---
+  duration_ms: 6.064414
+  type: 'test'
+  ...
+# Subtest: session response distinguishes no session from malformed data and validates auth acknowledgements
+ok 6 - session response distinguishes no session from malformed data and validates auth acknowledgements
+  ---
+  duration_ms: 0.9901
+  type: 'test'
+  ...
+# Subtest: session checks clear expired or forbidden sessions but preserve sessions on transient failures
+ok 7 - session checks clear expired or forbidden sessions but preserve sessions on transient failures
+  ---
+  duration_ms: 9.16044
+  type: 'test'
+  ...
+# Subtest: mobile API notifies auth on expired sessions but ignores login 401 responses
+ok 8 - mobile API notifies auth on expired sessions but ignores login 401 responses
+  ---
+  duration_ms: 90.093155
+  type: 'test'
+  ...
+# Subtest: session revalidation runs only when the app returns from a non-active state
+ok 9 - session revalidation runs only when the app returns from a non-active state
+  ---
+  duration_ms: 0.938527
+  type: 'test'
+  ...
+# Subtest: mobile logout clears local state only after the API responds
+ok 10 - mobile logout clears local state only after the API responds
+  ---
+  duration_ms: 1.345771
+  type: 'test'
+  ...
+# Subtest: API errors retain server messages and explain common status and network failures
+ok 11 - API errors retain server messages and explain common status and network failures
+  ---
+  duration_ms: 10.738403
+  type: 'test'
+  ...
+# Subtest: channel profile parser extracts channel details and normalizes public videos with channel metadata
+ok 12 - channel profile parser extracts channel details and normalizes public videos with channel metadata
+  ---
+  duration_ms: 2.326402
+  type: 'test'
+  ...
+# Subtest: creator videos parser correctly structures studio uploads and validates statuses
+ok 13 - creator videos parser correctly structures studio uploads and validates statuses
+  ---
+  duration_ms: 9.118043
+  type: 'test'
+  ...
+# Subtest: upload workflow parsers validate draft creation and upload intent responses
+ok 14 - upload workflow parsers validate draft creation and upload intent responses
+  ---
+  duration_ms: 1.09212
+  type: 'test'
+  ...
+# Subtest: session parser includes user channels and administrative positions when present
+ok 15 - session parser includes user channels and administrative positions when present
+  ---
+  duration_ms: 0.762512
+  type: 'test'
+  ...
+# Subtest: mobile auth API uses current registration, session, password reset, and email verification contracts
+ok 16 - mobile auth API uses current registration, session, password reset, and email verification contracts
+  ---
+  duration_ms: 1.984162
+  type: 'test'
+  ...
+# Subtest: mobile auth API rejects malformed registration and action responses
+ok 17 - mobile auth API rejects malformed registration and action responses
+  ---
+  duration_ms: 0.73438
+  type: 'test'
+  ...
+# Subtest: API base URL resolver enforces HTTPS in production while allowing HTTP in development
+ok 18 - API base URL resolver enforces HTTPS in production while allowing HTTP in development
+  ---
+  duration_ms: 13.083869
+  type: 'test'
+  ...
+# Subtest: channel handle and file size formatters avoid double @ prefixes and format units
+ok 19 - channel handle and file size formatters avoid double @ prefixes and format units
+  ---
+  duration_ms: 0.492035
+  type: 'test'
+  ...
+# Subtest: playable variant helper filters unexpanded storage keys and orders preferred HLS resolutions
+ok 20 - playable variant helper filters unexpanded storage keys and orders preferred HLS resolutions
+  ---
+  duration_ms: 0.722647
+  type: 'test'
+  ...
+# Subtest: upload detail, status, refresh, verify, and publish parsers validate backend contracts
+ok 21 - upload detail, status, refresh, verify, and publish parsers validate backend contracts
+  ---
+  duration_ms: 1.011
+  type: 'test'
+  ...
+# Subtest: upload validators enforce content types, sizes, tags, copyright declaration, and Shorts portrait bounds
+ok 22 - upload validators enforce content types, sizes, tags, copyright declaration, and Shorts portrait bounds
+  ---
+  duration_ms: 13.434317
+  type: 'test'
+  ...
+# Subtest: upload pipeline transfers actual binary before verifying and halts without verifying when R2 rejects transfer
+ok 23 - upload pipeline transfers actual binary before verifying and halts without verifying when R2 rejects transfer
+  ---
+  duration_ms: 2.275065
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3279.809929

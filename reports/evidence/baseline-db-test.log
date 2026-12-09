@@ -1,0 +1,114 @@
+
+> @watchtube/database@1.0.0 test /workspace/watchtube/packages/database
+> pnpm run build && node --test tests/prisma-local-guard.test.cjs tests/database-url.test.cjs
+
+
+> @watchtube/database@1.0.0 build /workspace/watchtube/packages/database
+> tsc
+
+TAP version 13
+# Subtest: uses DATABASE_URL as the canonical URL when it is the only setting
+ok 1 - uses DATABASE_URL as the canonical URL when it is the only setting
+  ---
+  duration_ms: 11.463037
+  type: 'test'
+  ...
+# Subtest: database package gives Prisma the canonical URL before client initialization
+ok 2 - database package gives Prisma the canonical URL before client initialization
+  ---
+  duration_ms: 392.845904
+  type: 'test'
+  ...
+# Subtest: supports WATCHTUBE_DATABASE_URL as the legacy setting when DATABASE_URL is absent
+ok 3 - supports WATCHTUBE_DATABASE_URL as the legacy setting when DATABASE_URL is absent
+  ---
+  duration_ms: 0.876546
+  type: 'test'
+  ...
+# Subtest: database package fails startup on mismatched URLs without printing either URL
+ok 4 - database package fails startup on mismatched URLs without printing either URL
+  ---
+  duration_ms: 227.570479
+  type: 'test'
+  ...
+# Subtest: accepts equivalent URLs after trimming and normalizes both variables
+ok 5 - accepts equivalent URLs after trimming and normalizes both variables
+  ---
+  duration_ms: 0.446981
+  type: 'test'
+  ...
+# Subtest: rejects differing URLs without exposing either URL
+ok 6 - rejects differing URLs without exposing either URL
+  ---
+  duration_ms: 1.047789
+  type: 'test'
+  ...
+# Subtest: reports missing configuration without inventing a fallback URL
+ok 7 - reports missing configuration without inventing a fallback URL
+  ---
+  duration_ms: 0.531795
+  type: 'test'
+  ...
+# Subtest: rejects malformed or non-PostgreSQL URLs with a sanitized configuration error
+ok 8 - rejects malformed or non-PostgreSQL URLs with a sanitized configuration error
+  ---
+  duration_ms: 0.54513
+  type: 'test'
+  ...
+# Subtest: accepts PostgreSQL URLs with loopback IPv4, IPv6, and localhost hosts
+ok 9 - accepts PostgreSQL URLs with loopback IPv4, IPv6, and localhost hosts
+  ---
+  duration_ms: 8.61235
+  type: 'test'
+  ...
+# Subtest: rejects remote, malformed, and non-PostgreSQL database URLs
+ok 10 - rejects remote, malformed, and non-PostgreSQL database URLs
+  ---
+  duration_ms: 0.880682
+  type: 'test'
+  ...
+# Subtest: requires both database URLs to be loopback and does not echo their values
+ok 11 - requires both database URLs to be loopback and does not echo their values
+  ---
+  duration_ms: 1.753899
+  type: 'test'
+  ...
+# Subtest: maps validated owner URLs to Prisma-only variables and masks generic URLs
+ok 12 - maps validated owner URLs to Prisma-only variables and masks generic URLs
+  ---
+  duration_ms: 0.69179
+  type: 'test'
+  ...
+# Subtest: Prisma generate uses inert loopback URLs without loading configured database targets
+ok 13 - Prisma generate uses inert loopback URLs without loading configured database targets
+  ---
+  duration_ms: 5.021841
+  type: 'test'
+  ...
+# Subtest: Prisma schema cannot consume root dotenv database variable names directly
+ok 14 - Prisma schema cannot consume root dotenv database variable names directly
+  ---
+  duration_ms: 2.826367
+  type: 'test'
+  ...
+# Subtest: production migration requires explicit confirmation and a matching Neon pooler/direct URL pair
+ok 15 - production migration requires explicit confirmation and a matching Neon pooler/direct URL pair
+  ---
+  duration_ms: 0.964517
+  type: 'test'
+  ...
+# Subtest: production migration rejects unconfirmed, non-Neon, mismatched, and pooled direct URLs
+ok 16 - production migration rejects unconfirmed, non-Neon, mismatched, and pooled direct URLs
+  ---
+  duration_ms: 4.061672
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1333.570757

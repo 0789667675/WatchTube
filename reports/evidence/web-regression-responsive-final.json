@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@watchtube/web",
+    "test"
+  ],
+  "started": "2026-12-08T20:05:31.510Z",
+  "finished": "2026-12-08T20:06:19.754Z",
+  "scope": "local verification; no production writes",
+  "environmentNames": [],
+  "exitCode": 0,
+  "signal": null
+}

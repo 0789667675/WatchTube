@@ -1,0 +1,38 @@
+{
+  "name": "@watchtube/app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint app components lib server tests",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@watchtube/api": "workspace:*",
+    "@watchtube/database": "workspace:*",
+    "@watchtube/ai": "workspace:*",
+    "@watchtube/web": "workspace:*",
+    "server-only": "^0.0.1",
+    "serverless-http": "4.0.0",
+    "zod": "^3.0.0",
+    "lucide-react": "^1.65.0"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/express": "^4.17.0",
+    "tsx": "^4.21.0",
+    "oxlint": "^1.89.0",
+    "tailwindcss": "^3.4.0",
+    "postcss": "^8.4.0",
+    "autoprefixer": "^10.4.0"
+  }
+}

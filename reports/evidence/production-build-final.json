@@ -1,0 +1,12 @@
+{
+  "command": [
+    "pnpm",
+    "build"
+  ],
+  "started": "2026-12-08T19:50:52.061Z",
+  "finished": "2026-12-08T19:53:46.652Z",
+  "scope": "local verification; no production writes",
+  "environmentNames": [],
+  "exitCode": 0,
+  "signal": null
+}

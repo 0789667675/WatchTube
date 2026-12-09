@@ -1,0 +1,4 @@
+
+> @watchtube/app@1.0.0 typecheck /workspace/watchtube/apps/app
+> tsc --noEmit
+

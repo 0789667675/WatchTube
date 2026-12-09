@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-08T20:07:27.696288+00:00",
+  "knownSuppliedCredentialAndPrivatePathScan": "passed",
+  "clientBundleScan": "75 JavaScript bundles; zero known sensitive value matches",
+  "zipIntegrity": "passed",
+  "originalSchemaAndChronologicalMigrations": "14 files unchanged",
+  "originalWorkerReliabilityAndOutboxTests": "both unchanged",
+  "sourceRemovals": 0,
+  "exclusions": [
+    "credentials",
+    "private Neon metadata",
+    "diagnostic root file",
+    "dependency caches",
+    "generated build output",
+    "local environment files"
+  ],
+  "browserHostStopped": true,
+  "noProductionChanges": true
+}

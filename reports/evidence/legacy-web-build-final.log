@@ -1,0 +1,19 @@
+
+> @watchtube/web@0.0.0 build /workspace/watchtube/apps/web
+> tsc -b && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 2181 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     1.98 kB │ gzip:   0.76 kB
+dist/assets/index-sgpBEPGx.css     49.93 kB │ gzip:   9.78 kB
+dist/assets/index-DLXlT4JV.js   1,483.46 kB │ gzip: 408.87 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.00s

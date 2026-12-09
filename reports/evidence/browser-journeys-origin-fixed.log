@@ -1,0 +1,27 @@
+PASS Web health without worker
+PASS Public home and empty state
+PASS Register through Next transport
+PASS Cookie login and protected Studio while worker stopped
+PASS Create one owned channel in Studio
+PASS Second channel rejected server-side
+PASS Native route /studio
+PASS Native route /studio/comments
+PASS Native route /studio/settings
+PASS Native route /studio/monetization
+PASS Native route /profile
+PASS Native route /search?q=local-fixture
+PASS AI disabled fallback without provider calls
+PASS Cross-origin cookie mutation denied
+PASS Ordinary account denied staff API
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at /workspace/watchtube/tools/verification/browser-smoke.cjs:41:120 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-08T19:31:59.608Z",
+  "scope": "read-only configuration and Redis PING/INFO",
+  "noWrites": true,
+  "DATABASE_URL": {
+    "configured": true,
+    "usesPooler": true,
+    "tlsRequired": true,
+    "parameterNames": [
+      "sslmode",
+      "channel_binding"
+    ]
+  },
+  "DATABASE_URL_UNPOOLED": {
+    "configured": true,
+    "usesPooler": false,
+    "tlsRequired": true,
+    "parameterNames": [
+      "channel_binding",
+      "sslmode"
+    ]
+  },
+  "r2": {
+    "credentialNamesPresent": [
+      "R2_ACCESS_KEY_ID",
+      "R2_SECRET_ACCESS_KEY"
+    ],
+    "missingConfigurationNames": [
+      "CLOUDFLARE_ACCOUNT_ID",
+      "R2_PUBLIC_DOMAIN"
+    ],
+    "liveInspection": "not-performed-missing-endpoint",
+    "configurationChanged": false
+  },
+  "redis": {
+    "configured": true,
+    "tls": true,
+    "provider": "Upstash",
+    "protocol": "rediss:",
+    "ping": "PONG",
+    "version": "8.4.0",
+    "readOnlyInspection": "succeeded"
+  }
+}

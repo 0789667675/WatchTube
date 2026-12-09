@@ -1,0 +1,8 @@
+
+> @watchtube/database@1.0.0 db:deploy /workspace/watchtube/packages/database
+> node scripts/prisma-deploy.cjs
+
+[database] Set WATCHTUBE_ALLOW_PRODUCTION_MIGRATIONS=1 to confirm a Neon migration.
+/workspace/watchtube/packages/database:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @watchtube/database@1.0.0 db:deploy: `node scripts/prisma-deploy.cjs`
+Exit status 1

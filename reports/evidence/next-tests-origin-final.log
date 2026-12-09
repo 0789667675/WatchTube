@@ -1,0 +1,70 @@
+
+> @watchtube/app@1.0.0 test /workspace/watchtube/apps/app
+> tsx --test --test-concurrency=1 tests/*.test.ts
+
+TAP version 13
+# [API] DATABASE_URL is not configured; database-backed requests will return HTTP 503.
+# [API] Cloud storage is not fully configured. Missing configuration: CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL.
+# Subtest: all protected domains still reject anonymous requests through Next transport
+ok 1 - all protected domains still reject anonymous requests through Next transport
+  ---
+  duration_ms: 2734.50753
+  type: 'test'
+  ...
+# Subtest: checking retry status does not erase accumulating failed logins
+ok 2 - checking retry status does not erase accumulating failed logins
+  ---
+  duration_ms: 1.245888
+  type: 'test'
+  ...
+# Subtest: same-origin JSON, cookie, repeated query, and raw webhook bytes survive transport
+ok 3 - same-origin JSON, cookie, repeated query, and raw webhook bytes survive transport
+  ---
+  duration_ms: 139.375268
+  type: 'test'
+  ...
+# Subtest: multiple HttpOnly/session cookies are retained with security attributes
+ok 4 - multiple HttpOnly/session cookies are retained with security attributes
+  ---
+  duration_ms: 4.537663
+  type: 'test'
+  ...
+# Subtest: cookie-authenticated mutations reject missing or cross-site origins
+ok 5 - cookie-authenticated mutations reject missing or cross-site origins
+  ---
+  duration_ms: 2.406556
+  type: 'test'
+  ...
+# Subtest: unauthenticated cross-origin login is rejected before domain handlers
+ok 6 - unauthenticated cross-origin login is rejected before domain handlers
+  ---
+  duration_ms: 1.119636
+  type: 'test'
+  ...
+# Subtest: large request rejected before buffering arbitrary media
+ok 7 - large request rejected before buffering arbitrary media
+  ---
+  duration_ms: 1.832613
+  type: 'test'
+  ...
+# Subtest: HEAD/204 responses carry no body and health needs no worker
+ok 8 - HEAD/204 responses carry no body and health needs no worker
+  ---
+  duration_ms: 3.251903
+  type: 'test'
+  ...
+# Subtest: configured public origin permits same-origin writes behind an internal Next URL without trusting forwarded headers
+ok 9 - configured public origin permits same-origin writes behind an internal Next URL without trusting forwarded headers
+  ---
+  duration_ms: 6.505485
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4644.570167

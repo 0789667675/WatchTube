@@ -1,0 +1,69 @@
+
+> @watchtube/app@1.0.0 build /workspace/watchtube/apps/app
+> next build --webpack
+
+▲ Next.js 16.5.1 (webpack)
+✓ Running next.config.mjs took 61ms
+- Experiments (use with caution):
+  ⨯ webpackBuildWorker
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 16.2s
+  Running TypeScript ...
+  Finished TypeScript in 2.8s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/22) ...
+  Generating static pages using 1 worker (5/22) 
+  Generating static pages using 1 worker (10/22) 
+  Generating static pages using 1 worker (16/22) 
+✓ Generating static pages using 1 worker (22/22) in 4.3s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /[...privatePortal]
+├ ƒ /api/v1/[[...segments]]
+├ ƒ /api/v1/admin/[[...segments]]
+├ ƒ /api/v1/analytics/[[...segments]]
+├ ƒ /api/v1/auth/[[...segments]]
+├ ƒ /api/v1/channels/[[...segments]]
+├ ƒ /api/v1/feed/[[...segments]]
+├ ƒ /api/v1/founder/[[...segments]]
+├ ƒ /api/v1/health
+├ ƒ /api/v1/monetization/[[...segments]]
+├ ƒ /api/v1/notifications/[[...segments]]
+├ ƒ /api/v1/payments/[[...segments]]
+├ ƒ /api/v1/ready
+├ ƒ /api/v1/studio/[[...segments]]
+├ ƒ /api/v1/videos/[[...segments]]
+├ ƒ /api/v1/wallet/[[...segments]]
+├ ○ /auth/accept-invite
+├ ○ /auth/accept-moderator-invite
+├ ○ /auth/login
+├ ○ /auth/register
+├ ○ /auth/reset-password
+├ ○ /auth/verify-email
+├ ƒ /channel/[handle]
+├ ○ /feed/for-you
+├ ○ /feed/shorts
+├ ○ /feed/subscriptions
+├ ○ /feed/trending
+├ ƒ /health
+├ ○ /profile
+├ ƒ /ready
+├ ○ /search
+├ ○ /shorts
+├ ○ /studio
+├ ○ /studio/assistant
+├ ○ /studio/comments
+├ ○ /studio/content
+├ ○ /studio/monetization
+├ ○ /studio/settings
+└ ƒ /watch/[id]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

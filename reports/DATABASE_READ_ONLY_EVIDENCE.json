@@ -1,0 +1,5560 @@
+{
+  "at": "2026-12-08T19:29:57.868Z",
+  "scope": "read-only metadata transaction",
+  "configured": true,
+  "queries": [
+    "application table names",
+    "migration names and state",
+    "column metadata",
+    "index metadata",
+    "constraint metadata"
+  ],
+  "noWrites": true,
+  "tables": [
+    {
+      "table_name": "AdEvent"
+    },
+    {
+      "table_name": "AdProviderConfig"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine"
+    },
+    {
+      "table_name": "AdminAuditLog"
+    },
+    {
+      "table_name": "AdminInvitation"
+    },
+    {
+      "table_name": "AdminPosition"
+    },
+    {
+      "table_name": "ApprovalRequest"
+    },
+    {
+      "table_name": "AuthSession"
+    },
+    {
+      "table_name": "Channel"
+    },
+    {
+      "table_name": "Comment"
+    },
+    {
+      "table_name": "CopyrightClaim"
+    },
+    {
+      "table_name": "EmailOutbox"
+    },
+    {
+      "table_name": "EmailVerificationToken"
+    },
+    {
+      "table_name": "EscrowHold"
+    },
+    {
+      "table_name": "ModeratorInvitation"
+    },
+    {
+      "table_name": "ModeratorProfile"
+    },
+    {
+      "table_name": "Notification"
+    },
+    {
+      "table_name": "NotificationPreference"
+    },
+    {
+      "table_name": "PasswordResetToken"
+    },
+    {
+      "table_name": "PaymentTransaction"
+    },
+    {
+      "table_name": "PaymentWebhookEvent"
+    },
+    {
+      "table_name": "Report"
+    },
+    {
+      "table_name": "RevenueReconciliation"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit"
+    },
+    {
+      "table_name": "ShortsMonetizationSetting"
+    },
+    {
+      "table_name": "Subscription"
+    },
+    {
+      "table_name": "SupportCase"
+    },
+    {
+      "table_name": "SupportCaseActivity"
+    },
+    {
+      "table_name": "SupportCaseNote"
+    },
+    {
+      "table_name": "User"
+    },
+    {
+      "table_name": "UserStrike"
+    },
+    {
+      "table_name": "User_legacy_20261109"
+    },
+    {
+      "table_name": "Video"
+    },
+    {
+      "table_name": "VideoLike"
+    },
+    {
+      "table_name": "VideoVariant"
+    },
+    {
+      "table_name": "VideoViewEvent"
+    },
+    {
+      "table_name": "WalletTransaction"
+    },
+    {
+      "table_name": "WatchHistory"
+    },
+    {
+      "table_name": "WtppApplication"
+    },
+    {
+      "table_name": "_prisma_migrations"
+    }
+  ],
+  "migrations": [
+    {
+      "migration_name": "20261109070000_baseline_legacy_user",
+      "finished_at": "2026-12-07T13:51:54.684Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261109082031_init_preserve_legacy_user",
+      "finished_at": "2026-12-07T13:51:56.489Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261119140000_creator_upload_workflow",
+      "finished_at": "2026-12-07T13:51:58.263Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261120160500_add_shorts_support",
+      "finished_at": "2026-12-07T13:52:00.047Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261120170000_shorts_monetization_rate",
+      "finished_at": "2026-12-07T13:52:01.809Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261121190000_company_administration",
+      "finished_at": "2026-12-07T13:52:03.631Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261121220000_advertising_lifecycle_telemetry",
+      "finished_at": "2026-12-07T13:52:05.383Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261122150000_durable_payments_and_revenue_attribution",
+      "finished_at": "2026-12-07T13:52:07.162Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261123140000_enforce_channel_uniqueness_and_notifications",
+      "finished_at": "2026-12-07T13:52:08.954Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261123150000_durable_email_outbox_and_preferences",
+      "finished_at": "2026-12-07T13:52:10.664Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261203120000_account_security_lifecycle",
+      "finished_at": "2026-12-07T13:52:12.486Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    },
+    {
+      "migration_name": "20261205140000_moderator_lifecycle",
+      "finished_at": "2026-12-07T13:52:14.227Z",
+      "rolled_back_at": null,
+      "applied_steps_count": 1
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "AdEvent",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "eventType",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "provider",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "grossRevenueCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "ipHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "sessionId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "placement",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "adId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "errorCode",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdEvent",
+      "column_name": "playbackTimeSeconds",
+      "data_type": "double precision",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "vastTagUrl",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "priority",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "isEnabled",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "format",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "providerType",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "column_name": "supportedPlacements",
+      "data_type": "ARRAY",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "reconciliationId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "provider",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "periodMonth",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "externalReportId",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "sessionId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "isShort",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "reportedGrossRevenueCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "providerFeeCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "invalidTrafficDeductionCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "verifiedNetRevenueCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "appliedCreatorShareBps",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "appliedShortsRateBps",
+      "data_type": "integer",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "standardCreatorShareCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "creatorAttributableCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "platformAttributableCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "escrowWithheldCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "ledgerReferenceId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "rejectionReason",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "actorId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "actorRole",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "action",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "targetResource",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "targetId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "outcome",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "metadata",
+      "data_type": "jsonb",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "ipAddress",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "userAgent",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "email",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "positionNumber",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "assignment",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "customPermissions",
+      "data_type": "ARRAY",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "invitedById",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "acceptedById",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "expiresAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminPosition",
+      "column_name": "positionNumber",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminPosition",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AdminPosition",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminPosition",
+      "column_name": "assignment",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminPosition",
+      "column_name": "assignedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminPosition",
+      "column_name": "permissions",
+      "data_type": "ARRAY",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AdminPosition",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "requesterId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "type",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "title",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "payload",
+      "data_type": "jsonb",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "reviewedById",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "reviewerNotes",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "reviewedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "ipHash",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "userAgent",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "expiresAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "revokedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "lastUsedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "AuthSession",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "handle",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "avatarUrl",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "bannerUrl",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "subscriberCount",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "isVerified",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Channel",
+      "column_name": "isMonetized",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "parentId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "content",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "likesCount",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "isPinned",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Comment",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "claimantId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "proofUrl",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "resolvedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "reviewerId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "column_name": "reviewedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "idempotencyKey",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "to",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "from",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "subject",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "text",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "html",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "templateId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "metadata",
+      "data_type": "jsonb",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "attempts",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "maxAttempts",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "nextAttemptAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "lastAttemptAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "sentAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "lastError",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "transportName",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "column_name": "expiresAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "column_name": "usedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EscrowHold",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EscrowHold",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EscrowHold",
+      "column_name": "claimId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EscrowHold",
+      "column_name": "heldAmountCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EscrowHold",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EscrowHold",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "EscrowHold",
+      "column_name": "resolvedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "email",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "assignment",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "responsibilities",
+      "data_type": "ARRAY",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "permissions",
+      "data_type": "ARRAY",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "invitedById",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "acceptedById",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "expiresAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "assignment",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "responsibilities",
+      "data_type": "ARRAY",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "permissions",
+      "data_type": "ARRAY",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "type",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "title",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "message",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "metadata",
+      "data_type": "jsonb",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "isRead",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "readAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Notification",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "emailSecurityAlerts",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "emailFinancialTransfers",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "emailWtppUpdates",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "emailVideoProcessing",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "emailPlatformAnnouncements",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "inAppFinancialAlerts",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "inAppVideoProcessing",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "inAppPlatformAnnouncements",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "expiresAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "usedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "transactionId",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "kind",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "provider",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "ownerScope",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "amountCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "currency",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "msisdnHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "maskedPhone",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "idempotencyKey",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "providerReference",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "providerTransactionId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "reconciliationRequired",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "failureReason",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "parentTransactionId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "column_name": "finalizedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "provider",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "webhookEventId",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "providerReference",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "paymentTransactionId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "payloadSha256",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "reportedStatus",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "signatureVerified",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "column_name": "processedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "reporterId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "targetType",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "targetId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "reason",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "details",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "resolvedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Report",
+      "column_name": "assignedModeratorId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "monthYear",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "grossProviderRevenueCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "platformShareCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "creatorPoolCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "finalizedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "column_name": "actorId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "column_name": "previousRateBasisPoints",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "column_name": "newRateBasisPoints",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "column_name": "changedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "column_name": "id",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "column_name": "rateBasisPoints",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "column_name": "updatedById",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Subscription",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Subscription",
+      "column_name": "subscriberId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Subscription",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Subscription",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "caseReference",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "creatorOrUserId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "reporterEmail",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "category",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "priority",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "title",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "assignedAdminId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "assignedPositionNumber",
+      "data_type": "integer",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "createdById",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "resolvedById",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "resolutionNotes",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "resolvedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "escalatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "escalationReason",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCase",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "caseId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "actorId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "action",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "details",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "previousValue",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "newValue",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "column_name": "caseId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "column_name": "authorId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "column_name": "content",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "column_name": "isInternal",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "email",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "passwordHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "role",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User",
+      "column_name": "emailVerifiedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "UserStrike",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "UserStrike",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "UserStrike",
+      "column_name": "reason",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "UserStrike",
+      "column_name": "strikeType",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "UserStrike",
+      "column_name": "expiresAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "UserStrike",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "column_name": "email",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "column_name": "id",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "title",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "rawStorageKey",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "visibility",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "duration",
+      "data_type": "double precision",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "viewsCount",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "thumbnailUrl",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "lowBandwidthReady",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "publishedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "uploadContentType",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "uploadFileSize",
+      "data_type": "bigint",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "processingAttempts",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "tags",
+      "data_type": "ARRAY",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "category",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "language",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "madeForKids",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "copyrightDeclared",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "copyrightDeclaredAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "copyrightDeclaredById",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "copyrightReviewStatus",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "thumbnailStorageKey",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "pendingThumbnailStorageKey",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "pendingThumbnailContentType",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "pendingThumbnailFileSize",
+      "data_type": "bigint",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "Video",
+      "column_name": "isShort",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoLike",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoLike",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoLike",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoLike",
+      "column_name": "isDislike",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoLike",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoVariant",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoVariant",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoVariant",
+      "column_name": "resolution",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoVariant",
+      "column_name": "bitrate",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoVariant",
+      "column_name": "playlistUrl",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "sessionId",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "watchDurationSeconds",
+      "data_type": "double precision",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "isValidView",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "ipHash",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "transactionType",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "amountCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "balanceAfterCents",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "referenceId",
+      "data_type": "text",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "createdAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WatchHistory",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WatchHistory",
+      "column_name": "userId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WatchHistory",
+      "column_name": "videoId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WatchHistory",
+      "column_name": "lastPositionSeconds",
+      "data_type": "double precision",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WatchHistory",
+      "column_name": "completed",
+      "data_type": "boolean",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WatchHistory",
+      "column_name": "updatedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "channelId",
+      "data_type": "uuid",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "channelWatchHours",
+      "data_type": "double precision",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "subscriberCount",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "taxId",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "nationalIdOrPassport",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "reviewerNotes",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "submittedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "WtppApplication",
+      "column_name": "reviewedAt",
+      "data_type": "timestamp without time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "id",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "checksum",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "finished_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "migration_name",
+      "data_type": "character varying",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "logs",
+      "data_type": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "rolled_back_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "column_name": "applied_steps_count",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "AdEvent",
+      "indexname": "AdEvent_createdAt_idx",
+      "indexdef": "CREATE INDEX \"AdEvent_createdAt_idx\" ON public.\"AdEvent\" USING btree (\"createdAt\")"
+    },
+    {
+      "tablename": "AdEvent",
+      "indexname": "AdEvent_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"AdEvent_pkey\" ON public.\"AdEvent\" USING btree (id)"
+    },
+    {
+      "tablename": "AdEvent",
+      "indexname": "AdEvent_sessionId_idx",
+      "indexdef": "CREATE INDEX \"AdEvent_sessionId_idx\" ON public.\"AdEvent\" USING btree (\"sessionId\")"
+    },
+    {
+      "tablename": "AdEvent",
+      "indexname": "AdEvent_videoId_eventType_idx",
+      "indexdef": "CREATE INDEX \"AdEvent_videoId_eventType_idx\" ON public.\"AdEvent\" USING btree (\"videoId\", \"eventType\")"
+    },
+    {
+      "tablename": "AdProviderConfig",
+      "indexname": "AdProviderConfig_name_key",
+      "indexdef": "CREATE UNIQUE INDEX \"AdProviderConfig_name_key\" ON public.\"AdProviderConfig\" USING btree (name)"
+    },
+    {
+      "tablename": "AdProviderConfig",
+      "indexname": "AdProviderConfig_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"AdProviderConfig_pkey\" ON public.\"AdProviderConfig\" USING btree (id)"
+    },
+    {
+      "tablename": "AdRevenueAttributionLine",
+      "indexname": "AdRevenueAttributionLine_channelId_periodMonth_idx",
+      "indexdef": "CREATE INDEX \"AdRevenueAttributionLine_channelId_periodMonth_idx\" ON public.\"AdRevenueAttributionLine\" USING btree (\"channelId\", \"periodMonth\")"
+    },
+    {
+      "tablename": "AdRevenueAttributionLine",
+      "indexname": "AdRevenueAttributionLine_ledgerReferenceId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"AdRevenueAttributionLine_ledgerReferenceId_key\" ON public.\"AdRevenueAttributionLine\" USING btree (\"ledgerReferenceId\")"
+    },
+    {
+      "tablename": "AdRevenueAttributionLine",
+      "indexname": "AdRevenueAttributionLine_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"AdRevenueAttributionLine_pkey\" ON public.\"AdRevenueAttributionLine\" USING btree (id)"
+    },
+    {
+      "tablename": "AdRevenueAttributionLine",
+      "indexname": "AdRevenueAttributionLine_provider_periodMonth_externalRepor_key",
+      "indexdef": "CREATE UNIQUE INDEX \"AdRevenueAttributionLine_provider_periodMonth_externalRepor_key\" ON public.\"AdRevenueAttributionLine\" USING btree (provider, \"periodMonth\", \"externalReportId\")"
+    },
+    {
+      "tablename": "AdRevenueAttributionLine",
+      "indexname": "AdRevenueAttributionLine_reconciliationId_idx",
+      "indexdef": "CREATE INDEX \"AdRevenueAttributionLine_reconciliationId_idx\" ON public.\"AdRevenueAttributionLine\" USING btree (\"reconciliationId\")"
+    },
+    {
+      "tablename": "AdRevenueAttributionLine",
+      "indexname": "AdRevenueAttributionLine_videoId_periodMonth_idx",
+      "indexdef": "CREATE INDEX \"AdRevenueAttributionLine_videoId_periodMonth_idx\" ON public.\"AdRevenueAttributionLine\" USING btree (\"videoId\", \"periodMonth\")"
+    },
+    {
+      "tablename": "AdminAuditLog",
+      "indexname": "AdminAuditLog_action_idx",
+      "indexdef": "CREATE INDEX \"AdminAuditLog_action_idx\" ON public.\"AdminAuditLog\" USING btree (action)"
+    },
+    {
+      "tablename": "AdminAuditLog",
+      "indexname": "AdminAuditLog_actorId_idx",
+      "indexdef": "CREATE INDEX \"AdminAuditLog_actorId_idx\" ON public.\"AdminAuditLog\" USING btree (\"actorId\")"
+    },
+    {
+      "tablename": "AdminAuditLog",
+      "indexname": "AdminAuditLog_createdAt_idx",
+      "indexdef": "CREATE INDEX \"AdminAuditLog_createdAt_idx\" ON public.\"AdminAuditLog\" USING btree (\"createdAt\")"
+    },
+    {
+      "tablename": "AdminAuditLog",
+      "indexname": "AdminAuditLog_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"AdminAuditLog_pkey\" ON public.\"AdminAuditLog\" USING btree (id)"
+    },
+    {
+      "tablename": "AdminAuditLog",
+      "indexname": "AdminAuditLog_targetResource_idx",
+      "indexdef": "CREATE INDEX \"AdminAuditLog_targetResource_idx\" ON public.\"AdminAuditLog\" USING btree (\"targetResource\")"
+    },
+    {
+      "tablename": "AdminInvitation",
+      "indexname": "AdminInvitation_acceptedById_key",
+      "indexdef": "CREATE UNIQUE INDEX \"AdminInvitation_acceptedById_key\" ON public.\"AdminInvitation\" USING btree (\"acceptedById\")"
+    },
+    {
+      "tablename": "AdminInvitation",
+      "indexname": "AdminInvitation_email_idx",
+      "indexdef": "CREATE INDEX \"AdminInvitation_email_idx\" ON public.\"AdminInvitation\" USING btree (email)"
+    },
+    {
+      "tablename": "AdminInvitation",
+      "indexname": "AdminInvitation_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"AdminInvitation_pkey\" ON public.\"AdminInvitation\" USING btree (id)"
+    },
+    {
+      "tablename": "AdminInvitation",
+      "indexname": "AdminInvitation_status_idx",
+      "indexdef": "CREATE INDEX \"AdminInvitation_status_idx\" ON public.\"AdminInvitation\" USING btree (status)"
+    },
+    {
+      "tablename": "AdminInvitation",
+      "indexname": "AdminInvitation_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"AdminInvitation_tokenHash_key\" ON public.\"AdminInvitation\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "AdminPosition",
+      "indexname": "AdminPosition_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"AdminPosition_pkey\" ON public.\"AdminPosition\" USING btree (\"positionNumber\")"
+    },
+    {
+      "tablename": "AdminPosition",
+      "indexname": "AdminPosition_userId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"AdminPosition_userId_key\" ON public.\"AdminPosition\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "ApprovalRequest",
+      "indexname": "ApprovalRequest_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ApprovalRequest_pkey\" ON public.\"ApprovalRequest\" USING btree (id)"
+    },
+    {
+      "tablename": "ApprovalRequest",
+      "indexname": "ApprovalRequest_requesterId_idx",
+      "indexdef": "CREATE INDEX \"ApprovalRequest_requesterId_idx\" ON public.\"ApprovalRequest\" USING btree (\"requesterId\")"
+    },
+    {
+      "tablename": "ApprovalRequest",
+      "indexname": "ApprovalRequest_status_createdAt_idx",
+      "indexdef": "CREATE INDEX \"ApprovalRequest_status_createdAt_idx\" ON public.\"ApprovalRequest\" USING btree (status, \"createdAt\")"
+    },
+    {
+      "tablename": "AuthSession",
+      "indexname": "AuthSession_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"AuthSession_pkey\" ON public.\"AuthSession\" USING btree (id)"
+    },
+    {
+      "tablename": "AuthSession",
+      "indexname": "AuthSession_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"AuthSession_tokenHash_key\" ON public.\"AuthSession\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "AuthSession",
+      "indexname": "AuthSession_userId_revokedAt_expiresAt_idx",
+      "indexdef": "CREATE INDEX \"AuthSession_userId_revokedAt_expiresAt_idx\" ON public.\"AuthSession\" USING btree (\"userId\", \"revokedAt\", \"expiresAt\")"
+    },
+    {
+      "tablename": "Channel",
+      "indexname": "Channel_handle_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Channel_handle_key\" ON public.\"Channel\" USING btree (handle)"
+    },
+    {
+      "tablename": "Channel",
+      "indexname": "Channel_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Channel_pkey\" ON public.\"Channel\" USING btree (id)"
+    },
+    {
+      "tablename": "Channel",
+      "indexname": "Channel_userId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Channel_userId_key\" ON public.\"Channel\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "Comment",
+      "indexname": "Comment_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Comment_pkey\" ON public.\"Comment\" USING btree (id)"
+    },
+    {
+      "tablename": "CopyrightClaim",
+      "indexname": "CopyrightClaim_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"CopyrightClaim_pkey\" ON public.\"CopyrightClaim\" USING btree (id)"
+    },
+    {
+      "tablename": "EmailOutbox",
+      "indexname": "EmailOutbox_createdAt_idx",
+      "indexdef": "CREATE INDEX \"EmailOutbox_createdAt_idx\" ON public.\"EmailOutbox\" USING btree (\"createdAt\")"
+    },
+    {
+      "tablename": "EmailOutbox",
+      "indexname": "EmailOutbox_idempotencyKey_key",
+      "indexdef": "CREATE UNIQUE INDEX \"EmailOutbox_idempotencyKey_key\" ON public.\"EmailOutbox\" USING btree (\"idempotencyKey\")"
+    },
+    {
+      "tablename": "EmailOutbox",
+      "indexname": "EmailOutbox_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"EmailOutbox_pkey\" ON public.\"EmailOutbox\" USING btree (id)"
+    },
+    {
+      "tablename": "EmailOutbox",
+      "indexname": "EmailOutbox_status_nextAttemptAt_idx",
+      "indexdef": "CREATE INDEX \"EmailOutbox_status_nextAttemptAt_idx\" ON public.\"EmailOutbox\" USING btree (status, \"nextAttemptAt\")"
+    },
+    {
+      "tablename": "EmailVerificationToken",
+      "indexname": "EmailVerificationToken_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"EmailVerificationToken_pkey\" ON public.\"EmailVerificationToken\" USING btree (id)"
+    },
+    {
+      "tablename": "EmailVerificationToken",
+      "indexname": "EmailVerificationToken_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"EmailVerificationToken_tokenHash_key\" ON public.\"EmailVerificationToken\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "EmailVerificationToken",
+      "indexname": "EmailVerificationToken_userId_expiresAt_usedAt_idx",
+      "indexdef": "CREATE INDEX \"EmailVerificationToken_userId_expiresAt_usedAt_idx\" ON public.\"EmailVerificationToken\" USING btree (\"userId\", \"expiresAt\", \"usedAt\")"
+    },
+    {
+      "tablename": "EscrowHold",
+      "indexname": "EscrowHold_claimId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"EscrowHold_claimId_key\" ON public.\"EscrowHold\" USING btree (\"claimId\")"
+    },
+    {
+      "tablename": "EscrowHold",
+      "indexname": "EscrowHold_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"EscrowHold_pkey\" ON public.\"EscrowHold\" USING btree (id)"
+    },
+    {
+      "tablename": "ModeratorInvitation",
+      "indexname": "ModeratorInvitation_acceptedById_key",
+      "indexdef": "CREATE UNIQUE INDEX \"ModeratorInvitation_acceptedById_key\" ON public.\"ModeratorInvitation\" USING btree (\"acceptedById\")"
+    },
+    {
+      "tablename": "ModeratorInvitation",
+      "indexname": "ModeratorInvitation_email_idx",
+      "indexdef": "CREATE INDEX \"ModeratorInvitation_email_idx\" ON public.\"ModeratorInvitation\" USING btree (email)"
+    },
+    {
+      "tablename": "ModeratorInvitation",
+      "indexname": "ModeratorInvitation_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ModeratorInvitation_pkey\" ON public.\"ModeratorInvitation\" USING btree (id)"
+    },
+    {
+      "tablename": "ModeratorInvitation",
+      "indexname": "ModeratorInvitation_status_idx",
+      "indexdef": "CREATE INDEX \"ModeratorInvitation_status_idx\" ON public.\"ModeratorInvitation\" USING btree (status)"
+    },
+    {
+      "tablename": "ModeratorInvitation",
+      "indexname": "ModeratorInvitation_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"ModeratorInvitation_tokenHash_key\" ON public.\"ModeratorInvitation\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "ModeratorProfile",
+      "indexname": "ModeratorProfile_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ModeratorProfile_pkey\" ON public.\"ModeratorProfile\" USING btree (id)"
+    },
+    {
+      "tablename": "ModeratorProfile",
+      "indexname": "ModeratorProfile_status_createdAt_idx",
+      "indexdef": "CREATE INDEX \"ModeratorProfile_status_createdAt_idx\" ON public.\"ModeratorProfile\" USING btree (status, \"createdAt\")"
+    },
+    {
+      "tablename": "ModeratorProfile",
+      "indexname": "ModeratorProfile_userId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"ModeratorProfile_userId_key\" ON public.\"ModeratorProfile\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "Notification",
+      "indexname": "Notification_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Notification_pkey\" ON public.\"Notification\" USING btree (id)"
+    },
+    {
+      "tablename": "Notification",
+      "indexname": "Notification_userId_isRead_createdAt_idx",
+      "indexdef": "CREATE INDEX \"Notification_userId_isRead_createdAt_idx\" ON public.\"Notification\" USING btree (\"userId\", \"isRead\", \"createdAt\")"
+    },
+    {
+      "tablename": "NotificationPreference",
+      "indexname": "NotificationPreference_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"NotificationPreference_pkey\" ON public.\"NotificationPreference\" USING btree (id)"
+    },
+    {
+      "tablename": "NotificationPreference",
+      "indexname": "NotificationPreference_userId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"NotificationPreference_userId_key\" ON public.\"NotificationPreference\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "PasswordResetToken",
+      "indexname": "PasswordResetToken_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"PasswordResetToken_pkey\" ON public.\"PasswordResetToken\" USING btree (id)"
+    },
+    {
+      "tablename": "PasswordResetToken",
+      "indexname": "PasswordResetToken_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PasswordResetToken_tokenHash_key\" ON public.\"PasswordResetToken\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "PasswordResetToken",
+      "indexname": "PasswordResetToken_userId_expiresAt_usedAt_idx",
+      "indexdef": "CREATE INDEX \"PasswordResetToken_userId_expiresAt_usedAt_idx\" ON public.\"PasswordResetToken\" USING btree (\"userId\", \"expiresAt\", \"usedAt\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_channelId_createdAt_idx",
+      "indexdef": "CREATE INDEX \"PaymentTransaction_channelId_createdAt_idx\" ON public.\"PaymentTransaction\" USING btree (\"channelId\", \"createdAt\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_kind_ownerScope_idempotencyKey_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PaymentTransaction_kind_ownerScope_idempotencyKey_key\" ON public.\"PaymentTransaction\" USING btree (kind, \"ownerScope\", \"idempotencyKey\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_parentTransactionId_idx",
+      "indexdef": "CREATE INDEX \"PaymentTransaction_parentTransactionId_idx\" ON public.\"PaymentTransaction\" USING btree (\"parentTransactionId\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"PaymentTransaction_pkey\" ON public.\"PaymentTransaction\" USING btree (id)"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_provider_providerReference_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PaymentTransaction_provider_providerReference_key\" ON public.\"PaymentTransaction\" USING btree (provider, \"providerReference\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_provider_providerTransactionId_idx",
+      "indexdef": "CREATE INDEX \"PaymentTransaction_provider_providerTransactionId_idx\" ON public.\"PaymentTransaction\" USING btree (provider, \"providerTransactionId\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_status_reconciliationRequired_idx",
+      "indexdef": "CREATE INDEX \"PaymentTransaction_status_reconciliationRequired_idx\" ON public.\"PaymentTransaction\" USING btree (status, \"reconciliationRequired\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_transactionId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PaymentTransaction_transactionId_key\" ON public.\"PaymentTransaction\" USING btree (\"transactionId\")"
+    },
+    {
+      "tablename": "PaymentTransaction",
+      "indexname": "PaymentTransaction_userId_createdAt_idx",
+      "indexdef": "CREATE INDEX \"PaymentTransaction_userId_createdAt_idx\" ON public.\"PaymentTransaction\" USING btree (\"userId\", \"createdAt\")"
+    },
+    {
+      "tablename": "PaymentWebhookEvent",
+      "indexname": "PaymentWebhookEvent_paymentTransactionId_idx",
+      "indexdef": "CREATE INDEX \"PaymentWebhookEvent_paymentTransactionId_idx\" ON public.\"PaymentWebhookEvent\" USING btree (\"paymentTransactionId\")"
+    },
+    {
+      "tablename": "PaymentWebhookEvent",
+      "indexname": "PaymentWebhookEvent_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"PaymentWebhookEvent_pkey\" ON public.\"PaymentWebhookEvent\" USING btree (id)"
+    },
+    {
+      "tablename": "PaymentWebhookEvent",
+      "indexname": "PaymentWebhookEvent_processedAt_idx",
+      "indexdef": "CREATE INDEX \"PaymentWebhookEvent_processedAt_idx\" ON public.\"PaymentWebhookEvent\" USING btree (\"processedAt\")"
+    },
+    {
+      "tablename": "PaymentWebhookEvent",
+      "indexname": "PaymentWebhookEvent_provider_providerReference_idx",
+      "indexdef": "CREATE INDEX \"PaymentWebhookEvent_provider_providerReference_idx\" ON public.\"PaymentWebhookEvent\" USING btree (provider, \"providerReference\")"
+    },
+    {
+      "tablename": "PaymentWebhookEvent",
+      "indexname": "PaymentWebhookEvent_provider_webhookEventId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PaymentWebhookEvent_provider_webhookEventId_key\" ON public.\"PaymentWebhookEvent\" USING btree (provider, \"webhookEventId\")"
+    },
+    {
+      "tablename": "Report",
+      "indexname": "Report_assignedModeratorId_status_createdAt_idx",
+      "indexdef": "CREATE INDEX \"Report_assignedModeratorId_status_createdAt_idx\" ON public.\"Report\" USING btree (\"assignedModeratorId\", status, \"createdAt\")"
+    },
+    {
+      "tablename": "Report",
+      "indexname": "Report_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Report_pkey\" ON public.\"Report\" USING btree (id)"
+    },
+    {
+      "tablename": "RevenueReconciliation",
+      "indexname": "RevenueReconciliation_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"RevenueReconciliation_pkey\" ON public.\"RevenueReconciliation\" USING btree (id)"
+    },
+    {
+      "tablename": "ShortsMonetizationRateAudit",
+      "indexname": "ShortsMonetizationRateAudit_changedAt_idx",
+      "indexdef": "CREATE INDEX \"ShortsMonetizationRateAudit_changedAt_idx\" ON public.\"ShortsMonetizationRateAudit\" USING btree (\"changedAt\")"
+    },
+    {
+      "tablename": "ShortsMonetizationRateAudit",
+      "indexname": "ShortsMonetizationRateAudit_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ShortsMonetizationRateAudit_pkey\" ON public.\"ShortsMonetizationRateAudit\" USING btree (id)"
+    },
+    {
+      "tablename": "ShortsMonetizationSetting",
+      "indexname": "ShortsMonetizationSetting_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ShortsMonetizationSetting_pkey\" ON public.\"ShortsMonetizationSetting\" USING btree (id)"
+    },
+    {
+      "tablename": "Subscription",
+      "indexname": "Subscription_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Subscription_pkey\" ON public.\"Subscription\" USING btree (id)"
+    },
+    {
+      "tablename": "Subscription",
+      "indexname": "Subscription_subscriberId_channelId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Subscription_subscriberId_channelId_key\" ON public.\"Subscription\" USING btree (\"subscriberId\", \"channelId\")"
+    },
+    {
+      "tablename": "SupportCase",
+      "indexname": "SupportCase_assignedAdminId_idx",
+      "indexdef": "CREATE INDEX \"SupportCase_assignedAdminId_idx\" ON public.\"SupportCase\" USING btree (\"assignedAdminId\")"
+    },
+    {
+      "tablename": "SupportCase",
+      "indexname": "SupportCase_caseReference_key",
+      "indexdef": "CREATE UNIQUE INDEX \"SupportCase_caseReference_key\" ON public.\"SupportCase\" USING btree (\"caseReference\")"
+    },
+    {
+      "tablename": "SupportCase",
+      "indexname": "SupportCase_channelId_idx",
+      "indexdef": "CREATE INDEX \"SupportCase_channelId_idx\" ON public.\"SupportCase\" USING btree (\"channelId\")"
+    },
+    {
+      "tablename": "SupportCase",
+      "indexname": "SupportCase_creatorOrUserId_idx",
+      "indexdef": "CREATE INDEX \"SupportCase_creatorOrUserId_idx\" ON public.\"SupportCase\" USING btree (\"creatorOrUserId\")"
+    },
+    {
+      "tablename": "SupportCase",
+      "indexname": "SupportCase_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"SupportCase_pkey\" ON public.\"SupportCase\" USING btree (id)"
+    },
+    {
+      "tablename": "SupportCase",
+      "indexname": "SupportCase_status_priority_createdAt_idx",
+      "indexdef": "CREATE INDEX \"SupportCase_status_priority_createdAt_idx\" ON public.\"SupportCase\" USING btree (status, priority, \"createdAt\")"
+    },
+    {
+      "tablename": "SupportCaseActivity",
+      "indexname": "SupportCaseActivity_caseId_createdAt_idx",
+      "indexdef": "CREATE INDEX \"SupportCaseActivity_caseId_createdAt_idx\" ON public.\"SupportCaseActivity\" USING btree (\"caseId\", \"createdAt\")"
+    },
+    {
+      "tablename": "SupportCaseActivity",
+      "indexname": "SupportCaseActivity_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"SupportCaseActivity_pkey\" ON public.\"SupportCaseActivity\" USING btree (id)"
+    },
+    {
+      "tablename": "SupportCaseNote",
+      "indexname": "SupportCaseNote_caseId_createdAt_idx",
+      "indexdef": "CREATE INDEX \"SupportCaseNote_caseId_createdAt_idx\" ON public.\"SupportCaseNote\" USING btree (\"caseId\", \"createdAt\")"
+    },
+    {
+      "tablename": "SupportCaseNote",
+      "indexname": "SupportCaseNote_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"SupportCaseNote_pkey\" ON public.\"SupportCaseNote\" USING btree (id)"
+    },
+    {
+      "tablename": "User",
+      "indexname": "User_email_key",
+      "indexdef": "CREATE UNIQUE INDEX \"User_email_key\" ON public.\"User\" USING btree (email)"
+    },
+    {
+      "tablename": "User",
+      "indexname": "User_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"User_pkey\" ON public.\"User\" USING btree (id)"
+    },
+    {
+      "tablename": "UserStrike",
+      "indexname": "UserStrike_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"UserStrike_pkey\" ON public.\"UserStrike\" USING btree (id)"
+    },
+    {
+      "tablename": "User_legacy_20261109",
+      "indexname": "User_legacy_20261109_email_key",
+      "indexdef": "CREATE UNIQUE INDEX \"User_legacy_20261109_email_key\" ON public.\"User_legacy_20261109\" USING btree (email)"
+    },
+    {
+      "tablename": "User_legacy_20261109",
+      "indexname": "User_legacy_20261109_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"User_legacy_20261109_pkey\" ON public.\"User_legacy_20261109\" USING btree (id)"
+    },
+    {
+      "tablename": "Video",
+      "indexname": "Video_isShort_status_visibility_createdAt_idx",
+      "indexdef": "CREATE INDEX \"Video_isShort_status_visibility_createdAt_idx\" ON public.\"Video\" USING btree (\"isShort\", status, visibility, \"createdAt\")"
+    },
+    {
+      "tablename": "Video",
+      "indexname": "Video_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Video_pkey\" ON public.\"Video\" USING btree (id)"
+    },
+    {
+      "tablename": "Video",
+      "indexname": "Video_status_visibility_createdAt_idx",
+      "indexdef": "CREATE INDEX \"Video_status_visibility_createdAt_idx\" ON public.\"Video\" USING btree (status, visibility, \"createdAt\")"
+    },
+    {
+      "tablename": "VideoLike",
+      "indexname": "VideoLike_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VideoLike_pkey\" ON public.\"VideoLike\" USING btree (id)"
+    },
+    {
+      "tablename": "VideoLike",
+      "indexname": "VideoLike_userId_videoId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"VideoLike_userId_videoId_key\" ON public.\"VideoLike\" USING btree (\"userId\", \"videoId\")"
+    },
+    {
+      "tablename": "VideoVariant",
+      "indexname": "VideoVariant_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VideoVariant_pkey\" ON public.\"VideoVariant\" USING btree (id)"
+    },
+    {
+      "tablename": "VideoViewEvent",
+      "indexname": "VideoViewEvent_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VideoViewEvent_pkey\" ON public.\"VideoViewEvent\" USING btree (id)"
+    },
+    {
+      "tablename": "WalletTransaction",
+      "indexname": "WalletTransaction_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"WalletTransaction_pkey\" ON public.\"WalletTransaction\" USING btree (id)"
+    },
+    {
+      "tablename": "WalletTransaction",
+      "indexname": "WalletTransaction_referenceId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"WalletTransaction_referenceId_key\" ON public.\"WalletTransaction\" USING btree (\"referenceId\")"
+    },
+    {
+      "tablename": "WatchHistory",
+      "indexname": "WatchHistory_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"WatchHistory_pkey\" ON public.\"WatchHistory\" USING btree (id)"
+    },
+    {
+      "tablename": "WatchHistory",
+      "indexname": "WatchHistory_userId_videoId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"WatchHistory_userId_videoId_key\" ON public.\"WatchHistory\" USING btree (\"userId\", \"videoId\")"
+    },
+    {
+      "tablename": "WtppApplication",
+      "indexname": "WtppApplication_channelId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"WtppApplication_channelId_key\" ON public.\"WtppApplication\" USING btree (\"channelId\")"
+    },
+    {
+      "tablename": "WtppApplication",
+      "indexname": "WtppApplication_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"WtppApplication_pkey\" ON public.\"WtppApplication\" USING btree (id)"
+    },
+    {
+      "tablename": "_prisma_migrations",
+      "indexname": "_prisma_migrations_pkey",
+      "indexdef": "CREATE UNIQUE INDEX _prisma_migrations_pkey ON public._prisma_migrations USING btree (id)"
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_channelId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_eventType_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_grossRevenueCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_ipHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_provider_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "AdEvent",
+      "constraint_name": "AdEvent_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_format_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_isEnabled_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_name_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_priority_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_providerType_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdProviderConfig",
+      "constraint_name": "AdProviderConfig_vastTagUrl_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_appliedCreatorShareBps_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_channelId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_creatorAttributableCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_escrowWithheldCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_externalReportId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_invalidTrafficDeductionCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_isShort_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_ledgerReferenceId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "ledgerReferenceId"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_periodMonth_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_platformAttributableCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_providerFeeCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_provider_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_reconciliationId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "reconciliationId"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_reconciliationId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_reportedGrossRevenueCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_standardCreatorShareCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_verifiedNetRevenueCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "AdRevenueAttributionLine",
+      "constraint_name": "AdRevenueAttributionLine_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_action_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_actorId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "actorId"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_actorId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_actorRole_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_outcome_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "AdminAuditLog",
+      "constraint_name": "AdminAuditLog_targetResource_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_acceptedById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "acceptedById"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_assignment_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_email_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_expiresAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_invitedById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "invitedById"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_invitedById_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_positionNumber_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_tokenHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminInvitation",
+      "constraint_name": "AdminInvitation_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminPosition",
+      "constraint_name": "AdminPosition_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "positionNumber"
+    },
+    {
+      "table_name": "AdminPosition",
+      "constraint_name": "AdminPosition_positionNumber_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminPosition",
+      "constraint_name": "AdminPosition_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminPosition",
+      "constraint_name": "AdminPosition_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AdminPosition",
+      "constraint_name": "AdminPosition_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_description_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_requesterId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "requesterId"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_requesterId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_reviewedById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "reviewedById"
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_title_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_type_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ApprovalRequest",
+      "constraint_name": "ApprovalRequest_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_expiresAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_lastUsedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_tokenHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "AuthSession",
+      "constraint_name": "AuthSession_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_handle_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_isMonetized_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_isVerified_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_name_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_subscriberCount_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "Channel",
+      "constraint_name": "Channel_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_content_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_isPinned_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_likesCount_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_parentId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "parentId"
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "Comment",
+      "constraint_name": "Comment_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_claimantId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "claimantId"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_claimantId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_description_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_reviewerId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "reviewerId"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "CopyrightClaim",
+      "constraint_name": "CopyrightClaim_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_attempts_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_idempotencyKey_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_maxAttempts_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_nextAttemptAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_subject_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_text_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_to_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailOutbox",
+      "constraint_name": "EmailOutbox_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "constraint_name": "EmailVerificationToken_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "constraint_name": "EmailVerificationToken_expiresAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "constraint_name": "EmailVerificationToken_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "constraint_name": "EmailVerificationToken_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "constraint_name": "EmailVerificationToken_tokenHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "constraint_name": "EmailVerificationToken_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "EmailVerificationToken",
+      "constraint_name": "EmailVerificationToken_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_claimId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "claimId"
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_claimId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_heldAmountCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "EscrowHold",
+      "constraint_name": "EscrowHold_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_acceptedById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "acceptedById"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_assignment_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_email_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_expiresAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_invitedById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "invitedById"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_invitedById_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_permissions_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_responsibilities_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_tokenHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorInvitation",
+      "constraint_name": "ModeratorInvitation_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_assignment_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_permissions_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_responsibilities_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "ModeratorProfile",
+      "constraint_name": "ModeratorProfile_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_isRead_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_message_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_title_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_type_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "Notification",
+      "constraint_name": "Notification_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_emailFinancialTransfers_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_emailPlatformAnnouncements_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_emailSecurityAlerts_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_emailVideoProcessing_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_emailWtppUpdates_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_inAppFinancialAlerts_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_inAppPlatformAnnouncements_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_inAppVideoProcessing_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "NotificationPreference",
+      "constraint_name": "NotificationPreference_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "constraint_name": "PasswordResetToken_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "constraint_name": "PasswordResetToken_expiresAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "constraint_name": "PasswordResetToken_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "constraint_name": "PasswordResetToken_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "constraint_name": "PasswordResetToken_tokenHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "constraint_name": "PasswordResetToken_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "constraint_name": "PasswordResetToken_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_amountCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_currency_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_idempotencyKey_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_kind_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_maskedPhone_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_msisdnHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_ownerScope_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_parentTransactionId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "parentTransactionId"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_provider_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_reconciliationRequired_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_transactionId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "PaymentTransaction",
+      "constraint_name": "PaymentTransaction_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_payloadSha256_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_paymentTransactionId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "paymentTransactionId"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_processedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_provider_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_signatureVerified_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "PaymentWebhookEvent",
+      "constraint_name": "PaymentWebhookEvent_webhookEventId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_assignedModeratorId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "assignedModeratorId"
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_reason_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_reporterId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "reporterId"
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_targetId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Report",
+      "constraint_name": "Report_targetType_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_creatorPoolCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_grossProviderRevenueCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_monthYear_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_platformShareCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "RevenueReconciliation",
+      "constraint_name": "RevenueReconciliation_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "constraint_name": "ShortsMonetizationRateAudit_actorId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "actorId"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "constraint_name": "ShortsMonetizationRateAudit_actorId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "constraint_name": "ShortsMonetizationRateAudit_changedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "constraint_name": "ShortsMonetizationRateAudit_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "constraint_name": "ShortsMonetizationRateAudit_newRateBasisPoints_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "constraint_name": "ShortsMonetizationRateAudit_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "ShortsMonetizationRateAudit",
+      "constraint_name": "ShortsMonetizationRateAudit_previousRateBasisPoints_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "constraint_name": "ShortsMonetizationSetting_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "constraint_name": "ShortsMonetizationSetting_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "constraint_name": "ShortsMonetizationSetting_rateBasisPoints_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "constraint_name": "ShortsMonetizationSetting_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "ShortsMonetizationSetting",
+      "constraint_name": "ShortsMonetizationSetting_updatedById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "updatedById"
+    },
+    {
+      "table_name": "Subscription",
+      "constraint_name": "Subscription_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "Subscription",
+      "constraint_name": "Subscription_channelId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Subscription",
+      "constraint_name": "Subscription_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Subscription",
+      "constraint_name": "Subscription_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Subscription",
+      "constraint_name": "Subscription_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "Subscription",
+      "constraint_name": "Subscription_subscriberId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "subscriberId"
+    },
+    {
+      "table_name": "Subscription",
+      "constraint_name": "Subscription_subscriberId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_assignedAdminId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "assignedAdminId"
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_caseReference_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_category_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_createdById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "createdById"
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_creatorOrUserId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "creatorOrUserId"
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_description_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_priority_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_resolvedById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "resolvedById"
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_title_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCase",
+      "constraint_name": "SupportCase_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_action_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_actorId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "actorId"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_actorId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_caseId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "caseId"
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_caseId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseActivity",
+      "constraint_name": "SupportCaseActivity_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_authorId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "authorId"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_authorId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_caseId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "caseId"
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_caseId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_content_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_isInternal_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "SupportCaseNote",
+      "constraint_name": "SupportCaseNote_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_createdAt_not_null1",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_email_not_null1",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_id_not_null1",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_passwordHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_role_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User",
+      "constraint_name": "User_updatedAt_not_null1",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_expiresAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_reason_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_strikeType_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "UserStrike",
+      "constraint_name": "UserStrike_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "constraint_name": "User_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "constraint_name": "User_email_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "constraint_name": "User_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "constraint_name": "User_legacy_20261109_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "User_legacy_20261109",
+      "constraint_name": "User_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_category_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_channelId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_copyrightDeclaredById_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "copyrightDeclaredById"
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_copyrightDeclared_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_copyrightReviewStatus_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_isShort_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_language_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_lowBandwidthReady_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_madeForKids_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_processingAttempts_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_tags_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_title_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_viewsCount_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "Video",
+      "constraint_name": "Video_visibility_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_isDislike_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "VideoLike",
+      "constraint_name": "VideoLike_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoVariant",
+      "constraint_name": "VideoVariant_bitrate_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoVariant",
+      "constraint_name": "VideoVariant_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoVariant",
+      "constraint_name": "VideoVariant_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "VideoVariant",
+      "constraint_name": "VideoVariant_playlistUrl_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoVariant",
+      "constraint_name": "VideoVariant_resolution_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoVariant",
+      "constraint_name": "VideoVariant_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "VideoVariant",
+      "constraint_name": "VideoVariant_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_ipHash_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_isValidView_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_sessionId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "VideoViewEvent",
+      "constraint_name": "VideoViewEvent_watchDurationSeconds_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_amountCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_balanceAfterCents_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_channelId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_createdAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_referenceId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WalletTransaction",
+      "constraint_name": "WalletTransaction_transactionType_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_completed_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_lastPositionSeconds_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_updatedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_userId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "userId"
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_userId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_videoId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "videoId"
+    },
+    {
+      "table_name": "WatchHistory",
+      "constraint_name": "WatchHistory_videoId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_channelId_fkey",
+      "constraint_type": "FOREIGN KEY",
+      "column_name": "channelId"
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_channelId_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_channelWatchHours_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_status_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_submittedAt_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "WtppApplication",
+      "constraint_name": "WtppApplication_subscriberCount_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "constraint_name": "_prisma_migrations_applied_steps_count_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "constraint_name": "_prisma_migrations_checksum_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "constraint_name": "_prisma_migrations_id_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "constraint_name": "_prisma_migrations_migration_name_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "constraint_name": "_prisma_migrations_pkey",
+      "constraint_type": "PRIMARY KEY",
+      "column_name": "id"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "constraint_name": "_prisma_migrations_started_at_not_null",
+      "constraint_type": "CHECK",
+      "column_name": null
+    }
+  ],
+  "status": "verified-read-only"
+}

@@ -1,0 +1,56 @@
+
+> @watchtube/app@1.0.0 test /workspace/watchtube/apps/app
+> tsx --test --test-concurrency=1 tests/*.test.ts
+
+TAP version 13
+# Subtest: checking retry status does not erase accumulating failed logins
+ok 1 - checking retry status does not erase accumulating failed logins
+  ---
+  duration_ms: 2.198209
+  type: 'test'
+  ...
+# Subtest: same-origin JSON, cookie, repeated query, and raw webhook bytes survive transport
+ok 2 - same-origin JSON, cookie, repeated query, and raw webhook bytes survive transport
+  ---
+  duration_ms: 174.63415
+  type: 'test'
+  ...
+# Subtest: multiple HttpOnly/session cookies are retained with security attributes
+ok 3 - multiple HttpOnly/session cookies are retained with security attributes
+  ---
+  duration_ms: 5.029358
+  type: 'test'
+  ...
+# Subtest: cookie-authenticated mutations reject missing or cross-site origins
+ok 4 - cookie-authenticated mutations reject missing or cross-site origins
+  ---
+  duration_ms: 2.686708
+  type: 'test'
+  ...
+# Subtest: unauthenticated cross-origin login is rejected before domain handlers
+ok 5 - unauthenticated cross-origin login is rejected before domain handlers
+  ---
+  duration_ms: 6.287835
+  type: 'test'
+  ...
+# Subtest: large request rejected before buffering arbitrary media
+ok 6 - large request rejected before buffering arbitrary media
+  ---
+  duration_ms: 2.490002
+  type: 'test'
+  ...
+# Subtest: HEAD/204 responses carry no body and health needs no worker
+ok 7 - HEAD/204 responses carry no body and health needs no worker
+  ---
+  duration_ms: 3.764206
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1724.387316

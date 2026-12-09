@@ -1,0 +1,101 @@
+
+> watchtube-monorepo@1.0.0 build /workspace/watchtube
+> pnpm --filter @watchtube/database db:generate && pnpm --filter @watchtube/database build && pnpm --filter @watchtube/ai build && pnpm --filter @watchtube/api build && pnpm --filter @watchtube/app build && pnpm --filter @watchtube/worker build
+
+
+> @watchtube/database@1.0.0 db:generate /workspace/watchtube/packages/database
+> node scripts/prisma-local.cjs generate
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 1.48s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+
+> @watchtube/database@1.0.0 build /workspace/watchtube/packages/database
+> tsc
+
+
+> @watchtube/ai@1.0.0 build /workspace/watchtube/packages/ai
+> tsc -p tsconfig.json
+
+
+> @watchtube/api@1.0.0 build /workspace/watchtube/apps/api
+> tsc
+
+
+> @watchtube/app@1.0.0 build /workspace/watchtube/apps/app
+> next build --webpack
+
+▲ Next.js 16.5.1 (webpack)
+✓ Running next.config.mjs took 57ms
+- Experiments (use with caution):
+  ⨯ webpackBuildWorker
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 26.7s
+  Running TypeScript ...
+  Finished TypeScript in 4.2s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/22) ...
+  Generating static pages using 1 worker (5/22) 
+  Generating static pages using 1 worker (10/22) 
+  Generating static pages using 1 worker (16/22) 
+✓ Generating static pages using 1 worker (22/22) in 3.4s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /[...privatePortal]
+├ ƒ /api/v1/[[...segments]]
+├ ƒ /api/v1/admin/[[...segments]]
+├ ƒ /api/v1/analytics/[[...segments]]
+├ ƒ /api/v1/auth/[[...segments]]
+├ ƒ /api/v1/channels/[[...segments]]
+├ ƒ /api/v1/feed/[[...segments]]
+├ ƒ /api/v1/founder/[[...segments]]
+├ ƒ /api/v1/health
+├ ƒ /api/v1/monetization/[[...segments]]
+├ ƒ /api/v1/notifications/[[...segments]]
+├ ƒ /api/v1/payments/[[...segments]]
+├ ƒ /api/v1/ready
+├ ƒ /api/v1/studio/[[...segments]]
+├ ƒ /api/v1/videos/[[...segments]]
+├ ƒ /api/v1/wallet/[[...segments]]
+├ ○ /auth/accept-invite
+├ ○ /auth/accept-moderator-invite
+├ ○ /auth/login
+├ ○ /auth/register
+├ ○ /auth/reset-password
+├ ○ /auth/verify-email
+├ ƒ /channel/[handle]
+├ ○ /feed/for-you
+├ ○ /feed/shorts
+├ ○ /feed/subscriptions
+├ ○ /feed/trending
+├ ƒ /health
+├ ○ /profile
+├ ƒ /ready
+├ ○ /search
+├ ○ /shorts
+├ ○ /studio
+├ ○ /studio/assistant
+├ ○ /studio/comments
+├ ○ /studio/content
+├ ○ /studio/monetization
+├ ○ /studio/settings
+└ ƒ /watch/[id]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> @watchtube/worker@1.0.0 build /workspace/watchtube/apps/worker
+> tsc
+

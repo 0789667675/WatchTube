@@ -1,0 +1,11 @@
+const fs=require('node:fs');const path=require('node:path');const {spawn}=require('node:child_process');const {parseEnv}=require('node:util');
+const root=path.resolve(__dirname,'../..');const env={...process.env,...parseEnv(fs.readFileSync(process.env.WATCHTUBE_VERIFICATION_ENV_FILE,'utf8'))};
+for(const key of ['DATABASE_URL','WATCHTUBE_DATABASE_URL'])if(!['127.0.0.1','localhost'].includes(new URL(env[key]).hostname))throw Error('Loopback DB only');
+const app=path.join(root,'apps/app');const standalone=path.join(app,'.next/standalone/apps/app');
+fs.cpSync(path.join(app,'.next/static'),path.join(standalone,'.next/static'),{recursive:true});
+fs.cpSync(path.join(app,'public'),path.join(standalone,'public'),{recursive:true});
+const log=fs.openSync(path.join(root,'reports/evidence/browser-server.log'),'w');
+const server=spawn(process.execPath,[path.join(standalone,'server.js')],{cwd:standalone,env:{...env,PORT:'3100',HOSTNAME:'127.0.0.1',NEXT_TELEMETRY_DISABLED:'1'},stdio:['ignore',log,log]});
+(async()=>{try{let ready=false;for(let i=0;i<60;i++){if(server.exitCode!==null)throw Error('Standalone server exited');try{ready=(await fetch('http://127.0.0.1:3100/health')).ok;}catch{}if(ready)break;await new Promise(r=>setTimeout(r,500));}if(!ready)throw Error('Standalone server not ready');
+ const code=await new Promise(resolve=>{const child=spawn(process.execPath,['tools/verification/browser-smoke.cjs'],{cwd:root,env,stdio:'inherit'});child.on('exit',resolve)});process.exitCode=code??1;
+}finally{server.kill('SIGTERM');await new Promise(resolve=>{if(server.exitCode!==null)return resolve();server.once('exit',resolve);setTimeout(()=>{server.kill('SIGKILL');resolve()},5000).unref()});fs.closeSync(log)}})().catch(error=>{console.error(error.message);process.exitCode=1});
