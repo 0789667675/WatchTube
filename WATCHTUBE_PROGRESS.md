@@ -37,19 +37,23 @@ Owner approval is required for production Neon, R2, Redis, SMTP, private staff r
 
 ### Final local verification — 9 December 2026
 
-- Target root commit: `3359809` — local baseline; no remote configured.
+- Target commits preserved: `3359809` and `fafb19c`; no remote configured.
+- Disposable loopback PostgreSQL: created locally, 13 migrations applied, then removed.
+- Redis-compatible loopback service: verified with PONG and used for integration suites.
 - Frozen dependency install: passed.
 - Production build: passed for database, AI, API, Next.js and worker.
-- Lint: 3 lint tasks passed.
-- Next tests: 9/9 passed.
-- Admin governance tests: 14/14 passed.
-- Web tests: 121/121 passed.
-- AI tests: 39/39 passed.
-- Database tests: 16/16 passed.
-- Mobile tests: 23/23 passed.
-- Worker tests: 50 passed, 0 failed, 4 skipped.
-- API suite: 428 passed, 0 separately executed failures, 4 cancelled because loopback PostgreSQL/Redis integration infrastructure is absent; 1 parent integration suite failed explicitly for missing local PostgreSQL URL.
-- Root test run: 4 successful package tasks, 1 API task failed, infrastructure suites documented above.
+- Monorepo lint: passed.
+- API suite: 442 passed, 0 failed, 0 cancelled, 0 skipped.
+- Worker suite: 54 passed, 0 failed, 0 skipped.
+- Next suite: 9/9 passed.
+- Web suite: 121/121 passed.
+- AI suite: 39/39 passed.
+- Database suite: 16/16 passed.
+- Mobile suite: 23/23 passed.
+- Root monorepo test: 7/7 tasks successful.
+- Browser journeys: 19/19 passed; six axe WCAG 2A/AA audits had zero violations; browser errors were zero.
+- Full upload-to-real-FFmpeg-to-publish journey passed with loopback S3 and the real worker.
+- Four prior API cancellations were resolved by safe loopback environment forwarding in `turbo.json`.
 
 No production database, R2, Redis, SMTP or deployment service was accessed or changed.
 

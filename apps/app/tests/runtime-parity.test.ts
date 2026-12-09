@@ -4,6 +4,10 @@ import { createTransport } from '../server/transport';
 // Uses only the locally compiled composition root; no external config is loaded.
 Object.assign(process.env, { NODE_ENV: 'test' });process.env.WATCHTUBE_LOCAL_ONLY='1';
 process.env.JWT_SECRET='watchtube-test-only-secret-not-for-runtime';
+delete process.env.DATABASE_URL;
+delete process.env.DATABASE_URL_UNPOOLED;
+delete process.env.WATCHTUBE_DATABASE_URL;
+delete process.env.WATCHTUBE_DIRECT_URL;
 test('all protected domains still reject anonymous requests through Next transport',async()=>{
  const {app,closeApplication}=await import('@watchtube/api/application');
  const handle=createTransport(app);

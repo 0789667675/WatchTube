@@ -2,5 +2,5 @@
 - Local:         http://127.0.0.1:3100
 - Network:       http://127.0.0.1:3100
 ✓ Ready in 0ms
-✓ Running next.config took 8ms
+✓ Running next.config took 18ms
 [API] Cloud storage is not fully configured. Missing configuration: CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL.

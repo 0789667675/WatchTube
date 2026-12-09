@@ -14,6 +14,45 @@ The migration target at `D:\watch\watchtube` was verified without changing provi
 
 Live Neon, R2, SMTP, Redis, Render, production migration, and live browser-account verification remain blocked until separately approved credentials and infrastructure are available.
 
+## Local integration verification - 9 December 2026
+
+The four prior cancelled API journeys were resolved at the test-launcher level. Turbo test tasks now explicitly pass loopback database, Redis, and isolated-worker variables. A disposable PostgreSQL database was created locally, all 13 migrations were applied, and the database was removed after verification.
+
+| Check | Result |
+|---|---|
+| API suite | 442 pass, 0 fail, 0 cancelled, 0 skipped |
+| Worker suite | 54 pass, 0 fail, 0 skipped |
+| Next suite | 9 pass, 0 fail |
+| Web suite | 121 pass, 0 fail |
+| AI suite | 39 pass, 0 fail |
+| Database suite | 16 pass, 0 fail |
+| Mobile suite | 23 pass, 0 fail |
+| Browser journeys | 19 pass; 6 axe audits with zero violations |
+| Root monorepo test | 7 tasks successful, 0 failed |
+| Frozen install | Exit 0 |
+| Production build | Exit 0 |
+| Monorepo lint | Passed |
+
+Genuinely verified local integrations include:
+
+- 13 checked-in Prisma migrations in a disposable PostgreSQL database.
+- Wallet ledger concurrency and rollback behavior.
+- Advertising persistence, Redis replay protection and live Redis loops.
+- Payment and webhook persistence.
+- Multi-currency settlement and creator statements.
+- Full upload intent, loopback S3, BullMQ, real FFmpeg worker, publish and viewer journey.
+- Authentication, first-channel onboarding, second-channel rejection, logout, Studio and AI-disabled fallback.
+- Mobile viewport and six WCAG axe audits.
+
+Still blocked:
+
+- Live Neon/production database identity and migrations.
+- Live Cloudflare R2 bucket credentials, CORS and public CDN playback.
+- Hosted Redis/Render worker deployment.
+- Live SMTP delivery.
+- Paid AI provider activation.
+- Live payment/provider accounts and hosted financial workflows.
+
 All runs were performed on 8 December 2026 in the local workspace using Node 22.23.5 and pnpm 10.30.3. Compilers, integration suites and the browser were serialized for memory limits. Live credentials were never loaded into tests/builds. Local database tests used guarded loopback connections and disposable databases; Redis tests used loopback isolation; media tests used real FFmpeg and loopback S3 fixtures.
 
 ## Final package results

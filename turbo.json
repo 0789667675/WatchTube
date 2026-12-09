@@ -9,7 +9,21 @@
       "dependsOn": ["^lint"]
     },
     "test": {
-      "dependsOn": ["^test"]
+      "dependsOn": ["^test"],
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DATABASE_URL_UNPOOLED",
+        "WATCHTUBE_DATABASE_URL",
+        "WATCHTUBE_DIRECT_URL",
+        "REDIS_URL",
+        "REDIS_HOST",
+        "REDIS_PORT",
+        "WATCHTUBE_LOCAL_ONLY",
+        "WATCHTUBE_RUN_QUEUE_TESTS",
+        "WATCHTUBE_TEST_REDIS_PORT",
+        "WATCHTUBE_TEST_S3_ENDPOINT",
+        "WATCHTUBE_ALLOW_EXTERNAL_SERVICES"
+      ]
     },
     "dev": {
       "cache": false,
