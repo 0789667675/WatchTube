@@ -210,18 +210,26 @@ export interface RevenueAllocationPolicy {
   preserveOriginalSettlementCurrency?: boolean;
 }
 
+export const WATCHTUBE_REGULAR_CREATOR_SHARE_BPS = 5000;
+export const WATCHTUBE_SHORTS_CREATOR_POOL_BPS = 3000;
+export const WATCHTUBE_FIXED_ALLOCATION_POLICY: RevenueAllocationPolicy = Object.freeze({
+  creatorShareBasisPoints: WATCHTUBE_REGULAR_CREATOR_SHARE_BPS,
+  policyVersion: 'WATCHTUBE_OWNER_APPROVED_FIXED_2026',
+  approvedBy: 'WATCHTUBE_OWNER',
+});
+
 const TEST_ONLY_POLICY_PATTERN = /^(TEST|PHASE6C)/i;
 const TEST_ONLY_APPROVER_PATTERN = /(harness|test-fixture|integration-test)/i;
 
 export function assertValidAllocationPolicy(policy: RevenueAllocationPolicy | null | undefined): asserts policy is RevenueAllocationPolicy {
   if (
     !policy
-    || !Number.isInteger(policy.creatorShareBasisPoints)
-    || policy.creatorShareBasisPoints < 0
-    || policy.creatorShareBasisPoints > 10_000
+    || policy.creatorShareBasisPoints !== WATCHTUBE_REGULAR_CREATOR_SHARE_BPS
   ) {
     throw new AttributionPolicyError(
-      'Revenue allocation policy is not configured with an approved creatorShareBasisPoints (0..10000).'
+      'WatchTube revenue allocation is fixed: regular videos use a 50% creator share.',
+      'FIXED_REVENUE_POLICY_REQUIRED',
+      501
     );
   }
 
@@ -514,25 +522,19 @@ export function computeRevenueAllocation(input: {
   shortsRateBasisPoints: number;
 }): RevenueAttributionAllocation {
   const { verified, policy, shortsRateBasisPoints } = input;
-
-  if (
-    !policy
-    || !Number.isInteger(policy.creatorShareBasisPoints)
-    || policy.creatorShareBasisPoints < 0
-    || policy.creatorShareBasisPoints > 10_000
-  ) {
-    throw new AttributionPolicyError(
-      'Revenue allocation policy is not configured with an approved creatorShareBasisPoints (0..10000).'
-    );
-  }
+  assertValidAllocationPolicy(policy);
+  void shortsRateBasisPoints;
 
   const standardCreatorShareCents = calculateBasisPointsRoundHalfAwayFromZero(
     verified.verifiedNetRevenueCents,
-    policy.creatorShareBasisPoints
+    WATCHTUBE_REGULAR_CREATOR_SHARE_BPS
   );
 
   const rawCreatorShareCents = verified.isShort
-    ? calculateShortsCreatorEarningsRwf(standardCreatorShareCents, shortsRateBasisPoints)
+    ? calculateShortsCreatorEarningsRwf(
+        standardCreatorShareCents,
+        WATCHTUBE_SHORTS_CREATOR_POOL_BPS
+      )
     : standardCreatorShareCents;
 
   const escrowWithheldCents = verified.hasActiveEscrowHold ? rawCreatorShareCents : 0n;
@@ -553,8 +555,10 @@ export function computeRevenueAllocation(input: {
     channelId: verified.channelId,
     isShort: verified.isShort,
     verifiedNetRevenueCents: verified.verifiedNetRevenueCents,
-    appliedCreatorShareBasisPoints: policy.creatorShareBasisPoints,
-    appliedShortsRateBasisPoints: verified.isShort ? shortsRateBasisPoints : null,
+    appliedCreatorShareBasisPoints: WATCHTUBE_REGULAR_CREATOR_SHARE_BPS,
+    appliedShortsRateBasisPoints: verified.isShort
+      ? WATCHTUBE_SHORTS_CREATOR_POOL_BPS
+      : null,
     standardCreatorShareCents,
     creatorAttributableCents,
     platformAttributableCents,
@@ -1225,14 +1229,7 @@ export class RevenueAttributionService {
     providerSettlementId?: string;
     actor: { id: string; role: string };
   }): Promise<ReconciledRevenueBatch> {
-    const shortsRateBasisPoints = await this.repo.getShortsRateBasisPoints();
-    if (shortsRateBasisPoints === null) {
-      throw new AttributionPolicyError(
-        'Shorts monetization rate setting is unavailable in persistence; failing closed.',
-        'SHORTS_SETTING_UNAVAILABLE',
-        503
-      );
-    }
+    const shortsRateBasisPoints = WATCHTUBE_SHORTS_CREATOR_POOL_BPS;
 
     // Validate all linked settlements before evaluating/crediting any lines
     const linkedSettlementIds = new Set<string>();
@@ -1646,7 +1643,7 @@ export class RevenueAttributionService {
         appliedCreatorShareBasisPoints: input.policy.creatorShareBasisPoints,
         appliedPolicyVersion: input.policy.policyVersion ?? null,
         policyApprovedBy: input.policy.approvedBy ?? null,
-        appliedShortsRateBasisPoints: shortsRateBasisPoints,
+        appliedShortsRateBasisPoints: WATCHTUBE_SHORTS_CREATOR_POOL_BPS,
         verifiedLineCount: allocations.length,
         rejectedLineCount: rejectedLines.length,
         duplicateLineCount,
@@ -1680,7 +1677,7 @@ export class RevenueAttributionService {
       status: allocations.length > 0 ? 'DISTRIBUTED' : 'FINALIZED',
       currency: input.batchCurrency,
       appliedCreatorShareBasisPoints: input.policy.creatorShareBasisPoints,
-      appliedShortsRateBasisPoints: shortsRateBasisPoints,
+      appliedShortsRateBasisPoints: WATCHTUBE_SHORTS_CREATOR_POOL_BPS,
       totalReportedGrossCents,
       totalProviderFeesCents,
       totalInvalidTrafficDeductionCents,

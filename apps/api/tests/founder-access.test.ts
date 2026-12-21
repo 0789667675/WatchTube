@@ -8,9 +8,10 @@ import { afterEach, describe, it } from 'node:test';
 import { createFounderRouter } from '../src/routes/founder.route';
 import { createAuthRouter } from '../src/routes/auth.route';
 import type { AuditEventInput } from '../src/services/audit.service';
+import type { AuthRequest } from '../src/middleware/auth';
+import { LoginThrottle } from '../src/services/authSecurity.service';
 
 const activeServers: Server[] = [];
-const SETUP_KEY = 'test-founder-setup-key-with-enough-entropy-123456';
 const FOUNDER_PASSWORD = 'FounderPassword123!';
 
 afterEach(async () => {
@@ -114,14 +115,14 @@ async function startServer(app: express.Express): Promise<string> {
 
 async function startFounderApp(
   db: any,
-  options: { setupKey?: string; audit?: AuditEventInput[] } = {},
+  options: { audit?: AuditEventInput[]; loginThrottle?: LoginThrottle } = {},
 ): Promise<string> {
   const app = express();
   app.use(express.json());
   app.use(cookieParser());
   app.use('/api/v1/founder', createFounderRouter({
     prismaClient: db,
-    setupKey: options.setupKey ?? SETUP_KEY,
+    loginThrottle: options.loginThrottle,
     auditEvent: async (event) => {
       options.audit?.push(event);
     },
@@ -137,6 +138,19 @@ async function startOrdinaryAuthApp(db: any): Promise<string> {
   return startServer(app);
 }
 
+async function startPortalLinkApp(db: any, role: string): Promise<string> {
+  const app = express();
+  app.use(express.json());
+  app.use('/api/v1/auth', createAuthRouter({
+    prismaClient: db,
+    authenticateMiddleware: (req, _res, next) => {
+      (req as AuthRequest).user = { id: 'portal-link-user', role };
+      next();
+    },
+  }));
+  return startServer(app);
+}
+
 function founderUser(): MockUser {
   return {
     id: randomUUID(),
@@ -148,96 +162,101 @@ function founderUser(): MockUser {
 }
 
 describe('Private Founder initialization and authentication isolation', () => {
-  it('initializes exactly one SUPER_ADMIN and permanently closes public setup', async () => {
+  it('returns only each active role’s distinct portal link and suppresses colliding paths', async () => {
+    const previous = {
+      founder: process.env.WATCHTUBE_FOUNDER_PORTAL_PATH,
+      legacyFounder: process.env.FOUNDER_PORTAL_PATH,
+      admin: process.env.WATCHTUBE_ADMIN_PORTAL_PATH,
+      legacyAdmin: process.env.ADMIN_PORTAL_PATH,
+      moderator: process.env.WATCHTUBE_MODERATOR_PORTAL_PATH,
+      legacyModerator: process.env.MODERATOR_PORTAL_PATH,
+    };
+    const paths = {
+      founder: '/founder-link-fixture-123456789012',
+      admin: '/admin-link-fixture-12345678901234',
+      moderator: '/moderator-link-fixture-123456789012',
+    };
+    process.env.WATCHTUBE_FOUNDER_PORTAL_PATH = paths.founder;
+    process.env.FOUNDER_PORTAL_PATH = '/legacy-founder-link-123456789012';
+    process.env.WATCHTUBE_ADMIN_PORTAL_PATH = paths.admin;
+    process.env.WATCHTUBE_MODERATOR_PORTAL_PATH = paths.moderator;
+    const { db } = createMockDatabase();
+    try {
+      for (const [role, expectedPath] of [
+        ['SUPER_ADMIN', paths.founder],
+        ['ADMIN', paths.admin],
+        ['MODERATOR', paths.moderator],
+      ] as const) {
+        const baseUrl = await startPortalLinkApp(db, role);
+        const response = await fetch(`${baseUrl}/api/v1/auth/portal-link`);
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), { path: expectedPath });
+      }
+
+      process.env.WATCHTUBE_ADMIN_PORTAL_PATH = paths.founder;
+      const collidingUrl = await startPortalLinkApp(db, 'SUPER_ADMIN');
+      const collidingResponse = await fetch(`${collidingUrl}/api/v1/auth/portal-link`);
+      assert.deepEqual(await collidingResponse.json(), { path: null });
+    } finally {
+      if (previous.founder === undefined) delete process.env.WATCHTUBE_FOUNDER_PORTAL_PATH;
+      else process.env.WATCHTUBE_FOUNDER_PORTAL_PATH = previous.founder;
+      if (previous.legacyFounder === undefined) delete process.env.FOUNDER_PORTAL_PATH;
+      else process.env.FOUNDER_PORTAL_PATH = previous.legacyFounder;
+      if (previous.admin === undefined) delete process.env.WATCHTUBE_ADMIN_PORTAL_PATH;
+      else process.env.WATCHTUBE_ADMIN_PORTAL_PATH = previous.admin;
+      if (previous.legacyAdmin === undefined) delete process.env.ADMIN_PORTAL_PATH;
+      else process.env.ADMIN_PORTAL_PATH = previous.legacyAdmin;
+      if (previous.moderator === undefined) delete process.env.WATCHTUBE_MODERATOR_PORTAL_PATH;
+      else process.env.WATCHTUBE_MODERATOR_PORTAL_PATH = previous.moderator;
+      if (previous.legacyModerator === undefined) delete process.env.MODERATOR_PORTAL_PATH;
+      else process.env.MODERATOR_PORTAL_PATH = previous.legacyModerator;
+    }
+  });
+
+  it('keeps initial Founder provisioning out of the public HTTP API', async () => {
     const { db, users } = createMockDatabase();
-    const audit: AuditEventInput[] = [];
-    const baseUrl = await startFounderApp(db, { audit });
+    const baseUrl = await startFounderApp(db);
 
     const initialStatus = await fetch(`${baseUrl}/api/v1/founder/auth/status`);
     assert.equal(initialStatus.status, 200);
     const initialBody = await initialStatus.json() as Record<string, unknown>;
     assert.equal(initialBody.initialized, false);
-    assert.equal(initialBody.setupKeyConfigured, true);
-    assert.equal(initialBody.setupAvailable, true);
-
-    const wrongKey = await fetch(`${baseUrl}/api/v1/founder/setup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        setupKey: 'wrong-founder-setup-key',
-        email: 'founder@watchtube.test',
-        password: FOUNDER_PASSWORD,
-      }),
-    });
-    assert.equal(wrongKey.status, 403);
-    assert.equal(users.length, 0);
-
-    const shortPassword = await fetch(`${baseUrl}/api/v1/founder/setup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        setupKey: SETUP_KEY,
-        email: 'founder@watchtube.test',
-        password: 'short',
-      }),
-    });
-    assert.equal(shortPassword.status, 400);
-    assert.equal(users.length, 0);
-
-    const created = await fetch(`${baseUrl}/api/v1/founder/setup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        setupKey: SETUP_KEY,
-        email: 'founder@watchtube.test',
-        password: FOUNDER_PASSWORD,
-      }),
-    });
-    assert.equal(created.status, 201);
-    assert.equal(users.length, 1);
-    assert.equal(users[0].role, 'SUPER_ADMIN');
-    assert.equal(users[0].email, 'founder@watchtube.test');
-    assert.equal(audit.some((event) => event.action === 'FOUNDER_INITIALIZED'), true);
-
-    const secondAttempt = await fetch(`${baseUrl}/api/v1/founder/setup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        setupKey: SETUP_KEY,
-        email: 'second-founder@watchtube.test',
-        password: FOUNDER_PASSWORD,
-      }),
-    });
-    assert.equal(secondAttempt.status, 409);
-    assert.equal(users.length, 1);
-
-    const finalStatus = await fetch(`${baseUrl}/api/v1/founder/auth/status`);
-    const finalBody = await finalStatus.json() as Record<string, unknown>;
-    assert.equal(finalBody.initialized, true);
-    assert.equal(finalBody.setupAvailable, false);
-    assert.equal(finalBody.loginAvailable, true);
-  });
-
-  it('refuses initialization when no strong setup key is configured', async () => {
-    const { db, users } = createMockDatabase();
-    const baseUrl = await startFounderApp(db, { setupKey: '' });
-
-    const status = await fetch(`${baseUrl}/api/v1/founder/auth/status`);
-    const statusBody = await status.json() as Record<string, unknown>;
-    assert.equal(statusBody.setupKeyConfigured, false);
-    assert.equal(statusBody.setupAvailable, false);
+    assert.equal(initialBody.loginAvailable, false);
+    assert.equal('setupAvailable' in initialBody, false);
+    assert.equal('setupKeyConfigured' in initialBody, false);
 
     const attempt = await fetch(`${baseUrl}/api/v1/founder/setup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        setupKey: SETUP_KEY,
         email: 'founder@watchtube.test',
         password: FOUNDER_PASSWORD,
       }),
     });
-    assert.equal(attempt.status, 503);
+    assert.equal(attempt.status, 404);
     assert.equal(users.length, 0);
+  });
+
+  it('reports an existing Founder without exposing a public setup capability', async () => {
+    const { db, users } = createMockDatabase([founderUser()]);
+    const baseUrl = await startFounderApp(db);
+
+    const status = await fetch(`${baseUrl}/api/v1/founder/auth/status`);
+    const statusBody = await status.json() as Record<string, unknown>;
+    assert.equal(statusBody.initialized, true);
+    assert.equal(statusBody.loginAvailable, true);
+    assert.equal('setupAvailable' in statusBody, false);
+
+    const attempt = await fetch(`${baseUrl}/api/v1/founder/setup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'founder@watchtube.test',
+        password: FOUNDER_PASSWORD,
+      }),
+    });
+    assert.equal(attempt.status, 404);
+    assert.equal(users.length, 1);
   });
 
   it('isolates Founder login, denies non-founders, and revokes the session on logout', async () => {
@@ -299,7 +318,7 @@ describe('Private Founder initialization and authentication isolation', () => {
     assert.ok(sessions[0].revokedAt instanceof Date);
   });
 
-  it('denies suspended Founder accounts and rate-limits repeated setup attempts', async () => {
+  it('denies suspended Founder accounts and rate-limits repeated login attempts', async () => {
     const suspended = founderUser();
     suspended.status = 'SUSPENDED';
     const suspendedDb = createMockDatabase([suspended]);
@@ -314,21 +333,24 @@ describe('Private Founder initialization and authentication isolation', () => {
     assert.equal(suspendedDb.sessions.length, 0);
 
     const rateLimitedDb = createMockDatabase();
-    const rateLimitedUrl = await startFounderApp(rateLimitedDb.db);
-    let observed429 = false;
-    for (let attempt = 0; attempt < 6; attempt += 1) {
-      const response = await fetch(`${rateLimitedUrl}/api/v1/founder/setup`, {
+    const rateLimitedUrl = await startFounderApp(rateLimitedDb.db, {
+      loginThrottle: new LoginThrottle({ maxFailures: 1 }),
+    });
+    const firstAttempt = await fetch(`${rateLimitedUrl}/api/v1/founder/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'unknown@watchtube.test', password: FOUNDER_PASSWORD }),
+    });
+    const rateLimitedAttempt = await fetch(`${rateLimitedUrl}/api/v1/founder/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          setupKey: 'wrong-founder-setup-key',
-          email: `founder${attempt}@watchtube.test`,
+          email: 'unknown@watchtube.test',
           password: FOUNDER_PASSWORD,
         }),
       });
-      if (response.status === 429) observed429 = true;
-    }
-    assert.equal(observed429, true);
+    assert.equal(firstAttempt.status, 401);
+    assert.equal(rateLimitedAttempt.status, 429);
     assert.equal(rateLimitedDb.users.length, 0);
   });
 });

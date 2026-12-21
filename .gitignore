@@ -1,13 +1,39 @@
+# Dependencies
 node_modules/
-.turbo/
-dist/
-.env
-.env.local
-secret.env
-.neon
 
+# Build output and generated caches
+.turbo/
 .next/
+dist/
 dist-test/
+coverage/
 *.tsbuildinfo
+.eslintcache
+.cache/
+.expo/
+
+# Environment files and secrets (never commit real values)
+.env
 .env.*
 !.env.example
+secret.env
+*.secret
+.neon
+.neon/
+WATCHTUBE_FOUNDER_PRIVATE_ACCESS.md
+WATCHTUBE_FOUNDER_*.md
+
+# Local databases, logs, and OS noise
+*.log
+!reports/evidence/*.log
+*.sqlite
+*.sqlite3
+*.db
+logs/
+.DS_Store
+Thumbs.db
+
+# IDE / tool private state
+.idea/
+.vscode/settings.json
+.kilo/agent-manager.json

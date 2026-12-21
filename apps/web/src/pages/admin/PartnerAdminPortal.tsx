@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/useAuth';
 import { apiClient } from '../../api/apiClient';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   LifeBuoy,
@@ -191,8 +191,10 @@ export const PartnerAdminPortal: React.FC = () => {
   if (
     state.status === 'authenticated'
     && user?.role !== 'ADMIN'
-    && user?.role !== 'SUPER_ADMIN'
   ) {
+    if (user?.role === 'SUPER_ADMIN') {
+      return <Navigate to={ADMIN_ROUTES.FOUNDER_PORTAL} replace />;
+    }
     return (
       <main className="flex min-h-screen items-center justify-center bg-canvas-light p-6 text-text-primary dark:bg-canvas-obsidian">
         <section role="alert" className="max-w-md rounded-card border border-border bg-surface-light p-6 text-center dark:bg-surface-dark">

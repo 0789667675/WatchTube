@@ -505,7 +505,7 @@ const adProviderSchema = z.object({
   priority: z.number().int().min(1).max(1000).optional().default(1),
   isEnabled: z.boolean().optional().default(true),
   format: adProviderPlacementEnum.optional().default('PRE_ROLL'),
-  providerType: z.enum(['VAST_GENERIC', 'ADSTERRA', 'GOOGLE_IMA', 'DIRECT', 'CUSTOM']).optional().default('VAST_GENERIC'),
+  providerType: z.enum(['VAST_GENERIC', 'ADSTERRA', 'MONETAG', 'GOOGLE_IMA', 'DIRECT', 'CUSTOM']).optional().default('VAST_GENERIC'),
   supportedPlacements: z.array(adProviderPlacementEnum).min(1).max(6).optional(),
 });
 

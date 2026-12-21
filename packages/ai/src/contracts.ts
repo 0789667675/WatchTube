@@ -28,7 +28,7 @@ export const unavailableReasonSchema = z.enum([
 export type UnavailableReason = z.infer<typeof unavailableReasonSchema>;
 export const creatorAssistantResultSchema = z.discriminatedUnion('status', [
   z.object({
-    status: z.literal('suggestions'), source: z.literal('ai'),
+    status: z.literal('suggestions'), source: z.enum(['ai', 'local']),
     suggestions: creatorSuggestionsSchema, promptVersion: z.string(),
     requiresReview: z.literal(true), cached: z.boolean(),
   }).strict(),
@@ -42,7 +42,13 @@ export type CreatorAssistantResult = z.infer<typeof creatorAssistantResultSchema
 export const AI_CONSENT_NOTICE = 'If you opt in, the title, description and tags you provide will be sent to the configured AI provider to draft suggestions. Review and edit suggestions before applying them. No video or analytics is sent.';
 
 export type AiCapability = 'text' | 'embeddings' | 'transcription' | 'classification' | 'image-understanding';
-export type AiTask = 'creator-suggestions';
+export type AiTask =
+  | 'creator-suggestions'
+  | 'chat-assistant'
+  | 'semantic-search'
+  | 'content-understanding'
+  | 'moderation-assistance'
+  | 'personalized-recommendations';
 export interface ProviderMetadata {
   /** Internal operational identifier, not a URL or secret. */
   id: string;

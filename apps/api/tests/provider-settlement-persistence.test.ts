@@ -925,8 +925,7 @@ describe('Phase 6C.2: SUPER_ADMIN HTTP Route Security, Mass Assignment & Bounded
     assert.equal(reconcileRes.status, 200);
     const reconcileJson: any = await reconcileRes.json();
     assert.equal(reconcileJson.auditReport.isBalanced, true);
-    assert.equal(reconcileJson.allocationAuthorized, false);
-    assert.equal(reconcileJson.allocationBlockedCode, 'ATTRIBUTION_POLICY_UNCONFIGURED');
+    assert.equal(reconcileJson.allocationAuthorized, true);
 
     const historyRes = await fetch(
       `${baseUrl}/api/v1/monetization/provider-settlements/${settlementId}/history`,
@@ -947,7 +946,7 @@ describe('Phase 6C.2: SUPER_ADMIN HTTP Route Security, Mass Assignment & Bounded
     assert.equal(readyRes.status, 200);
     const readyJson: any = await readyRes.json();
     assert.equal(readyJson.settlement.settlementStatus, 'ALLOCATION_READY');
-    assert.equal(readyJson.allocationAuthorized, false);
+    assert.equal(readyJson.allocationAuthorized, true);
 
     const allocRes = await fetch(
       `${baseUrl}/api/v1/monetization/provider-settlements/${settlementId}/allocate`,
@@ -957,9 +956,9 @@ describe('Phase 6C.2: SUPER_ADMIN HTTP Route Security, Mass Assignment & Bounded
         body: JSON.stringify({}),
       }
     );
-    assert.equal(allocRes.status, 501);
+    assert.equal(allocRes.status, 200);
     const allocJson: any = await allocRes.json();
-    assert.equal(allocJson.code, 'ATTRIBUTION_POLICY_UNCONFIGURED');
+    assert.equal(allocJson.settlement.settlementStatus, 'ALLOCATED');
 
     const listRes = await fetch(
       `${baseUrl}/api/v1/monetization/provider-settlements?page=1&limit=999`,

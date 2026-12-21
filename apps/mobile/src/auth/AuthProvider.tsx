@@ -22,6 +22,7 @@ import {
   shouldClearLocalSessionAfterLogout,
   shouldRefreshSessionOnForeground,
 } from '@/auth/sessionLifecycle';
+import { useI18n } from '@/i18n';
 
 interface AuthContextValue {
   user: MobileUserSession | null;
@@ -38,6 +39,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [user, setUser] = useState<MobileUserSession | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -117,17 +119,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginAccepted = true;
       const session = parseSession(await mobileAuthApi.currentUser());
       if (!session) {
-        throw new Error('The API did not establish a session after sign-in.');
+        throw new Error(t('auth.sessionNotEstablished'));
       }
       if (request === sessionVersion.current) setUser(session);
     } catch (error) {
       if (request === sessionVersion.current) setUser(null);
       const message = loginAccepted && isUnauthorizedError(error)
-        ? 'Sign-in completed, but the native API session cookie was not accepted. Check the API host and cookie support, then retry.'
-        : getApiErrorMessage(error, 'Sign-in failed. Please try again.');
+        ? t('auth.cookieNotAccepted')
+        : getApiErrorMessage(error, t('auth.signInFailed'));
       throw new Error(message);
     }
-  }, []);
+  }, [t]);
 
   const register = useCallback(async (email: string, password: string) => {
     setSessionError(null);
@@ -135,20 +137,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await mobileAuthApi.register(email, password);
     } catch (error) {
       throw new Error(
-        getApiErrorMessage(error, 'Registration failed. Please check your details and try again.'),
+        getApiErrorMessage(error, t('auth.registrationFailed')),
       );
     }
     await signIn(email, password);
-  }, [signIn]);
+  }, [signIn, t]);
 
   const requestEmailVerification = useCallback(async () => {
     setSessionError(null);
     try {
       return await mobileAuthApi.requestEmailVerification();
     } catch (error) {
-      throw new Error(getApiErrorMessage(error, 'Email verification could not be requested.'));
+      throw new Error(getApiErrorMessage(error, t('account.verificationUnavailable')));
     }
-  }, []);
+  }, [t]);
 
   const createChannel = useCallback(async (input: { name: string; handle: string; description?: string }) => {
     const request = sessionVersion.current;
@@ -159,9 +161,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const session = parseSession(await mobileAuthApi.currentUser());
       if (session && request === sessionVersion.current) setUser(session);
     } catch (error) {
-      throw new Error(getApiErrorMessage(error, 'Channel creation failed. Please try again.'));
+      throw new Error(getApiErrorMessage(error, t('auth.channelCreationFailed')));
     }
-  }, []);
+  }, [t]);
 
   const signOut = useCallback(async () => {
     setSessionError(null);
@@ -170,9 +172,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       invalidateSession();
     } catch (error) {
       if (shouldClearLocalSessionAfterLogout(error)) invalidateSession();
-      throw new Error(getApiErrorMessage(error, 'Sign-out failed. Please retry.'));
+      throw new Error(getApiErrorMessage(error, t('auth.signOutFailed')));
     }
-  }, [invalidateSession]);
+  }, [invalidateSession, t]);
 
   const value = useMemo(() => ({
     user,

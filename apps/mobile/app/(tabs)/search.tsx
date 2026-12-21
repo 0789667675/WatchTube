@@ -17,6 +17,7 @@ import { apiGet, getApiErrorMessage } from '@/api/client';
 import { parseSearchPage } from '@/api/contracts';
 import { ActionButton, EmptyState, ErrorState, LoadingState } from '@/components/ViewerStates';
 import { VideoFeedList } from '@/components/VideoFeedList';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 import { formatChannelHandle } from '@/utils/format';
 
@@ -31,11 +32,12 @@ interface SearchResult {
 
 function SearchChannelCard({ channel }: { channel: ViewerSearchChannel }) {
   const router = useRouter();
+  const { t, formatNumber } = useI18n();
   const displayHandle = formatChannelHandle(channel.handle);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`View channel ${channel.name}`}
+      accessibilityLabel={t('common.viewChannel', { name: channel.name })}
       onPress={() => router.push({
         pathname: '/channel/[handle]',
         params: { handle: displayHandle },
@@ -50,13 +52,16 @@ function SearchChannelCard({ channel }: { channel: ViewerSearchChannel }) {
       <View style={styles.channelDetails}>
         <Text numberOfLines={1} style={styles.channelName}>{channel.name}</Text>
         <Text numberOfLines={1} style={styles.channelHandle}>{displayHandle}</Text>
-        <Text style={styles.channelHandle}>{new Intl.NumberFormat().format(channel.subscriberCount)} subscribers</Text>
+        <Text style={styles.channelHandle}>
+          {t('common.subscribers', { count: formatNumber(channel.subscriberCount) })}
+        </Text>
       </View>
     </Pressable>
   );
 }
 
 export default function SearchScreen() {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [result, setResult] = useState<SearchResult>();
@@ -101,13 +106,13 @@ export default function SearchScreen() {
             videos: [],
             channels: [],
             hasMore: false,
-            error: getApiErrorMessage(requestError, 'Please try your search again.'),
+            error: getApiErrorMessage(requestError, t('search.tryAgain')),
           });
         }
       });
 
     return () => controller.abort();
-  }, [requestKey, submittedQuery]);
+  }, [requestKey, submittedQuery, t]);
 
   const submitSearch = () => {
     const normalized = query.trim();
@@ -140,7 +145,7 @@ export default function SearchScreen() {
     } catch (requestError) {
       setMoreErrorResult({
         key: requestKey,
-        message: getApiErrorMessage(requestError, 'More search results could not be loaded.'),
+        message: getApiErrorMessage(requestError, t('search.moreFailed')),
       });
     } finally {
       setLoadingMoreKey((current) => current === requestKey ? null : current);
@@ -151,14 +156,14 @@ export default function SearchScreen() {
     <View>
       {channels.length ? (
         <>
-          <Text style={styles.sectionTitle}>Channels and creators</Text>
+          <Text style={styles.sectionTitle}>{t('search.channelsAndCreators')}</Text>
           {channels.map((channel) => <SearchChannelCard key={channel.id} channel={channel} />)}
         </>
       ) : null}
-      <Text style={styles.sectionTitle}>Videos</Text>
+      <Text style={styles.sectionTitle}>{t('search.videos')}</Text>
     </View>
   ) : (
-    <EmptyState title="Search WatchTube" message="Search public videos and creators by name, title, or topic." />
+    <EmptyState title={t('search.emptyTitle')} message={t('search.emptyMessage')} />
   );
 
   return (
@@ -169,14 +174,14 @@ export default function SearchScreen() {
         keyboardVerticalOffset={8}
       >
         <View style={styles.searchArea}>
-          <Text style={styles.heading}>Search</Text>
+          <Text style={styles.heading}>{t('search.heading')}</Text>
           <View style={styles.searchRow}>
             <TextInput
-              accessibilityLabel="Search videos and channels"
+              accessibilityLabel={t('search.accessibilityLabel')}
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={submitSearch}
-              placeholder="Videos, creators, topics"
+              placeholder={t('search.placeholder')}
               placeholderTextColor={colors.muted}
               returnKeyType="search"
               autoCapitalize="none"
@@ -184,21 +189,24 @@ export default function SearchScreen() {
               maxLength={100}
               style={styles.input}
             />
-            <ActionButton title="Search" onPress={submitSearch} />
+            <ActionButton title={t('search.action')} onPress={submitSearch} />
           </View>
         </View>
 
         {isLoading ? (
-          <LoadingState label="Searching videos and channels…" />
+          <LoadingState label={t('search.searching')} />
         ) : error ? (
           <ErrorState message={error} onRetry={() => setRetryNumber((current) => current + 1)} />
         ) : submittedQuery && !videos.length && !channels.length ? (
-          <EmptyState title="No results found" message={`No public videos or channels match “${submittedQuery}”.`} />
+          <EmptyState
+            title={t('search.noResultsTitle')}
+            message={t('search.noResultsMessage', { query: submittedQuery })}
+          />
         ) : (
           <VideoFeedList
             videos={videos}
             header={searchHeader}
-            empty={submittedQuery ? <Text style={styles.noVideos}>No matching public videos on this page.</Text> : undefined}
+            empty={submittedQuery ? <Text style={styles.noVideos}>{t('search.noMatchingVideos')}</Text> : undefined}
             refreshing={isLoading}
             onRefresh={submittedQuery ? () => setRetryNumber((current) => current + 1) : undefined}
             hasMore={hasMore}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
   appendUniqueComments,
@@ -620,4 +621,12 @@ test('upload pipeline transfers actual binary before verifying and halts without
   assert.match(getUploadTransferStatusError(403), /403/);
   const netErr = Object.assign(new Error('net'), { code: 'ERR_NETWORK' });
   assert.match(getUploadTransferErrorMessage(netErr) ?? '', /CORS/);
+});
+
+test('mobile watch heartbeats use the analytics telemetry contract', async () => {
+  const source = await readFile(new URL('../app/watch/[id].tsx', import.meta.url), 'utf8');
+  assert.match(source, /\/analytics\/telemetry/);
+  assert.match(source, /durationWatched/);
+  assert.match(source, /sessionId/);
+  assert.match(source, /15000/);
 });

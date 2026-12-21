@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChannelAvatar } from '../components/account/ChannelAvatar';
+import { AccountSecurityPanel } from '../components/account/AccountSecurityPanel';
 import { LoadingState } from '../components/video/ViewerState';
 import { useAuth } from '../auth/useAuth';
 import { authApi } from '../auth/authApi';
@@ -51,6 +52,8 @@ export function ProfilePage() {
           {requestingVerification ? 'Requesting…' : 'Request verification email'}
         </button>
       </section>
+
+      <AccountSecurityPanel />
 
       <section className="mt-8" aria-labelledby="profile-channels-heading">
         <h2 id="profile-channels-heading" className="mb-4 text-xl font-bold">Your channels</h2>

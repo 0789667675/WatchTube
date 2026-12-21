@@ -58,6 +58,7 @@ interface RelatedResult {
 interface SubscriptionResult {
   channelId: string;
   state: SubscriptionState;
+  requestNumber: number;
 }
 
 function createPlaybackSessionId() {
@@ -80,6 +81,7 @@ function WatchPageContent({ id }: { id: string }) {
   const isLoadingVideo = !videoResultIsCurrent;
   const channelId = video?.channel?.id ?? (video as { channelId?: string })?.channelId;
   const [subscriptionResult, setSubscriptionResult] = useState<SubscriptionResult>();
+  const [subscriptionRequestNumber, setSubscriptionRequestNumber] = useState(0);
   const subscriptionState = channelId && subscriptionResult?.channelId === channelId
     ? subscriptionResult.state
     : 'loading';
@@ -251,21 +253,22 @@ function WatchPageContent({ id }: { id: string }) {
       .then(({ data }) => setSubscriptionResult({
         channelId: currentChannelId,
         state: data.isSubscribed ? 'subscribed' : 'not-subscribed',
+        requestNumber: subscriptionRequestNumber,
       }))
       .catch((requestError: unknown) => {
         if (controller.signal.aborted) return;
         if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
-          setSubscriptionResult({ channelId: currentChannelId, state: 'signed-out' });
+          setSubscriptionResult({ channelId: currentChannelId, state: 'signed-out', requestNumber: subscriptionRequestNumber });
         } else {
-          setSubscriptionResult({ channelId: currentChannelId, state: 'unavailable' });
+          setSubscriptionResult({ channelId: currentChannelId, state: 'unavailable', requestNumber: subscriptionRequestNumber });
         }
       });
     return () => controller.abort();
-  }, [channelId]);
+  }, [channelId, subscriptionRequestNumber]);
 
   useEffect(() => {
     const controller = new AbortController();
-    apiClient.get<ViewerVideo[] | { videos?: ViewerVideo[] }>('/api/v1/videos', {
+    apiClient.get<ViewerVideo[] | { videos?: ViewerVideo[] }>(`/api/v1/feed/related/${id}`, {
       params: { limit: 8 },
       signal: controller.signal,
     })
@@ -309,6 +312,7 @@ function WatchPageContent({ id }: { id: string }) {
       setSubscriptionResult({
         channelId,
         state: data.isSubscribed ? 'subscribed' : 'not-subscribed',
+        requestNumber: subscriptionRequestNumber,
       });
       setVideoResult((current) => {
         if (current?.id !== id || !current.video?.channel) return current;
@@ -326,7 +330,7 @@ function WatchPageContent({ id }: { id: string }) {
       });
     } catch (requestError) {
       if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
-        setSubscriptionResult({ channelId, state: 'signed-out' });
+        setSubscriptionResult({ channelId, state: 'signed-out', requestNumber: subscriptionRequestNumber });
       } else {
         setSubscriptionError(getApiErrorMessage(requestError, 'Your subscription could not be updated.'));
       }
@@ -569,6 +573,13 @@ function WatchPageContent({ id }: { id: string }) {
           ) : (
             <div role="status" className="flex aspect-video items-center justify-center px-6 text-center text-sm text-white/75">
               Playback is unavailable for this video right now.
+              <button
+                type="button"
+                onClick={() => setVideoRequestNumber((n) => n + 1)}
+                className="ml-3 rounded-control border border-white/30 px-4 py-1.5 text-sm font-semibold hover:bg-white/10"
+              >
+                Retry
+              </button>
             </div>
           )}
         </div>
@@ -610,12 +621,22 @@ function WatchPageContent({ id }: { id: string }) {
                 <SignInLink className="ml-1 shrink-0 rounded-full bg-brand-action px-4 py-2 text-sm font-semibold text-brand-foreground hover:bg-brand-action-hover">
                   Sign in to subscribe
                 </SignInLink>
+              ) : subscriptionState === 'unavailable' ? (
+                <div className="ml-1 flex items-center gap-2">
+                  <span className="text-sm text-text-muted">Subscription status unavailable.</span>
+                  <button
+                    type="button"
+                    onClick={() => setSubscriptionRequestNumber((n) => n + 1)}
+                    className="min-h-11 rounded-control border border-border px-4 py-2 text-sm font-semibold hover:bg-surface-hover"
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
                   disabled={
                     subscriptionState === 'loading' ||
-                    subscriptionState === 'unavailable' ||
                     isUpdatingSubscription
                   }
                   onClick={toggleSubscription}
@@ -669,11 +690,16 @@ function WatchPageContent({ id }: { id: string }) {
             </div>
           </div>
           {subscriptionError && <p role="alert" className="mt-3 text-sm text-status-warning">{subscriptionError}</p>}
-          {subscriptionState === 'unavailable' && (
-            <p role="status" className="mt-3 text-sm text-text-muted">Subscription status is unavailable right now.</p>
-          )}
           {shareStatus && <p role="status" className="mt-2 text-sm text-text-muted">{shareStatus}</p>}
-          {likeError && <p role="alert" className="mt-2 text-sm text-status-warning">{likeError}</p>}
+          {likeError && (
+            <p role="alert" className="mt-2 text-sm text-status-warning">
+              {likeError.includes('Sign in') ? (
+                <SignInLink className="underline">Sign in to like or dislike this video.</SignInLink>
+              ) : (
+                likeError
+              )}
+            </p>
+          )}
 
           <div className="mt-4 rounded-card bg-surface-subtle p-4">
             <p className="mb-2 text-sm font-semibold">

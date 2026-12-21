@@ -207,6 +207,13 @@ async function createHarness(): Promise<TestHarness> {
         video.processingAttempts += 1;
         return video.processingAttempts;
       },
+      reconcileProcessing: async (id, userId) => {
+        if (id !== VIDEO_ID || userId !== USER_ID) return null;
+        if (!['UPLOADED', 'PROCESSING', 'FAILED'].includes(video.status)) return null;
+        video.status = 'PROCESSING';
+        video.processingAttempts += 1;
+        return video.processingAttempts;
+      },
       publishVideo: async ({ thumbnailUrl }) => {
         if (calls.blockingClaim) return false;
         video.status = 'PUBLISHED';
@@ -256,6 +263,7 @@ async function createHarness(): Promise<TestHarness> {
         };
       },
       deletePublishedAssets: async () => { calls.publishedAssetsDeleted += 1; },
+      openPrivateMedia: async () => null,
     },
     queue: {
       add: async (_name, data, options) => {
@@ -366,6 +374,21 @@ test('public watch reads fall through to the public API while owner metadata sta
   });
   assert.equal(ownerResponse.status, 200);
   assert.equal((await ownerResponse.json() as { videoId: string }).videoId, VIDEO_ID);
+});
+
+test('private media route denies unauthenticated and non-owner access', async () => {
+  const harness = await createHarness();
+  harness.video.visibility = 'PRIVATE';
+  harness.video.status = 'PUBLISHED';
+  const path = `/api/v1/videos/${VIDEO_ID}/media/poster.jpg`;
+
+  const unauthenticated = await fetch(`${harness.baseUrl}${path}`);
+  assert.equal(unauthenticated.status, 401);
+
+  const nonOwner = await fetch(`${harness.baseUrl}${path}`, {
+    headers: { 'x-test-user': OTHER_USER_ID },
+  });
+  assert.equal(nonOwner.status, 404);
 });
 
 test('owner reads include WatchPage channel and variant fields while withholding variants on blocked videos', async () => {
@@ -858,6 +881,14 @@ test('non-monetized creators can publish without promoting private media', async
   const harness = await createHarness();
   assert.equal(harness.video.channel.isMonetized, false);
   harness.video.status = 'READY_FOR_REVIEW';
+  harness.video.thumbnailStorageKey = `processing/${VIDEO_ID}/poster.jpg`;
+  harness.video.variants = [{
+    id: 'var-private',
+    videoId: VIDEO_ID,
+    resolution: '360p',
+    bitrate: 600000,
+    playlistUrl: `processing/${VIDEO_ID}/360p.m3u8`,
+  }];
   harness.video.copyrightDeclared = true;
   harness.video.copyrightDeclaredAt = new Date();
   harness.video.copyrightDeclaredById = USER_ID;

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { createServer, Server } from 'node:http';
 import { AddressInfo } from 'node:net';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import express, { RequestHandler } from 'express';
 import IORedis from 'ioredis';
 import { after, before, describe, test } from 'node:test';
@@ -111,10 +112,36 @@ function resolveValidatedLocalPostgresUrl(): string {
   return candidate;
 }
 
-async function probeLocalRedis(host = '127.0.0.1', port = 6379): Promise<IORedis | null> {
+function resolveFinancialRedisTarget(): { host: string; port: number; db: number } {
+  const configuredUrl = process.env.WATCHTUBE_TEST_REDIS_URL;
+  if (!configuredUrl) {
+    return { host: '127.0.0.1', port: 6379, db: 14 };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(configuredUrl);
+  } catch {
+    throw new Error('WATCHTUBE_TEST_REDIS_URL must be a valid loopback redis:// URL.');
+  }
+  if (
+    parsed.protocol !== 'redis:'
+    || !LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase())
+    || parsed.username
+    || parsed.password
+  ) {
+    throw new Error('WATCHTUBE_TEST_REDIS_URL must target loopback Redis without credentials.');
+  }
+  const port = parsed.port ? Number.parseInt(parsed.port, 10) : 6379;
+  assert.ok(Number.isInteger(port) && port > 0 && port <= 65535);
+  return { host: parsed.hostname, port, db: 14 };
+}
+
+async function probeLocalRedis(): Promise<IORedis | null> {
+  const target = resolveFinancialRedisTarget();
   const client = new IORedis({
-    host,
-    port,
+    host: target.host,
+    port: target.port,
+    db: target.db,
     connectTimeout: 1500,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
@@ -137,6 +164,26 @@ async function probeLocalRedis(host = '127.0.0.1', port = 6379): Promise<IORedis
 }
 
 const activeServers: Server[] = [];
+
+function findRepoRoot(): string {
+  let cursor = __dirname;
+  for (let i = 0; i < 8; i++) {
+    if (fs.existsSync(path.join(cursor, 'packages', 'database', 'prisma', 'schema.prisma'))) {
+      return cursor;
+    }
+    const parent = path.dirname(cursor);
+    if (parent === cursor) break;
+    cursor = parent;
+  }
+  throw new Error('Could not locate repository root for isolated database setup.');
+}
+
+function buildDatabaseUrl(baseUrl: string, databaseName: string): string {
+  const parsed = new URL(baseUrl);
+  parsed.pathname = `/${databaseName}`;
+  parsed.search = '';
+  return parsed.toString();
+}
 
 async function startHttpServer(app: express.Express): Promise<{ baseUrl: string; server: Server }> {
   return new Promise((resolve) => {
@@ -166,27 +213,66 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
   const copyrightClaimId = crypto.randomUUID();
   const escrowHoldId = crypto.randomUUID();
 
-  const createdReconIds: string[] = [];
-  const createdAdSessions: string[] = [];
   const createdRedisKeys: string[] = [];
 
   let prisma: PrismaClient;
+  let maintenancePrisma: PrismaClient | null = null;
+  let isolatedDbName: string | null = null;
+  let isolatedDbCreated = false;
   let dbReady = false;
   let redisClient: IORedis | null = null;
 
   before(async () => {
     const localUrl = resolveValidatedLocalPostgresUrl();
-    prisma = new PrismaClient({
-      datasources: { db: { url: localUrl } },
+    const configuredDatabase = new URL(localUrl).pathname.replace(/^\/+/, '');
+    isolatedDbName = `watchtube_wsc_iso_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    assert.notEqual(isolatedDbName, configuredDatabase);
+    assert.notEqual(isolatedDbName, 'watchtube');
+
+    const maintenanceUrl = buildDatabaseUrl(localUrl, 'postgres');
+    const isolatedUrl = buildDatabaseUrl(localUrl, isolatedDbName);
+    maintenancePrisma = new PrismaClient({
+      datasources: { db: { url: maintenanceUrl } },
     });
 
     try {
-      await prisma.$queryRaw`SELECT 1`;
-      dbReady = true;
+      await maintenancePrisma.$connect();
     } catch {
-      dbReady = false;
       return;
     }
+
+    await maintenancePrisma.$executeRawUnsafe(`CREATE DATABASE "${isolatedDbName}"`);
+    isolatedDbCreated = true;
+
+    const repoRoot = findRepoRoot();
+    const databaseRoot = path.join(repoRoot, 'packages', 'database');
+    const prismaCli = require.resolve('prisma', { paths: [databaseRoot] });
+    execFileSync(process.execPath, [prismaCli, 'migrate', 'deploy'], {
+      cwd: databaseRoot,
+      env: {
+        ...process.env,
+        WATCHTUBE_DATABASE_URL: isolatedUrl,
+        WATCHTUBE_DIRECT_URL: isolatedUrl,
+        DATABASE_URL: isolatedUrl,
+        DATABASE_URL_UNPOOLED: isolatedUrl,
+      },
+      stdio: 'ignore',
+    });
+
+    prisma = new PrismaClient({
+      datasources: { db: { url: isolatedUrl } },
+    });
+    try {
+      await prisma.$connect();
+    } catch {
+      await prisma.$disconnect();
+      return;
+    }
+    const [databaseIdentity] = await prisma.$queryRaw<Array<{ database_name: string }>>`
+      SELECT current_database() AS database_name
+    `;
+    assert.equal(databaseIdentity?.database_name, isolatedDbName);
+    dbReady = true;
 
     redisClient = await probeLocalRedis();
 
@@ -299,40 +385,23 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
       await redisClient.quit().catch(() => {});
     }
 
-    if (prisma && dbReady) {
-      // Strict reverse foreign-key deletion of ONLY this test run's isolated records
-      await prisma.adRevenueAttributionLine.deleteMany({ where: { channelId } }).catch(() => {});
-      if (createdReconIds.length > 0) {
-        await prisma.revenueReconciliation.deleteMany({ where: { id: { in: createdReconIds } } }).catch(() => {});
-      }
-      await prisma.escrowHold.deleteMany({ where: { id: escrowHoldId } }).catch(() => {});
-      await prisma.copyrightClaim.deleteMany({ where: { id: copyrightClaimId } }).catch(() => {});
-      await prisma.adEvent.deleteMany({ where: { channelId } }).catch(() => {});
-      await prisma.paymentWebhookEvent.deleteMany({
-        where: {
-          OR: [
-            { paymentTransaction: { userId } },
-            { providerReference: { startsWith: 'wsc-' } },
-          ],
-        },
-      }).catch(() => {});
-      await prisma.paymentTransaction.deleteMany({
-        where: { userId, parentTransactionId: { not: null } },
-      }).catch(() => {});
-      await prisma.paymentTransaction.deleteMany({
-        where: { userId },
-      }).catch(() => {});
-      await prisma.walletTransaction.deleteMany({ where: { channelId } }).catch(() => {});
-      await prisma.adminAuditLog.deleteMany({
-        where: { actorId: { in: [userId, adminUserId] } },
-      }).catch(() => {});
-      await prisma.video.deleteMany({ where: { channelId } }).catch(() => {});
-      await prisma.channel.deleteMany({ where: { id: channelId } }).catch(() => {});
-      await prisma.user.deleteMany({ where: { id: { in: [userId, adminUserId] } } }).catch(() => {});
+    if (dbReady) {
+      await prisma.$disconnect();
     }
 
-    if (prisma) {
-      await prisma.$disconnect().catch(() => {});
+    if (maintenancePrisma && isolatedDbCreated && isolatedDbName) {
+      await maintenancePrisma.$queryRaw`
+        SELECT pg_terminate_backend(pid)
+        FROM pg_stat_activity
+        WHERE datname = ${isolatedDbName} AND pid <> pg_backend_pid()
+      `;
+      await maintenancePrisma.$executeRawUnsafe(`DROP DATABASE "${isolatedDbName}"`);
+      isolatedDbCreated = false;
+    }
+
+    if (maintenancePrisma) {
+      await maintenancePrisma.$disconnect();
+      maintenancePrisma = null;
     }
   });
 
@@ -513,7 +582,13 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
 
     const { baseUrl: baseUrlA, server: serverA } = await startHttpServer(buildApp({ redis: redisClient }));
     // Second Redis connection + HTTP server instance simulating restarted / horizontally scaled API process
-    const redisB = new IORedis({ host: '127.0.0.1', port: 6379, maxRetriesPerRequest: 1 });
+    const target = resolveFinancialRedisTarget();
+    const redisB = new IORedis({
+      host: target.host,
+      port: target.port,
+      db: target.db,
+      maxRetriesPerRequest: 1,
+    });
     const { baseUrl: baseUrlB, server: serverB } = await startHttpServer(buildApp({ redis: redisB }));
 
     try {
@@ -528,7 +603,6 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
       assert.equal(decBody.decision, 'SERVE');
       assert.ok(decBody.trackingToken);
       assert.ok(decBody.sessionId);
-      createdAdSessions.push(decBody.sessionId);
       createdRedisKeys.push(`${prefixA}${decBody.sessionId}`);
 
       const tokenClaims = verifyAdToken(decBody.trackingToken, TEST_ADS_SECRET);
@@ -610,7 +684,6 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
         body: JSON.stringify({ placement: 'PRE_ROLL', videoId: shortsVideoId }),
       });
       const dec2Body: any = await decRes2.json();
-      createdAdSessions.push(dec2Body.sessionId);
       createdRedisKeys.push(`${prefixA}${dec2Body.sessionId}`);
 
       const failingPrisma = new Proxy(prisma, {
@@ -1156,7 +1229,6 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
       actor: { id: adminUserId, role: 'SUPER_ADMIN' },
       reports: reportBatch,
     });
-    createdReconIds.push(batch1.reconciliationId);
 
     assert.equal(batch1.verifiedLineCount, 3);
     assert.equal(batch1.rejectedLineCount, 1);
@@ -1208,7 +1280,6 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
       actor: { id: adminUserId, role: 'SUPER_ADMIN' },
       reports: reportBatch.slice(0, 3),
     });
-    createdReconIds.push(batch2.reconciliationId);
 
     assert.equal(batch2.verifiedLineCount, 0);
     assert.equal(batch2.duplicateLineCount, 3);

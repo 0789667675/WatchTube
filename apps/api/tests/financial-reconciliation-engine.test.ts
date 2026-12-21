@@ -101,7 +101,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       matchedTelemetryEventIds: ['ev-1'],
       currency: LEDGER_CURRENCY,
     };
-    const policy: RevenueAllocationPolicy = { creatorShareBasisPoints: 7000 };
+    const policy: RevenueAllocationPolicy = { creatorShareBasisPoints: 5000 };
     const alloc = computeRevenueAllocation({ verified, policy, shortsRateBasisPoints: 3000 });
 
     // Conservation check: creator + platform + escrow === verified net revenue
@@ -110,9 +110,9 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       verified.verifiedNetRevenueCents,
       'Conservation invariant: creator + platform + escrow must exactly equal net revenue'
     );
-    assert.equal(alloc.standardCreatorShareCents, 96_359n); // 137,655 * 70% = 96,358.5 -> 96,359
-    assert.equal(alloc.creatorAttributableCents, 96_359n);
-    assert.equal(alloc.platformAttributableCents, 41_296n); // 137,655 - 96,359 = 41,296
+    assert.equal(alloc.standardCreatorShareCents, 68_828n); // 137,655 * 50%, rounded
+    assert.equal(alloc.creatorAttributableCents, 68_828n);
+    assert.equal(alloc.platformAttributableCents, 68_827n);
   });
 
   // =========================================================================
@@ -171,22 +171,13 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       matchedTelemetryEventIds: ['ev-1'],
       currency: LEDGER_CURRENCY,
     };
-    const alloc0 = computeRevenueAllocation({
+    const alloc50 = computeRevenueAllocation({
       verified: verified0,
-      policy: { creatorShareBasisPoints: 0 },
+      policy: { creatorShareBasisPoints: 5000 },
       shortsRateBasisPoints: 3000,
     });
-    assert.equal(alloc0.creatorAttributableCents, 0n);
-    assert.equal(alloc0.platformAttributableCents, 50_000n);
-
-    // 10,000 basis points (100% creator share)
-    const alloc10k = computeRevenueAllocation({
-      verified: verified0,
-      policy: { creatorShareBasisPoints: 10_000 },
-      shortsRateBasisPoints: 3000,
-    });
-    assert.equal(alloc10k.creatorAttributableCents, 50_000n);
-    assert.equal(alloc10k.platformAttributableCents, 0n);
+    assert.equal(alloc50.creatorAttributableCents, 25_000n);
+    assert.equal(alloc50.platformAttributableCents, 25_000n);
 
     // 1-cent boundary calculation
     const verified1Cent: VerifiedRevenueRecord = {
@@ -197,10 +188,10 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
     };
     const alloc1Cent = computeRevenueAllocation({
       verified: verified1Cent,
-      policy: { creatorShareBasisPoints: 7000 },
+      policy: { creatorShareBasisPoints: 5000 },
       shortsRateBasisPoints: 3000,
     });
-    // 1 * 7000 / 10000 = 0.7 -> rounds to 1n
+    // Fixed 50% of 1 cent rounds to 1 cent
     assert.equal(alloc1Cent.creatorAttributableCents, 1n);
     assert.equal(alloc1Cent.platformAttributableCents, 0n);
     assert.equal(alloc1Cent.creatorAttributableCents + alloc1Cent.platformAttributableCents, 1n);
@@ -429,7 +420,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       providerFeeCents: 0n,
       invalidTrafficDeductionCents: 0n,
       verifiedNetRevenueCents: 100_000n,
-      appliedCreatorShareBps: 7000,
+      appliedCreatorShareBps: 5000,
       appliedShortsRateBps: 3000, // Historical rate snapshot
       standardCreatorShareCents: 70_000n,
       creatorAttributableCents: 21_000n, // 70,000 * 30% = 21,000
@@ -465,13 +456,13 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
     };
     const newAlloc = computeRevenueAllocation({
       verified: verifiedNew,
-      policy: { creatorShareBasisPoints: 7000 },
+      policy: { creatorShareBasisPoints: 5000 },
       shortsRateBasisPoints: currentGlobalRateBps,
     });
-    // Standard 70,000 * 45% = 31,500
-    assert.equal(newAlloc.appliedShortsRateBasisPoints, 4500);
-    assert.equal(newAlloc.creatorAttributableCents, 31_500n);
-    assert.equal(newAlloc.platformAttributableCents, 68_500n);
+    // Standard 50,000 * fixed 30% = 15,000
+    assert.equal(newAlloc.appliedShortsRateBasisPoints, 3000);
+    assert.equal(newAlloc.creatorAttributableCents, 15_000n);
+    assert.equal(newAlloc.platformAttributableCents, 85_000n);
   });
 
   // =========================================================================
@@ -731,7 +722,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       viewerAuthMiddleware,
       requireSuperAdmin,
       {
-        allocationPolicy: { creatorShareBasisPoints: 7000 },
+        allocationPolicy: { creatorShareBasisPoints: 5000 },
       }
     );
     app.use('/api/monetization', reconciliationRouter);
@@ -1252,15 +1243,15 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       matchedTelemetryEventIds: ['ev-lifecycle-1'],
       currency: LEDGER_CURRENCY,
     };
-    const policy: RevenueAllocationPolicy = { creatorShareBasisPoints: 7000 };
+    const policy: RevenueAllocationPolicy = { creatorShareBasisPoints: 5000 };
     const allocation = computeRevenueAllocation({
       verified: verifiedReport,
       policy,
       shortsRateBasisPoints: 3000,
     });
 
-    assert.equal(allocation.creatorAttributableCents, 63_000n); // 90,000 * 70% = 63,000
-    assert.equal(allocation.platformAttributableCents, 27_000n); // 90,000 * 30% = 27,000
+    assert.equal(allocation.creatorAttributableCents, 45_000n);
+    assert.equal(allocation.platformAttributableCents, 45_000n);
     assert.equal(
       allocation.creatorAttributableCents + allocation.platformAttributableCents,
       verifiedReport.verifiedNetRevenueCents,
@@ -1272,8 +1263,8 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       id: 'batch-lifecycle-1',
       monthYear: '2026-11',
       grossProviderRevenueCents: 100_000n,
-      platformShareCents: 27_000n,
-      creatorPoolCents: 63_000n,
+      platformShareCents: 45_000n,
+      creatorPoolCents: 45_000n,
       status: 'DISTRIBUTED',
       finalizedAt: new Date(),
     });
@@ -1290,11 +1281,11 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       providerFeeCents: 5_000n,
       invalidTrafficDeductionCents: 5_000n,
       verifiedNetRevenueCents: 90_000n,
-      appliedCreatorShareBps: 7000,
+      appliedCreatorShareBps: 5000,
       appliedShortsRateBps: null,
-      standardCreatorShareCents: 63_000n,
-      creatorAttributableCents: 63_000n,
-      platformAttributableCents: 27_000n,
+      standardCreatorShareCents: 45_000n,
+      creatorAttributableCents: 45_000n,
+      platformAttributableCents: 45_000n,
       escrowWithheldCents: 0n,
       ledgerReferenceId: 'attr:chan1:ext-rep-lifecycle-1',
       status: 'VERIFIED_CREDITED',
@@ -1310,8 +1301,8 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       referenceId: 'attr:chan1:ext-rep-lifecycle-1',
     });
     assert.equal(credit1.duplicate, false, 'Point 2: First post must not be marked duplicate');
-    assert.equal(credit1.entry.amountCents, 63_000n);
-    assert.equal(credit1.entry.balanceAfterCents, 63_000n);
+    assert.equal(credit1.entry.amountCents, 45_000n);
+    assert.equal(credit1.entry.balanceAfterCents, 45_000n);
 
     // Mirror entry into reconciliation repo for audit check
     reconRepo.walletTransactions.push({
@@ -1340,8 +1331,8 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
     // Point 4: The wallet balance matches the immutable ledger fold
     // -----------------------------------------------------------------------
     const balFold = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balFold.availableBalanceCents, 63_000n, 'Point 4: Available balance must equal 63,000n');
-    assert.equal(balFold.totalEarnedCents, 63_000n);
+    assert.equal(balFold.availableBalanceCents, 45_000n, 'Point 4: Available balance must equal 45,000n');
+    assert.equal(balFold.totalEarnedCents, 45_000n);
     assert.equal(balFold.transactionCount, 1);
     assert.equal(balFold.integrityVerified, true, 'Point 4: Balance chain integrity must verify');
 
@@ -1353,7 +1344,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       payoutId: 'payout-pop-settled',
       amountCents: 25_000n,
     });
-    assert.equal(reservePayout.balanceAfterCents, 38_000n);
+    assert.equal(reservePayout.balanceAfterCents, 20_000n);
 
     const settlePayout = await ledger.finalizePayoutSuccess({
       channelId: CHANNEL_1,
@@ -1362,7 +1353,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
     assert.equal(settlePayout.alreadyFinalized, false);
 
     const balAfterSettled = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balAfterSettled.availableBalanceCents, 38_000n, 'Point 5: Available balance reduced by settled payout');
+    assert.equal(balAfterSettled.availableBalanceCents, 20_000n, 'Point 5: Available balance reduced by settled payout');
     assert.equal(balAfterSettled.totalPaidOutCents, 25_000n, 'Point 5: Total paid out matches settled reservation');
     assert.equal(balAfterSettled.pendingPayoutCents, 0n);
 
@@ -1374,7 +1365,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       payoutId: 'payout-pop-failed',
       amountCents: 10_000n,
     });
-    assert.equal(reserveFail.balanceAfterCents, 28_000n);
+    assert.equal(reserveFail.balanceAfterCents, 10_000n);
 
     const failReversal = await ledger.failAndReversePayout({
       channelId: CHANNEL_1,
@@ -1384,7 +1375,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
     assert.equal(failReversal.reversalEntry.amountCents, 10_000n);
 
     const balAfterFail = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balAfterFail.availableBalanceCents, 38_000n, 'Point 6: Funds restored to available balance');
+    assert.equal(balAfterFail.availableBalanceCents, 20_000n, 'Point 6: Funds restored to available balance');
     assert.equal(balAfterFail.totalReversedPayoutCents, 10_000n);
     assert.equal(balAfterFail.pendingPayoutCents, 0n);
 
@@ -1395,7 +1386,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
     });
     assert.equal(dupFail.alreadyReversed, true, 'Point 6: Duplicate reversal webhook is idempotent');
     const balAfterDupFail = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balAfterDupFail.availableBalanceCents, 38_000n, 'Point 6: No double restoration');
+    assert.equal(balAfterDupFail.availableBalanceCents, 20_000n, 'Point 6: No double restoration');
 
     // -----------------------------------------------------------------------
     // Point 7: An escrow hold and release reconcile correctly
@@ -1406,7 +1397,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       amountCents: 8_000n,
     });
     const balHeld = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balHeld.availableBalanceCents, 30_000n);
+    assert.equal(balHeld.availableBalanceCents, 12_000n);
     assert.equal(balHeld.heldEscrowCents, 8_000n);
 
     await ledger.releaseEscrowHold({
@@ -1415,7 +1406,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       amountCents: 8_000n,
     });
     const balReleased = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balReleased.availableBalanceCents, 38_000n, 'Point 7: Released hold restores available balance');
+    assert.equal(balReleased.availableBalanceCents, 20_000n, 'Point 7: Released hold restores available balance');
     assert.equal(balReleased.heldEscrowCents, 0n);
 
     // -----------------------------------------------------------------------
@@ -1427,7 +1418,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       amountCents: 5_000n,
     });
     const balHeldForfeit = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balHeldForfeit.availableBalanceCents, 33_000n);
+    assert.equal(balHeldForfeit.availableBalanceCents, 15_000n);
     assert.equal(balHeldForfeit.heldEscrowCents, 5_000n);
 
     await ledger.forfeitEscrowHold({
@@ -1435,7 +1426,7 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       claimId: 'claim-pop-forfeit',
     });
     const balAfterForfeit = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balAfterForfeit.availableBalanceCents, 33_000n, 'Point 8: Forfeiture must NOT credit creator balance');
+    assert.equal(balAfterForfeit.availableBalanceCents, 15_000n, 'Point 8: Forfeiture must NOT credit creator balance');
     assert.equal(balAfterForfeit.heldEscrowCents, 0n, 'Point 8: Held escrow is released upon forfeiture');
 
     // -----------------------------------------------------------------------
@@ -1448,8 +1439,8 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
     });
     assert.equal(clawbackRes.duplicate, false);
     const balAfterClawback = await ledger.getChannelBalance(CHANNEL_1);
-    assert.equal(balAfterClawback.availableBalanceCents, 30_000n);
-    assert.equal(balAfterClawback.totalEarnedCents, 60_000n, 'Point 9: Clawback reduces cumulative earned total');
+    assert.equal(balAfterClawback.availableBalanceCents, 12_000n);
+    assert.equal(balAfterClawback.totalEarnedCents, 42_000n, 'Point 9: Clawback reduces cumulative earned total');
 
     // -----------------------------------------------------------------------
     // Point 10: Deliberately corrupted or missing entries produce explicit reconciliation discrepancies
@@ -1473,10 +1464,10 @@ describe('WatchTube Financial Ledger & Reconciliation Engine', () => {
       providerFeeCents: 0n,
       invalidTrafficDeductionCents: 0n,
       verifiedNetRevenueCents: 10_000n,
-      appliedCreatorShareBps: 7000,
+      appliedCreatorShareBps: 5000,
       appliedShortsRateBps: null,
-      standardCreatorShareCents: 7_000n,
-      creatorAttributableCents: 7_000n,
+      standardCreatorShareCents: 5_000n,
+      creatorAttributableCents: 5_000n,
       platformAttributableCents: 3_000n,
       escrowWithheldCents: 0n,
       ledgerReferenceId: 'attr:chan1:ext-rep-ghost-99',

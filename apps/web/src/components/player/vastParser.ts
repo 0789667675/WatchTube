@@ -15,11 +15,31 @@ import type { ParsedVastCreative, VastCompanionCreative } from './adTypes';
 export function isValidSafeUrl(urlString: unknown): boolean {
   if (typeof urlString !== 'string') return false;
   const trimmed = urlString.trim();
-  if (!trimmed) return false;
+  if (!trimmed || /[\s\u0000-\u001f\u007f]/u.test(trimmed)) return false;
 
   try {
     const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) return false;
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Navigation (click-through) destinations must be HTTPS without embedded
+ * credentials. Plain-HTTP destinations are refused so a creative cannot
+ * downgrade an intentional click to a cleartext or credentialed URL.
+ */
+export function isSafeNavigationUrl(urlString: unknown): boolean {
+  if (typeof urlString !== 'string') return false;
+  const trimmed = urlString.trim();
+  if (!trimmed || /[\s\u0000-\u001f\u007f]/u.test(trimmed)) return false;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) return false;
+    return parsed.protocol === 'https:';
   } catch {
     return false;
   }
@@ -125,7 +145,7 @@ function parseVastWithRegex(xmlText: string): ParsedVastCreative | null {
   // Extract ClickThrough
   const clickThroughMatch = xmlText.match(/<ClickThrough[^>]*>([\s\S]*?)<\/ClickThrough>/i);
   const rawClickThrough = clickThroughMatch ? cleanXmlText(clickThroughMatch[1]) : undefined;
-  const clickThroughUrl = isValidSafeUrl(rawClickThrough) ? rawClickThrough : undefined;
+  const clickThroughUrl = isSafeNavigationUrl(rawClickThrough) ? rawClickThrough : undefined;
 
   // Extract Title & Description
   const titleMatch = xmlText.match(/<AdTitle[^>]*>([\s\S]*?)<\/AdTitle>/i);
@@ -134,10 +154,11 @@ function parseVastWithRegex(xmlText: string): ParsedVastCreative | null {
   const descMatch = xmlText.match(/<Description[^>]*>([\s\S]*?)<\/Description>/i);
   const description = descMatch ? cleanXmlText(descMatch[1]) : undefined;
 
-  // Extract Companion Ad
+  // Extract Companion Ad: first companion with a valid static image wins;
+  // HTML companions are never rendered.
   let companion: VastCompanionCreative | undefined;
-  const companionMatch = xmlText.match(/<Companion\b([^>]*)>([\s\S]*?)<\/Companion>/i);
-  if (companionMatch) {
+  const companionMatches = [...xmlText.matchAll(/<Companion\b([^>]*)>([\s\S]*?)<\/Companion>/gi)];
+  for (const companionMatch of companionMatches) {
     const compAttrs = companionMatch[1] || '';
     const compBody = companionMatch[2] || '';
 
@@ -153,11 +174,12 @@ function parseVastWithRegex(xmlText: string): ParsedVastCreative | null {
 
       companion = {
         imageUrl: rawImgUrl!,
-        targetUrl: isValidSafeUrl(rawCompTarget) ? rawCompTarget : undefined,
+        targetUrl: isSafeNavigationUrl(rawCompTarget) ? rawCompTarget : undefined,
         width: widthMatch ? parseInt(widthMatch[1], 10) : 300,
         height: heightMatch ? parseInt(heightMatch[1], 10) : 250,
         altText: title || 'Sponsored advertisement',
       };
+      break;
     }
   }
 
@@ -238,7 +260,7 @@ export function parseVastXml(xmlText: unknown): ParsedVastCreative | null {
       // ClickThrough
       const clickThroughElem = doc.getElementsByTagName('ClickThrough')[0];
       const rawClickThrough = clickThroughElem ? cleanXmlText(clickThroughElem.textContent || '') : undefined;
-      const clickThroughUrl = isValidSafeUrl(rawClickThrough) ? rawClickThrough : undefined;
+      const clickThroughUrl = isSafeNavigationUrl(rawClickThrough) ? rawClickThrough : undefined;
 
       // Title & Description
       const titleElem = doc.getElementsByTagName('AdTitle')[0];
@@ -247,10 +269,12 @@ export function parseVastXml(xmlText: unknown): ParsedVastCreative | null {
       const descElem = doc.getElementsByTagName('Description')[0];
       const description = descElem ? cleanXmlText(descElem.textContent || '') : undefined;
 
-      // Companion Ad
+      // Companion Ad: first companion with a valid static image wins;
+      // HTML companions are never rendered.
       let companion: VastCompanionCreative | undefined;
-      const companionElem = doc.getElementsByTagName('Companion')[0];
-      if (companionElem) {
+      const companionElems = doc.getElementsByTagName('Companion');
+      for (let i = 0; i < companionElems.length; i++) {
+        const companionElem = companionElems[i];
         const staticResElem = companionElem.getElementsByTagName('StaticResource')[0];
         const rawImgUrl = staticResElem ? cleanXmlText(staticResElem.textContent || '') : undefined;
 
@@ -263,11 +287,12 @@ export function parseVastXml(xmlText: unknown): ParsedVastCreative | null {
 
           companion = {
             imageUrl: rawImgUrl!,
-            targetUrl: isValidSafeUrl(rawCompTarget) ? rawCompTarget : undefined,
+            targetUrl: isSafeNavigationUrl(rawCompTarget) ? rawCompTarget : undefined,
             width: Number.isFinite(width) ? width : 300,
             height: Number.isFinite(height) ? height : 250,
             altText: title || 'Sponsored advertisement',
           };
+          break;
         }
       }
 

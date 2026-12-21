@@ -1,5 +1,79 @@
 # Current verification results
 
+## Root-env upload continuation - December 17, 2026
+
+- After the owner updated the existing root R2 credential pair, a fresh root-env storage process generated a presigned PUT URL for a uniquely named temporary object in `watchtube-raw-uploads`. The URL, signature, and credential values were not recorded.
+- Direct PUT returned HTTP 200. API `HeadObject` confirmed the object existed with matching content length and `Content-Type`; cleanup returned HTTP 204 and a follow-up check confirmed the object was absent.
+- Restarted the local root-env application using only the loopback database setting. Next.js became ready at `http://127.0.0.1:4000`; the canonical `/studio/content?upload=video` route returned HTTP 200 after initial compilation. The browser has no authenticated session: `/api/v1/auth/me` returned HTTP 401. No test user was created or existing user/video data changed.
+- Because Creator Studio requires authentication, the normal UI did not reach upload intent, browser PUT, API verification, queue submission, worker processing, or playback. No end-to-end upload is marked complete. The app server remains running.
+
+## Initial root-env R2 diagnostics before credential update - December 17, 2026
+
+- Root `.env` loaded in isolation without printing credential values: storage config `configured`; raw bucket `watchtube-raw-uploads`; public bucket `watchtube-media-public`; account endpoint format valid.
+- Safe inspection of root, `apps/api/.env`, and `apps/worker/.env`: all seven storage variable names used by the service are populated exactly once in each file; no duplicate assignments, empty values, or credential whitespace. No relevant variables were inherited from the shell. All three target the same account and raw/public buckets. Root access-key ID and secret each differ from the API pair; root public-domain value has two HTTPS tokens and its bucket-public URL is scheme-less (unrelated to raw PUT signing).
+- Root-env storage service generated a real presigned PUT URL (15-minute TTL). The URL and its query/signature are intentionally not recorded.
+- Browser origin `http://127.0.0.1:4000` sent an R2 CORS preflight for `PUT` with `content-type`: HTTP 204; `Access-Control-Allow-Origin: *`; allowed methods `GET, PUT, HEAD`; allowed header `content-type`; max-age 3600; no exposed response headers.
+- Browser PUT did not complete as a readable browser request: Chromium reported a CORS failure because the resulting resource response lacked `Access-Control-Allow-Origin`, surfaced as `TypeError` / `net::ERR_FAILED`. The actual PUT HTTP status and body were not readable. An API-side `HeadObject` check found no object; no object was deleted.
+- Attempted to inspect the existing raw-bucket policy with `GetBucketCors`: HTTP 403 `AccessDenied`. Root environment contains no Cloudflare control-plane API token, so current rules could not be enumerated or safely preserved. No CORS mutation was attempted.
+- Controlled presigned PUT comparison, repeated after the current root-file audit, used the same generated `uploads/<user-uuid>/<object-uuid>` key, payload, method, and `Content-Type: video/mp4`; root and package configurations target the same Cloudflare account and raw bucket. Root configuration: URL generated, `X-Amz-SignedHeaders=host`, expiry 900 seconds, PUT HTTP 403 `AccessDenied`, no object found. `apps/api/.env`: same signing contract, PUT HTTP 200; API storage `HeadObject` matched test bytes and content type. Cleanup through the package configuration returned HTTP 204; final API `HeadObject` confirmed the temporary object was absent. The S3 response indicates a recognized credential without effective `PutObject` authorization; no signature mismatch was returned.
+- Cloudflare Data Access Logs were not accessible with available credentials; root has no control-plane API token. No application code, CORS rule, credential, or environment file was changed.
+- The upload-intent/verification API route and processing queue were not reached in this attempt; upload completion and queue submission are unverified. Public processed-media access is not applicable because no processed object was created.
+- No `.env` files, Cloudflare settings, databases, existing videos, or other R2 objects were changed. The raw PUT permission of the new token remains unverified separately from the browser CORS response failure.
+
+## Upload/playback verification continuation - December 17, 2026
+
+Current working-tree verification results supersede earlier counts where re-run; December 9-11 entries below remain historical context. No secrets were printed, no `.env` files were modified, no deployments/commits/migrations to shared DBs were made.
+
+### Fixes and targeted tests
+- API `storage.service.ts` and worker `worker.ts` now scan all whitespace tokens from `R2_PUBLIC_DOMAIN` then `R2_BUCKET_PUBLIC_URL`, skip blank/placeholder/invalid candidates, fall back properly, and resolve API env at call time for storage status, publish, and channel images.
+- Added API regressions +4 (`storage-readiness` 2, `channel-image-storage` 2) and worker regressions +2 (fallback + whitespace token skip; env cleanup restored).
+- Browser E2E harness accepts loopback-only `WATCHTUBE_TEST_REDIS_URL` (default unchanged), uses explicit register/login IDs to eliminate SPA DOM commit race, and includes auth timeout diagnostics.
+
+### Results
+| Check | Result |
+| --- | --- |
+| API full suite (loopback DB/Redis 5 runner) | 501 tests: 493 pass, 8 fail (pre-existing fixed-owner-policy financial/attribution), 0 skipped/cancelled/todo; Phase 7.1 Integrated Stack passed (55.3s) |
+| API targeted upload/storage/analytics/telemetry | 91 tests: 91 pass, 0 fail/skip/cancelled/todo |
+| Worker isolated suite (disposable DB + Redis 5) | 56 tests: 56 pass, 0 fail/skip/cancelled/todo |
+| Browser E2E (Chromium, Redis 5 loopback, isolated DB/API/worker/loopback S3) | 6 tests: 6 pass, 0 fail/cancelled/skipped (108.5s) |
+| Web unit / build / lint | 133/133 pass; `tsc -b && vite build` exit 0; lint exit 0 (39 warnings, 0 errors) |
+| App test / typecheck / build | 17/17 pass; typecheck exit 0; Next build exit 0 (loopback build env) |
+| Mobile test / typecheck / lint | 24/24 pass; typecheck exit 0; lint exit 1 with 2 pre-existing purity errors in user-modified `apps/mobile/app/watch/[id].tsx` |
+| Database / AI | 17/17 pass, 62/62 pass (unchanged packages); database build and AI build exit 0 |
+| API / worker / web builds | API typecheck/build exit 0; worker build exit 0; web build exit 0 |
+| Root `pnpm build` | exit 1 at `prisma generate`: EPERM rename of query engine DLL locked by existing Next dev server; individual package builds pass; user server untouched |
+| Live R2 API probe (`apps/api/.env`) | configured; presigned PUT 200 CORS/ETag; OPTIONS 204; inspect; 3 processing uploads; publish poster+360p; CDN thumbnail/playlist 200; unauth raw GET 400; cleanup 6/0 |
+| Live R2 worker probe (`apps/worker/.env`) | raw download matches; processing upload succeeds; public read 403 expected least privilege; cleanup 2/0 |
+| Live full journey (isolated DB + Redis 5 + real API/worker + live R2) | success: auth/channel/intent/PUT/verify/worker READY/publication/CDN playlist+segment 200 (148,520 bytes)/telemetry valid+dedup/history resume 2.5s/Studio views=1; R2 cleanup 23 deleted/0 remaining; DB dropped |
+| Live root-env R2 probe | direct presigned PUT 200; API HeadObject matched content length/type; temporary object cleanup 204/gone; normal browser workflow blocked before upload by unauthenticated Studio session |
+
+### Cleanup and blockers
+- Dropped 2 leftover browser E2E DBs and 1 worker isolated DB from interrupted runs; remaining `watchtube_phase7_1_web_*` / `watchtube_worker_iso_*` / `watchtube_live_e2e_*` = 0. Flushed Redis DBs 14/15 and stopped portable Redis 5 (loopback 6380) with nosave; existing Redis 3.0.504 (6379) untouched.
+- Root direct raw-bucket write permission is verified by HTTP 200 after the owner's credential update. Full normal-app verification remains blocked until an authenticated non-production creator session is available; root public-domain configuration cleanup is not required for this raw PUT result.
+- Persistent worker hosting (Render) not deployed/approved; 3 working-tree migrations unapplied to shared/hosted DB (`20261211114921_support_case_ai_context_and_attachments`, `20261212120000_viewer_hidden_videos`, `20261212120100_ai_conversations`).
+- 8 pre-existing API failures originate from uncommitted fixed-owner-policy financial attribution/admin route changes; owner decision required before changing behavior/tests.
+
+---
+
+## Continuation verification - 10 December 2026
+
+Local completion work reused the existing root environment without reading or printing secret values. Verification used the loopback `watchtube_dev` PostgreSQL database (13 migrations) and loopback Redis only; no production service, credential, bucket, or hosted deployment was contacted or changed.
+
+- `pnpm build`: exit 0 for database generation/build, AI, API, Next (23 routes), and worker.
+- `pnpm --filter @watchtube/web build`: exit 0; existing large-chunk advisory remains.
+- `pnpm lint`: 3 tasks successful, 0 errors (Web 27 warnings, App 0, Mobile 0).
+- `pnpm test` with loopback database and Redis: 7/7 tasks successful.
+- API: 452 passed, 0 failed/cancelled/skipped across 43 suites.
+- Web: 121 passed, 0 failed/skipped.
+- Next application: 10 passed, 0 failed/skipped.
+- AI: 44 passed, 0 failed/skipped.
+- Database: 17 passed, 0 failed/skipped.
+- Mobile: 23 passed, 0 failed/skipped; mobile typecheck and lint pass with 0 warnings/errors.
+- Worker: 54 passed, 0 failed/skipped when run against the loopback database and Redis with queue tests enabled; the earlier root run reported 52 pass and 2 database-gated skips.
+- Backup system: 26 passed, 0 failed/skipped.
+- Browser E2E: 6/6 test groups passed (Journeys A–I, cross-user isolation, failure recovery), including real Chromium, loopback S3, Redis, PostgreSQL, and the FFmpeg worker. Two stale/flaky test assumptions were corrected: the removed `Watch feed` selector was dropped in favour of waiting for the actual Shorts player, and the HLS readiness deadline was raised with failure diagnostics. Earlier runs failed at registration/onboarding and playback readiness; those failures were timing-related and are not counted as passes.
+- Dependency repairs: `apps/web` now declares its direct workspace dependency on `@watchtube/ai` for type-only contracts; backup storage resolves `@smithy/node-http-handler` from the S3 client tree instead of relying on pnpm hoisting.
+
 ## Migration target follow-up verification - 9 December 2026
 
 The migration target at `D:\watch\watchtube` was verified without changing provider credentials or hosted configuration.
@@ -64,7 +138,7 @@ All runs were performed on 8 December 2026 in the local workspace using Node 22.
 | Worker, isolated DB + Redis + FFmpeg | `pnpm --filter @watchtube/worker exec node scripts/test-isolated.cjs` | 54 pass, 0 fail/skip; `evidence/worker-isolated-final.log` and `.json` |
 | AI foundation | `pnpm --filter @watchtube/ai test` then `pnpm --filter @watchtube/ai typecheck` | 39 pass, 0 fail/skip; exact output/commands in `AI_REPORT.md`. Fake providers only; no paid calls |
 | Next transport/runtime/security | `pnpm --filter @watchtube/app test` | 9 pass, 0 fail/skip; `evidence/next-tests-origin-final.log` and `.json` |
-| Database package | `pnpm --filter @watchtube/database test` | 16 pass, 0 fail/skip; current-session baseline `evidence/baseline-db-test.log`; package runtime unchanged |
+| Database package | `pnpm --filter @watchtube/database test` | 17 pass, 0 fail/skip; includes environment-template safety regression |
 | Retained mobile contracts | `pnpm --filter @watchtube/mobile test` | 23 pass, 0 fail/skip; current-session baseline `evidence/baseline-mobile-test.log`; mobile source unchanged |
 | Frozen dependency resolution | `pnpm install --frozen-lockfile --ignore-scripts` | Exit 0; `evidence/frozen-install-final.*`. Prisma generation separately included in root build |
 | Entire production build | `pnpm build` | Exit 0: database generation/build, AI, shared API, Next and worker; `evidence/production-build-final.*` |
@@ -97,3 +171,55 @@ The standalone artifact includes the shared API distribution, AI package, Prisma
 - The production-guarded database deploy wrapper refused the local setup attempt. No production approval flag was set; the separately validated loopback-only Prisma command prepared the disposable browser database.
 
 Failures, skips and intermediate successes are not combined into a false clean baseline. `VERIFICATION_LEDGER.json` indexes recorded commands/timestamps/exit codes; dedicated worker/AI reports include their additional evidence and limitations.
+
+## Dashboard telemetry outage-safety regression — 9 December 2026
+
+The CEO/admin health dashboard no longer converts failed queries into zero counts. Video backlog and email outbox now expose per-section `AVAILABLE`/`UNAVAILABLE` state; operational overview returns an unavailable response with null sections if a required query fails. The UI displays unavailable text rather than zero values. Database migrations are counted from `_prisma_migrations` and shown without a fabricated expected total. Redis is reported connected only when the shared lazy connection is in its `ready` state.
+
+| Check | Result |
+|---|---|
+| API governance and dashboard tests | 18 passed, 0 failed/cancelled/skipped |
+| API test TypeScript compilation | Exit 0 |
+| API production TypeScript build | Exit 0 |
+| Retained web tests | 121 passed, 0 failed/cancelled/skipped |
+| Retained web production build/typecheck | Exit 0; existing large-chunk warning |
+| Retained web lint | Exit 0, 25 warnings, 0 errors |
+
+Coverage includes a healthy injected response, database probe failure, partial queue/outbox query failures after a successful database probe, unavailable Redis, operational query failures, and explicit unavailable counts. No production service or database was contacted. The workspace uses Node `v26.4.0` despite the repository's `22.x` engine declaration; pnpm reports this engine warning. The separate full API suite was not rerun in this focused verification.
+
+## Environment template and consumer reconciliation — 9 December 2026
+
+- `pnpm --filter @watchtube/database test`: **17 passed, 0 failed/cancelled/skipped**. Added a regression that rejects non-placeholder sensitive assignments and credential-bearing URLs across all seven tracked `.env.example` files.
+- Independent value-suppressed scan: no sensitive assignments or URLs with embedded userinfo remain; every variable name in the seven target templates has a static source consumer.
+- Read-only source-name comparison against the protected reference: the prior **71** old names reconcile to **68** non-test source consumers plus 3 test/tooling names; the prior **82** target names reconcile to **77** source consumers plus 5 test-only names. Source comparison: **68 shared**, **0 old-only**, and **9 target-only**. The eight stale old-template-only names and target-only names are catalogued in `reports/IMPLEMENTATION_REPORT.md`; target consumer locations are in `reports/ENVIRONMENT_INVENTORY.json`.
+- Templates no longer contain fixed PostgreSQL connection strings; local DB examples do not silently substitute PostgreSQL for Neon. Unused Upstash REST, generic AWS and Neon branch variables were removed from target templates because no target source consumer was found.
+- No local Git history rewrite, remote, push, credential rotation, hosted query, or service configuration change was made. Historical commits still contain prior values and remain an owner review/decision. Node 22 was not installed; verification used Node `v26.4.0` and reports the engine mismatch.
+
+## Actual environment configuration transfer — 10 December 2026
+
+Actual env files were verified against the protected reference without printing values in reports or commits. The target has root `.env`, `apps/api/.env`, `apps/worker/.env`, `packages/database/.env`, `.neon`, and `secret.env`. Target `secret.env` is byte-identical to the reference and has 11 entries; it was not newly copied as part of this transfer and is not loaded by application launchers.
+
+| Check | Result |
+|---|---|
+| Root `.env` comparison | 22/22 old values preserved; target-only `API_ALLOWED_ORIGINS`, `WATCHTUBE_PUBLIC_ORIGIN`, `WATCHTUBE_LOCAL_DATABASE_URL` retained; 0 conflicts |
+| API package keys | 27 loaded, 0 duplicates/malformed; only `WATCHTUBE_DATABASE_URL` changed |
+| Worker package keys | 25 loaded, 0 duplicates/malformed; only `WATCHTUBE_DATABASE_URL` changed |
+| Database package keys | 2 loaded; both owner URLs remapped to `watchtube_dev` with host, credentials, and query parameters preserved |
+| `.neon` | Byte-identical copy |
+| `secret.env` | Present in both projects and byte-identical (11 entries); not loaded by application launchers |
+| Secret scan | No placeholder or unexpected empty values; `API_ALLOWED_ORIGINS` intentionally empty in the API package |
+| Git exposure | All actual env files and `.neon` match ignore rules and are absent from the index; no staging or commit |
+| ACLs | API, worker, and database env files restricted to the developer account and SYSTEM |
+
+Verification results:
+
+- `pnpm --filter @watchtube/database db:status`: database `watchtube_dev`, 13 migrations, schema up to date.
+- API package test suite: **452 passed, 0 failed, 0 cancelled, 0 skipped across 43 suites** in a serial rerun. An earlier parallel run reported 442 pass, 6 cancelled, and 4 skipped after local PostgreSQL connection exhaustion; the affected settlement and financial integration suites passed in isolation (2/2 and 4/4) before the clean serial run. The serial result is the current claim.
+- Database package tests: **17/17 passed**. Next application tests: **10/10 passed**.
+- API startup with `apps/api/.env`: `/ready` reported `database: connected` and `storage: configured`. Its Redis field read `unavailable` because the shared client is lazy and no queue command was issued; a direct connection using the package env returned `PONG`.
+- Worker package env: PostgreSQL `SELECT 1`, Redis `PING`, and all required R2/storage fields verified.
+- No production service, hosted environment, production database, credential, or deployment was changed. No credential rotation was performed.
+
+One intermediate diagnostic command echoed package database URL lines to the local terminal session during verification. No value was written to repository files, reports, commits, or the final response. Owner review of Neon credential exposure is recommended.
+
+Unmapped names, because no source value existed: `WATCHTUBE_FOUNDER_PORTAL_PATH`, `WATCHTUBE_ADMIN_PORTAL_PATH`, `WATCHTUBE_MODERATOR_PORTAL_PATH`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and `WTPP_PII_ENCRYPTION_KEY`. `REDIS_HOST`/`REDIS_PORT` are optional because `REDIS_URL` is set; `WATCHTUBE_LOCAL_ONLY` is supplied by local scripts. No actual web/mobile env file existed, so `VITE_API_BASE_URL` and `EXPO_PUBLIC_API_BASE_URL` were not fabricated. No payment-provider or AI-provider values were present in the source env files.

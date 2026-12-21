@@ -195,6 +195,7 @@ export interface VideoUploadRepository {
   hasBlockingCopyrightClaim(videoId: string): Promise<boolean>;
   markUploaded(videoId: string): Promise<boolean>;
   markProcessing(videoId: string): Promise<number | null>;
+  reconcileProcessing(videoId: string, userId: string): Promise<number | null>;
   publishVideo(input: {
     videoId: string;
     thumbnailUrl?: string;
@@ -227,6 +228,11 @@ export interface VideoUploadStorage {
     selectedThumbnailKey?: string,
   ): Promise<{ thumbnailUrl: string; playlistUrls: Record<string, string> }>;
   deletePublishedAssets(videoId: string): Promise<void>;
+  openPrivateMedia(videoId: string, fileName: string): Promise<{
+    body: NodeJS.ReadableStream;
+    contentLength?: number;
+    contentType?: string;
+  } | null>;
 }
 
 export interface VideoQueue {
@@ -423,7 +429,11 @@ export function createVideoUploadRouter(dependencies: VideoUploadRouteDependenci
         copyrightDeclared: video.copyrightDeclared,
         copyrightReviewStatus: video.copyrightReviewStatus,
         status: video.status,
-        thumbnailUrl: video.thumbnailUrl,
+        thumbnailUrl: video.visibility === 'PRIVATE'
+          ? `/api/v1/videos/${video.id}/media/${video.thumbnailStorageKey
+              ? video.thumbnailStorageKey.split('/').pop()
+              : 'poster.jpg'}`
+          : video.thumbnailUrl,
         ...(video.viewsCount !== undefined ? { viewsCount: video.viewsCount } : {}),
         ...(video.duration !== undefined ? { duration: video.duration } : {}),
         ...(video.lowBandwidthReady !== undefined ? { lowBandwidthReady: video.lowBandwidthReady } : {}),
@@ -440,11 +450,55 @@ export function createVideoUploadRouter(dependencies: VideoUploadRouteDependenci
           },
         } : {}),
         ...(Array.isArray(video.variants) && video.status !== 'BLOCKED' && video.copyrightReviewStatus !== 'BLOCKED'
-          ? { variants: video.variants }
+          ? {
+              variants: video.visibility === 'PRIVATE'
+                ? video.variants.map((variant) => ({
+                    ...variant,
+                    playlistUrl: `/api/v1/videos/${video.id}/media/${variant.resolution}.m3u8`,
+                  }))
+                : video.variants,
+            }
           : {}),
       });
     } catch (error) {
       sendInternalError(res, error);
+    }
+  });
+
+  router.get('/videos/:id/media/:fileName', dependencies.authenticate, async (req: Request, res: Response) => {
+    const userId = getUserId(req, res);
+    if (!userId) return;
+    const id = z.string().uuid().safeParse(req.params.id);
+    const fileName = z.string().trim().min(1).max(128).safeParse(req.params.fileName);
+    if (!id.success || !fileName.success) {
+      res.status(400).json({ error: 'Invalid private media request.' });
+      return;
+    }
+    try {
+      const video = await dependencies.repository.findVideo(id.data);
+      if (!video || video.channel.userId !== userId) {
+        res.status(404).json({ error: 'Private media not found.' });
+        return;
+      }
+      if (video.visibility !== 'PRIVATE') {
+        res.status(404).json({ error: 'This media is not private.' });
+        return;
+      }
+      if (!['READY_FOR_REVIEW', 'PUBLISHED', 'READY'].includes(video.status)) {
+        res.status(409).json({ error: 'Private media is not ready.' });
+        return;
+      }
+      const media = await dependencies.storage.openPrivateMedia(video.id, fileName.data);
+      if (!media) {
+        res.status(404).json({ error: 'Private media object not found.' });
+        return;
+      }
+      res.setHeader('Cache-Control', 'private, no-store');
+      if (media.contentType) res.setHeader('Content-Type', media.contentType);
+      if (media.contentLength) res.setHeader('Content-Length', String(media.contentLength));
+      media.body.pipe(res);
+    } catch (error) {
+      sendStorageUnavailable(res, error);
     }
   });
 
@@ -821,6 +875,90 @@ export function createVideoUploadRouter(dependencies: VideoUploadRouteDependenci
     }
   });
 
+  router.post('/videos/:id/retry-processing', dependencies.authenticate, async (req: Request, res: Response) => {
+    const userId = getUserId(req, res);
+    if (!userId) return;
+    const id = z.string().uuid().safeParse(req.params.id);
+    if (!id.success) {
+      res.status(400).json({ error: 'Invalid video id' });
+      return;
+    }
+    let video: UploadVideo | null;
+    try {
+      video = await dependencies.repository.findVideo(id.data);
+    } catch (error) {
+      sendInternalError(res, error);
+      return;
+    }
+    if (!video || video.channel.userId !== userId) {
+      res.status(404).json({ error: 'Video not found' });
+      return;
+    }
+    if (!video.rawStorageKey || !isOwnedUploadKey(video.rawStorageKey, userId)) {
+      res.status(409).json({ error: 'The raw upload is unavailable or does not belong to this channel.' });
+      return;
+    }
+    if (!['UPLOADED', 'PROCESSING', 'FAILED'].includes(video.status)) {
+      res.status(409).json({ error: 'Video is not in a recoverable processing state.' });
+      return;
+    }
+    try {
+      const uploadedObject = await dependencies.storage.inspectObject(video.rawStorageKey);
+      if (
+        !uploadedObject
+        || uploadedObject.contentLength !== Number(video.uploadFileSize)
+        || uploadedObject.contentType !== video.uploadContentType
+      ) {
+        res.status(409).json({ error: 'The raw upload cannot be verified for processing retry.' });
+        return;
+      }
+    } catch (error) {
+      sendStorageUnavailable(res, error);
+      return;
+    }
+    if (!await dependencies.isQueueReady()) {
+      res.status(503).json({ error: 'The video processing queue is unavailable. Retry when it reconnects.' });
+      return;
+    }
+    let processingAttempt: number | null;
+    try {
+      processingAttempt = await dependencies.repository.reconcileProcessing(video.id, userId);
+    } catch (error) {
+      sendInternalError(res, error);
+      return;
+    }
+    if (processingAttempt === null) {
+      res.status(409).json({ error: 'Video processing state changed. Reload and retry.' });
+      return;
+    }
+    const jobId = processingAttempt <= 1
+      ? video.id
+      : `${video.id}-retry-${processingAttempt}`;
+    try {
+      await dependencies.queue.add(
+        'processVideo',
+        { videoId: video.id, rawStorageKey: video.rawStorageKey },
+        {
+          jobId,
+          attempts: PROCESSING_JOB_ATTEMPTS,
+          backoff: { type: 'exponential', delay: PROCESSING_RETRY_DELAY_MS },
+        },
+      );
+      res.setHeader('X-WatchTube-Video-ID', video.id);
+      res.status(202).json({
+        videoId: video.id,
+        status: 'PROCESSING',
+        processingAttempt,
+        queueJobId: jobId,
+      });
+    } catch (error) {
+      console.error('Video processing retry queue submission failed.', {
+        name: error instanceof Error ? error.name : 'UnknownError',
+      });
+      res.status(503).json({ error: 'The retry could not be queued. The video remains eligible for reconciliation.' });
+    }
+  });
+
   router.post('/videos/:id/thumbnail-upload-intent', dependencies.authenticate, async (req: Request, res: Response) => {
     const userId = getUserId(req, res);
     if (!userId) return;
@@ -949,7 +1087,20 @@ export function createVideoUploadRouter(dependencies: VideoUploadRouteDependenci
       }
 
       let assets: { thumbnailUrl: string; playlistUrls: Record<string, string> } | undefined;
-      if (video.visibility !== 'PRIVATE') {
+      if (video.visibility === 'PRIVATE') {
+        if (
+          !Array.isArray(video.variants)
+          || video.variants.length === 0
+          || !video.thumbnailStorageKey
+        ) {
+          res.status(409).json({ error: 'Private playback assets or thumbnail are not ready.' });
+          return;
+        }
+        assets = {
+          thumbnailUrl: `/api/v1/videos/${video.id}/media/${video.thumbnailStorageKey.split('/').pop()}`,
+          playlistUrls: {},
+        };
+      } else {
         try {
           assets = await dependencies.storage.publishAssets(video.id, video.thumbnailStorageKey || undefined);
         } catch (error) {
@@ -1018,6 +1169,7 @@ export function createVideoUploadRouter(dependencies: VideoUploadRouteDependenci
       res.status(200).json({
         videoId: video.id,
         status: video.status,
+        processingAttempt: video.processingAttempts,
         thumbnailUrl: video.thumbnailUrl,
         copyrightReviewStatus: video.copyrightReviewStatus,
       });

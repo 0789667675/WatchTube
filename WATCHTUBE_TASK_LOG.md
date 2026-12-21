@@ -1140,7 +1140,7 @@ pnpm exec prisma migrate diff --from-url "$env:DATABASE_URL" --to-schema-datamod
 ### 2026-11-26: Phase 3B — Staff Security, Role Permissions, Admin Portals & Operations Architecture
 - **Objective:** Establish a secure, professional, role-segregated administrative system featuring non-obvious entry URLs, strict server-side financial isolation for the Founder (`SUPER_ADMIN`), shared creator support for two partner administrators (`ADMIN`, Position 1 & 2), and a prepared staging architecture for future moderators (`MODERATOR`).
 - **Configurable Non-Obvious Administration Entry Architecture:**
-  - Implemented centralized route configuration in `apps/api/src/config/adminUrls.ts` and `apps/web/src/config/adminRoutes.ts` with environment variable support (`FOUNDER_PORTAL_PATH`: `[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]`, `ADMIN_PORTAL_PATH`: `/staff-operations-3841`, `MODERATOR_PORTAL_PATH`: `/ops-review-5192`, `GENERIC_ADMIN_PATH`: `/admin`).
+  - Implemented centralized route configuration in `apps/api/src/config/adminUrls.ts` and `apps/web/src/config/adminRoutes.ts` with environment variable support (`FOUNDER_PORTAL_PATH`: `[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]`, `ADMIN_PORTAL_PATH`: `<ADMIN_PORTAL_PATH_FROM_ENV>`, `MODERATOR_PORTAL_PATH`: `<MODERATOR_PORTAL_PATH_FROM_ENV>`, `GENERIC_ADMIN_PATH`: `/admin`).
   - Authored `AdminEntryGate.tsx` acting as an intelligent role router directing staff to their designated portal and rejecting ordinary users with safe, non-revealing HTTP 403 responses.
 - **Server-Side Financial Isolation & Route Hardening:**
   - Updated `permissions.ts` with `finance.settlements_manage`, `finance.creator_financial_view`, `creator_support.escalate`, `tasks.view`, and `tasks.manage`.

@@ -4,6 +4,7 @@ import { Menu, Search, Upload } from 'lucide-react';
 import { ApertureLogo } from '../brand/ApertureLogo';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { AccountControls } from '../account/AccountControls';
+import { NotificationBell } from './NotificationBell';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -108,6 +109,7 @@ export function Header({ onMenuClick, isMenuOpen }: HeaderProps) {
           >
             <Search className="h-5 w-5" />
           </button>
+          <NotificationBell />
           <div className="flex h-11 w-11 items-center justify-center [&>button]:h-11 [&>button]:w-11 [&>button]:p-0">
             <ThemeToggle />
           </div>

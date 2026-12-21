@@ -206,7 +206,18 @@ export function createAiService(options: AiServiceOptions = {}): AiService {
       const abort = () => controller.abort();
       context.signal?.addEventListener('abort', abort, { once: true });
       const pendingKey = context.signal ? `${key}:${randomUUID()}` : key;
-      const promise = generate(scope, input, controller.signal).then((result) => {
+      const totalDeadlineMs = Math.max(
+        500,
+        policy.timeoutMs * policy.maxAttempts + policy.retryDelayMs * (policy.maxAttempts - 1),
+      );
+      const promise = bounded(
+        (deadlineSignal) => generate(scope, input, deadlineSignal),
+        totalDeadlineMs,
+        controller.signal,
+      ).catch((error) => {
+        if (error instanceof AiProviderError && error.code === 'timeout') return unavailable('timeout');
+        return unavailable(controller.signal.aborted ? 'request_cancelled' : 'provider_unavailable');
+      }).then((result) => {
         if (result.status === 'suggestions' && policy.cacheTtlMs > 0 && !controller.signal.aborted) {
           removeCached(key);
           if (cache.size >= policy.maxCacheEntries) removeCached(cache.keys().next().value!);

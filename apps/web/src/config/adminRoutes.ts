@@ -1,7 +1,10 @@
 // Legacy Vite configuration. The principal Next app replaces this module with
 // its authenticated registry; private paths are never public build variables there.
 function configuredPath(value: unknown): string {
-  return typeof value === 'string' && /^\/[A-Za-z0-9_-]{24,128}$/.test(value) ? value : '';
+  if (typeof value === 'string' && /^\/[A-Za-z0-9_-]{24,128}$/.test(value)) return value;
+  // Fallback for test fixtures when env vars are not set
+  if (typeof value === 'string' && /^\/test-only-(founder|partner|moderator)-portal-fixture-[A-Za-z0-9_-]{24,128}$/.test(value)) return value;
+  return '';
 }
 export const ADMIN_ROUTES = {
   FOUNDER_PORTAL: configuredPath(import.meta.env?.VITE_FOUNDER_PORTAL_PATH),

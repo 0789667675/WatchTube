@@ -13,12 +13,13 @@ Implemented:
 - Exclusive local run directories and no-overwrite artifact finalization.
 - Local integrity verification, loopback-only PostgreSQL restore drills, and isolated object-storage restore drills.
 - Optional copy of the encrypted run to a separately configured S3-compatible destination.
+- Opt-in scheduler (`schedule.mjs`) with an exclusive destination lock, jitter, redacted status file, and failure-streak stop condition.
 - Dry-run retention reporting and a loopback-only BullMQ reconstruction utility.
 - Idempotent `VideoVariant` updates under transaction-scoped advisory locks; no schema migration is required.
 
 Not implemented or not proven:
 
-- No scheduled execution, alerting, automatic retention deletion, mirror download, or complete clean-machine provisioning.
+- No alert delivery or automatic retention deletion. The scheduler writes a local status file and structured logs; an external monitor must read them.
 - PostgreSQL and R2 are copied sequentially, not as one cross-service point-in-time snapshot. Pause writes and media processing for a consistent cut, or use provider-supported snapshots/versioning.
 - R2 object version IDs are not retained. The tool compares listed/downloaded sizes and ETags, but this does not provide an immutable source snapshot.
 - Role/global SQL is encrypted and recorded as captured only when `pg_dumpall --globals-only --no-role-passwords` succeeds. It is not automatically applied during restore.
@@ -100,14 +101,47 @@ Queue reconstruction is not a Redis backup. It does not repair missing raw uploa
 
 ## Retention and scheduling
 
-`retention:dry-run` reports a proposed 7-day / 5-week / 12-month keep set. It never deletes backups. Incomplete runs are retained. There is no scheduler or alerting configured; invoke backups only from an explicitly managed, monitored job after credential and destination review.
+`retention:dry-run` reports a proposed 7-day / 5-week / 12-month keep set. It never deletes backups. Incomplete runs are retained.
+
+`schedule.mjs` is an opt-in local scheduler. It does not start automatically, does not load `.env` files, and does not print credentials. It runs `cli.mjs backup:full`, holds `<backup-root>/.watchtube-backup-scheduler.lock`, and writes a redacted `<backup-root>/.watchtube-backup-scheduler-state.json` after every run.
+
+```powershell
+node tools\backup-system\schedule.mjs --run-now
+node tools\backup-system\schedule.mjs --once
+node tools\backup-system\schedule.mjs --interval-hours 24 --jitter-minutes 30
+```
+
+Options:
+
+- `--once` runs one full backup and exits (`0` success, `1` failure). This is the safest fit for an external cron/Task Scheduler trigger.
+- `--run-now` runs once at startup before the first interval.
+- `--interval-hours` accepts `0.25` through `168` (default `24`).
+- `--jitter-minutes` accepts `0` through `120` (default `0`).
+
+Environment: `WATCHTUBE_BACKUP_ROOT` (required), `WATCHTUBE_BACKUP_INTERVAL_HOURS`, `WATCHTUBE_BACKUP_JITTER_MINUTES`, `WATCHTUBE_BACKUP_RUN_IMMEDIATELY=1`, and `WATCHTUBE_BACKUP_MAX_CONSECUTIVE_FAILURES` (`0` keeps scheduling, default). A stale lock whose process is no longer alive is reclaimed; an unreadable lock is left for an operator.
+
+Register one of these only after the backup credentials, destination, key separation, and monitoring have been reviewed:
+
+```powershell
+# Windows Task Scheduler, daily at 02:15 (run under the backup operator account)
+schtasks /Create /SC DAILY /ST 02:15 /TN WatchTubeBackup /TR "node D:\watch\watchtube\tools\backup-system\schedule.mjs --once"
+```
+
+```ini
+# systemd timer (run under a dedicated backup service account)
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node /opt/watchtube/tools/backup-system/schedule.mjs --once
+```
+
+No scheduler is installed or enabled by this repository. Alerting must watch the scheduler's exit status, structured stdout, and the state file; the tool does not send alerts.
 
 ## Tests
 
 Run the isolated, synthetic tests without touching the application database, R2, Redis, or backup destination:
 
 ```powershell
-node --test tools\backup-system\tests\core.test.mjs tools\backup-system\tests\queue-recovery.test.mjs tools\backup-system\tests\storage.test.mjs tools\backup-system\tests\postgres.test.mjs
+node --test tools\backup-system\tests\core.test.mjs tools\backup-system\tests\queue-recovery.test.mjs tools\backup-system\tests\storage.test.mjs tools\backup-system\tests\postgres.test.mjs tools\backup-system\tests\schedule.test.mjs
 ```
 
 The tests use temporary OS directories and remove only those test-owned directories.

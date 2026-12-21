@@ -5,6 +5,7 @@ import express, { Request, Response, RequestHandler } from 'express';
 import { afterEach, describe, it } from 'node:test';
 import { AuthRequest } from '../src/middleware/auth';
 import { requireAdmin, requireSuperAdmin } from '../src/middleware/admin';
+import type { AiTextTaskService } from '@watchtube/ai';
 import {
   getPlatformHealthOverview,
   getOperationalOverview,
@@ -18,6 +19,7 @@ import {
   WtppApplicationsRepository,
   WtppAdminApplication,
 } from '../src/routes/wtpp-applications.route';
+import { provideModerationAssistance } from '../src/services/moderationAssistance.service';
 
 let activeServers: Server[] = [];
 
@@ -427,6 +429,8 @@ describe('WatchTube Admin Governance & Platform Health Test Suite', () => {
       assert.ok(health.videoQueue?.backlog !== undefined);
       assert.ok(typeof health.videoQueue?.backlog?.ready === 'number');
       assert.ok(typeof health.videoQueue?.backlog?.processing === 'number');
+      assert.equal(health.videoQueue?.dataStatus, 'AVAILABLE');
+      assert.equal(health.emailOutbox?.dataStatus, 'AVAILABLE');
 
       // Payment gateway honest state
       assert.ok(health.payments?.mtnMoMo !== undefined);
@@ -440,10 +444,55 @@ describe('WatchTube Admin Governance & Platform Health Test Suite', () => {
 
       assert.equal(health.database, 'DISCONNECTED');
       assert.equal(health.databaseDetails.status, 'DISCONNECTED');
+      assert.equal(health.databaseDetails.appliedMigrations.status, 'UNAVAILABLE');
+      assert.equal(health.databaseDetails.appliedMigrations.count, null);
       assert.equal(health.videoQueue.dataStatus, 'UNAVAILABLE');
       assert.equal(health.videoQueue.backlog, null);
       assert.equal(health.emailOutbox.status, 'UNAVAILABLE');
       assert.equal(health.emailOutbox.stats, null);
+    });
+
+    it('marks individual queue metrics unavailable when their queries fail after a successful database probe', async () => {
+      const health = await getPlatformHealthOverview(true, {
+        probeDatabase: async () => true,
+        getVideoBacklog: async () => {
+          throw new Error('video count query failed');
+        },
+        getOutboxStats: async () => {
+          throw new Error('outbox query failed');
+        },
+      });
+
+      assert.equal(health.database, 'CONNECTED');
+      assert.equal(health.videoQueue.dataStatus, 'UNAVAILABLE');
+      assert.equal(health.videoQueue.backlog, null);
+      assert.equal(health.emailOutbox.status, 'UNAVAILABLE');
+      assert.equal(health.emailOutbox.dataStatus, 'UNAVAILABLE');
+      assert.equal(health.emailOutbox.stats, null);
+    });
+
+    it('treats a failed database probe as unavailable instead of throwing', async () => {
+      const health = await getPlatformHealthOverview(true, {
+        probeDatabase: async () => {
+          throw new Error('probe failed');
+        },
+      });
+
+      assert.equal(health.database, 'DISCONNECTED');
+      assert.equal(health.videoQueue.backlog, null);
+      assert.equal(health.emailOutbox.stats, null);
+    });
+
+    it('does not report an unready Redis connection as connected', async () => {
+      const health = await getPlatformHealthOverview(false, {
+        probeDatabase: async () => true,
+        getVideoBacklog: async () => ({ uploaded: 0, processing: 0, failed: 0, ready: 0 }),
+        getOutboxStats: async () => ({ pending: 0, processing: 0, sent: 0, failed: 0, staleProcessing: 0 }),
+      });
+
+      assert.equal(health.redisQueue.status, 'UNAVAILABLE');
+      assert.equal(health.videoQueue.redisStatus, 'UNAVAILABLE');
+      assert.equal(health.advertising.telemetryNonceStore, 'UNAVAILABLE');
     });
 
     it('returns operational overview without company financial intelligence', async () => {
@@ -494,6 +543,21 @@ describe('WatchTube Admin Governance & Platform Health Test Suite', () => {
     it('returns an explicit unavailable operational overview during a database outage', async () => {
       const overview = await getOperationalOverview({
         probeDatabase: async () => false,
+      });
+
+      assert.equal(overview.dataStatus, 'UNAVAILABLE');
+      assert.equal(overview.users, null);
+      assert.equal(overview.creators, null);
+      assert.equal(overview.content, null);
+      assert.equal(overview.queues, null);
+    });
+
+    it('returns unavailable instead of zero counts when an operational metric query fails', async () => {
+      const overview = await getOperationalOverview({
+        probeDatabase: async () => true,
+        getCounts: async () => {
+          throw new Error('one dashboard query failed');
+        },
       });
 
       assert.equal(overview.dataStatus, 'UNAVAILABLE');
@@ -569,6 +633,96 @@ describe('WatchTube Admin Governance & Platform Health Test Suite', () => {
       });
       assert.equal(result.logs.length, 0);
       assert.equal(result.total, 0);
+    });
+  });
+
+  describe('Opt-in AI moderation assistance', () => {
+    const report = {
+      subjectId: 'report-1',
+      targetType: 'COMMENT' as const,
+      reason: 'SPAM' as const,
+      details: 'Spam link in comment.',
+      consentToExternalProcessing: true,
+    };
+    const modelSuggestion = {
+      version: 1 as const,
+      subjectId: report.subjectId,
+      reason: 'possible-spam' as const,
+      confidence: 0.6,
+      evidence: [{ reference: 'report.details#0-4' }],
+      uncertainty: 'The signal may be quoted or misleading.',
+      requiresHumanReview: true as const,
+      enforcement: 'none' as const,
+      reviewStatus: 'pending' as const,
+      promptVersion: 'moderation-assistance/2',
+    };
+
+    it('does not send report content without explicit moderator opt-in', async () => {
+      let calls = 0;
+      const aiText: AiTextTaskService = {
+        async run() {
+          calls += 1;
+          throw new Error('Provider must not be called without consent.');
+        },
+      };
+
+      const result = await provideModerationAssistance(
+        { ...report, consentToExternalProcessing: false },
+        'moderator-1',
+        aiText,
+      );
+      assert.equal(result.source, 'local-rules');
+      assert.equal(calls, 0);
+    });
+
+    it('returns only model assistance with a source-validated citation and no enforcement', async () => {
+      const aiText: AiTextTaskService = {
+        async run() {
+          return {
+            status: 'complete',
+            source: 'ai',
+            task: 'moderation-assistance',
+            text: JSON.stringify(modelSuggestion),
+            promptVersion: 'moderation-assistance/2',
+          };
+        },
+      };
+
+      const result = await provideModerationAssistance(report, 'moderator-1', aiText);
+      assert.equal(result.source, 'ai');
+      assert.equal(result.subjectId, report.subjectId);
+      assert.equal(result.evidence[0].reference, 'report.details#0-4');
+      assert.equal(result.enforcement, 'none');
+      assert.equal(result.requiresHumanReview, true);
+    });
+
+    it('falls back to labeled local signals for invalid output or missing providers', async () => {
+      const invalidAiText: AiTextTaskService = {
+        async run() {
+          return {
+            status: 'complete',
+            source: 'ai',
+            task: 'moderation-assistance',
+            text: JSON.stringify({
+              ...modelSuggestion,
+              evidence: [{ reference: 'report.details#0-200' }],
+            }),
+            promptVersion: 'moderation-assistance/2',
+          };
+        },
+      };
+      const invalid = await provideModerationAssistance(report, 'moderator-1', invalidAiText);
+      assert.equal(invalid.source, 'local-rules');
+      assert.equal(invalid.aiFallbackReason, 'invalid_output');
+
+      const noProvider: AiTextTaskService = {
+        async run() {
+          return { status: 'unavailable', source: 'none', reason: 'no_provider' };
+        },
+      };
+      const unavailable = await provideModerationAssistance(report, 'moderator-1', noProvider);
+      assert.equal(unavailable.source, 'local-rules');
+      assert.equal(unavailable.aiFallbackReason, 'no_provider');
     });
   });
 });

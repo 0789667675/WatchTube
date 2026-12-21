@@ -16,6 +16,20 @@ pnpm dev
 
 Set local database connection variables, distinct JWT_SECRET and ADS_TRACKING_SECRET values of at least 32 characters, WATCHTUBE_PUBLIC_ORIGIN matching the local browser origin, and WATCHTUBE_LOCAL_ONLY for local runtime. Prisma generation does not migrate a database. Prepare a disposable local schema explicitly using the included migrations before attempting account workflows. See apps/app/.env.example for names and reports/DATABASE_AND_R2.md for the pending production schema review. Configure the existing R2 integration only in an approved environment; core browsing and account screens remain usable without media processing.
 
+Tracked `.env.example` files intentionally contain no database credentials or non-placeholder secret values. For deployment, provide the existing Neon pooled `DATABASE_URL` and direct maintenance `DATABASE_URL_UNPOOLED` through the approved secret store; the database package maps these to Prisma's `WATCHTUBE_DATABASE_URL` and `WATCHTUBE_DIRECT_URL`. Local PostgreSQL URLs are for explicitly isolated local tests only and must never be used as a production fallback.
+
+## Initial local Founder account
+
+Initial Founder provisioning is a local CLI operation, not an HTTP endpoint. From an interactive terminal, run:
+
+```powershell
+pnpm founder:bootstrap:local
+```
+
+The command reads only the root `.env` setting `WATCHTUBE_LOCAL_DATABASE_URL` and refuses any non-loopback PostgreSQL target; it never falls back to deployment URLs or `secret.env`. It prints the sanitized local host/database target before proceeding. Enter the Founder email, type `OWNER` to confirm that you are the platform owner, then enter and confirm the password using the hidden terminal prompts. Do not pass credentials as command-line arguments or environment variables. Use a password of at least 12 characters.
+
+The operation does not run migrations or mark the email verified. It creates a `GOOD_STANDING` `SUPER_ADMIN`, hashes the password using the existing bcrypt policy, and writes the security audit record in the same transaction. A database containing any existing `SUPER_ADMIN` or a prior `FOUNDER_INITIALIZED` audit event is permanently ineligible for initial bootstrap; the command will not reset, replace, or add another Founder account. If the schema is missing, stop and obtain approval for the required migration rather than running one through this command.
+
 ```sh
 pnpm build        # database + AI + API + Next + worker
 pnpm build:app    # deployment artifact build only; does not deploy
@@ -81,9 +95,16 @@ requests; video processing and uploads requiring storage report service errors
 instead of claiming success. Missing R2 configuration is reported by variable
 name only.
 
-On this Windows workstation, Memurai Developer provides local Redis-compatible
-service on `127.0.0.1:6379`; its installer firewall rule was disabled. Verify
-it with:
+The currently running Windows Redis service was verified as Redis 3.0.504,
+which is too old for BullMQ video-worker integration tests. A free Memurai
+Developer package (Redis API 7.0 compatible) is available through `winget`, but
+the extracted server binary can be run locally without installing or replacing
+the existing service. The full-stack integration test requires
+`WATCHTUBE_TEST_REDIS_URL` to point to a dedicated loopback Redis instance; it
+flushes database 15. The financial integration test uses database 14, and the
+distributed replay test accepts `REDIS_HOST`/`REDIS_PORT`. Do not point these
+tests at a shared Redis service. Do not treat basic Redis-backed API tests as
+evidence that uploads or transcoding work with BullMQ.
 
 ```powershell
 & 'C:\Program Files\Memurai\memurai-cli.exe' -h 127.0.0.1 -p 6379 ping
@@ -141,3 +162,5 @@ node --test tools\backup-system\tests\core.test.mjs tools\backup-system\tests\qu
 
 The backup-system tests are synthetic and local-only; they do not verify a
 production backup or restore.
+#   W a t c h T u b e  
+ # WatchTube

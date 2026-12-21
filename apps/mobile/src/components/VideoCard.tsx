@@ -2,20 +2,22 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { ViewerVideo } from '@watchtube/types';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 import { formatChannelHandle, formatDuration, formatPublishedDate, formatViewCount } from '@/utils/format';
 
 export function VideoCard({ video }: { video: ViewerVideo }) {
   const router = useRouter();
+  const { t, locale } = useI18n();
   const [failedThumbnailUrl, setFailedThumbnailUrl] = useState<string | null>(null);
   const imageFailed = Boolean(video.thumbnailUrl && failedThumbnailUrl === video.thumbnailUrl);
   const duration = formatDuration(video.duration);
-  const published = formatPublishedDate(video.publishedAt, video.createdAt);
+  const published = formatPublishedDate(video.publishedAt, video.createdAt, locale);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Watch ${video.title} by ${video.channel.name}`}
+      accessibilityLabel={t('video.watch', { title: video.title, channel: video.channel.name })}
       onPress={() => router.push({ pathname: '/watch/[id]', params: { id: video.id } })}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
@@ -36,7 +38,7 @@ export function VideoCard({ video }: { video: ViewerVideo }) {
         <Text numberOfLines={2} style={styles.title}>{video.title}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Go to ${video.channel.name}'s channel`}
+          accessibilityLabel={t('video.goToChannel', { name: video.channel.name })}
           onPress={(event) => {
             event.stopPropagation();
             router.push({
@@ -50,7 +52,7 @@ export function VideoCard({ video }: { video: ViewerVideo }) {
           <Text numberOfLines={1} style={styles.channel}>{video.channel.name}</Text>
         </Pressable>
         <Text numberOfLines={1} style={styles.meta}>
-          {formatViewCount(video.viewsCount)}{published ? ` · ${published}` : ''}
+          {formatViewCount(video.viewsCount, locale)}{published ? ` · ${published}` : ''}
         </Text>
       </View>
     </Pressable>

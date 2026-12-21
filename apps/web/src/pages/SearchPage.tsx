@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiClient, getApiErrorMessage } from '../api/apiClient';
+import { useAuth } from '../auth/useAuth';
 import { VideoCard } from '../components/video/VideoCard';
 import { EmptyState, ErrorState, LoadingState } from '../components/video/ViewerState';
 import type { ViewerVideo } from '../components/video/videoTypes';
@@ -34,6 +35,16 @@ interface SearchResponse {
   };
 }
 
+interface AiSearchCapabilities {
+  semanticSearch?: { enabled: boolean };
+}
+
+interface SemanticSearchResponse {
+  videos: ViewerVideo[];
+  strategy: 'ai-ranked';
+  note?: string;
+}
+
 interface SearchContentProps {
   query: string;
   page: number;
@@ -44,6 +55,13 @@ interface SearchContentProps {
   isLoading: boolean;
   onRetry: () => void;
   onPageChange: (page: number) => void;
+  aiSearchAvailable: boolean;
+  authenticated: boolean;
+  aiSearchConsent: boolean;
+  aiSearchPending: boolean;
+  aiSearchNotice: string;
+  onAiSearchConsentChange: (consent: boolean) => void;
+  onAiSearch: () => void;
 }
 
 export function SearchContent({
@@ -56,12 +74,49 @@ export function SearchContent({
   isLoading,
   onRetry,
   onPageChange,
+  aiSearchAvailable,
+  authenticated,
+  aiSearchConsent,
+  aiSearchPending,
+  aiSearchNotice,
+  onAiSearchConsentChange,
+  onAiSearch,
 }: SearchContentProps) {
   return (
     <section className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
       <h1 className="mb-6 text-2xl font-bold tracking-tight">
         {query ? <>Search results for <span className="break-words">“{query}”</span></> : 'Search videos and channels'}
       </h1>
+      {query && aiSearchAvailable && (
+        <section className="mb-6 rounded-card border border-border p-4" aria-label="Optional AI search">
+          {authenticated ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="flex max-w-3xl items-start gap-2 text-sm text-text-muted">
+                <input
+                  type="checkbox"
+                  checked={aiSearchConsent}
+                  onChange={(event) => onAiSearchConsentChange(event.target.checked)}
+                  className="mt-1 h-4 w-4"
+                />
+                <span>Send this query and up to 20 eligible public video titles, descriptions, and tags to WatchTube’s configured AI service for ranking. Do not include private information.</span>
+              </label>
+              <button
+                type="button"
+                onClick={onAiSearch}
+                disabled={!aiSearchConsent || aiSearchPending || isLoading}
+                className="min-h-11 rounded-control border border-brand-primary px-4 py-2 text-sm font-semibold text-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {aiSearchPending ? 'Ranking…' : 'AI-rank public results'}
+              </button>
+            </div>
+          ) : (
+            <p className="text-sm text-text-muted">
+              <Link to="/auth/login" className="text-brand-dark underline">Sign in</Link> to opt in to AI-assisted search.
+            </p>
+          )}
+          {aiSearchNotice && <p role="status" className="mt-3 text-sm text-text-muted">{aiSearchNotice}</p>}
+        </section>
+      )}
       {!query ? (
         <EmptyState title="Enter a search term" message="Use the search field above to find videos and channels." />
       ) : isLoading ? (
@@ -161,6 +216,7 @@ export function SearchContent({
 
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { state: authState } = useAuth();
   const query = searchParams.get('q')?.trim() ?? '';
   const parsedPage = Number(searchParams.get('page') ?? '1');
   const page = Number.isSafeInteger(parsedPage) && parsedPage >= 1 && parsedPage <= 1000 ? parsedPage : 1;
@@ -173,12 +229,33 @@ export function SearchPage() {
     error: null,
   });
   const [requestNumber, setRequestNumber] = useState(0);
+  const [aiSearchAvailable, setAiSearchAvailable] = useState(false);
+  const [aiSearchConsent, setAiSearchConsent] = useState(false);
+  const [aiSearchPending, setAiSearchPending] = useState(false);
+  const [aiSearchNotice, setAiSearchNotice] = useState('');
+  const authenticated = authState.status === 'authenticated';
+  const requestKey = `${query}:${page}:${requestNumber}`;
+  const activeSearchKey = useRef(requestKey);
+  activeSearchKey.current = requestKey;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.get<AiSearchCapabilities>('/api/v1/ai/capabilities', { signal: controller.signal })
+      .then(({ data }) => setAiSearchAvailable(data.semanticSearch?.enabled === true))
+      .catch(() => {
+        if (!controller.signal.aborted) setAiSearchAvailable(false);
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (!query) return;
 
     const controller = new AbortController();
     const key = `${query}:${page}:${requestNumber}`;
+    setAiSearchConsent(false);
+    setAiSearchNotice('');
+    setAiSearchPending(false);
 
     apiClient.get<SearchResponse>('/api/v1/feed/search', {
       params: { q: query, page },
@@ -208,7 +285,38 @@ export function SearchPage() {
     return () => controller.abort();
   }, [page, query, requestNumber]);
 
-  const requestKey = `${query}:${page}:${requestNumber}`;
+  async function searchWithAi() {
+    if (!authenticated || !aiSearchConsent || !query || aiSearchPending) return;
+    setAiSearchPending(true);
+    setAiSearchNotice('');
+    const key = `${query}:${page}:${requestNumber}`;
+    try {
+      const { data } = await apiClient.post<SemanticSearchResponse>('/api/v1/ai/semantic-search', {
+        query,
+        consentToExternalProcessing: true,
+      });
+      if (activeSearchKey.current !== key) return;
+      setResult((current) => ({
+        key,
+        videos: data.videos,
+        channels: current.key === key ? current.channels : [],
+        hasMoreVideos: false,
+        hasMoreChannels: current.key === key && current.hasMoreChannels,
+        error: null,
+      }));
+      setAiSearchNotice(data.note ?? 'Results were ranked by the configured AI service from eligible public candidates.');
+    } catch {
+      if (activeSearchKey.current === key) {
+        setAiSearchNotice('AI ranking is unavailable; your standard keyword results are unchanged.');
+      }
+    } finally {
+      if (activeSearchKey.current === key) {
+        setAiSearchPending(false);
+        setAiSearchConsent(false);
+      }
+    }
+  }
+
   const resultIsCurrent = result.key === requestKey;
   const videos = resultIsCurrent ? result.videos : [];
   const channels = resultIsCurrent ? result.channels : [];
@@ -236,6 +344,13 @@ export function SearchPage() {
       isLoading={isLoading}
       onRetry={() => setRequestNumber((number) => number + 1)}
       onPageChange={goToPage}
+      aiSearchAvailable={aiSearchAvailable}
+      authenticated={authenticated}
+      aiSearchConsent={aiSearchConsent}
+      aiSearchPending={aiSearchPending}
+      aiSearchNotice={aiSearchNotice}
+      onAiSearchConsentChange={setAiSearchConsent}
+      onAiSearch={() => void searchWithAi()}
     />
   );
 }

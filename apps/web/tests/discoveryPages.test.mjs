@@ -14,12 +14,13 @@ test('trending and search discovery pages render loading and empty-query states 
   });
 
   try {
-    const [{ TrendingPage }, { SearchPage }, { ForYouPage }, { HomePage }, { SubscriptionsPage }] = await Promise.all([
+    const [{ TrendingPage }, { SearchPage }, { ForYouPage }, { HomePage }, { SubscriptionsPage }, { AuthContext }] = await Promise.all([
       vite.ssrLoadModule('/src/pages/TrendingPage.tsx'),
       vite.ssrLoadModule('/src/pages/SearchPage.tsx'),
       vite.ssrLoadModule('/src/pages/ForYouPage.tsx'),
       vite.ssrLoadModule('/src/pages/HomePage.tsx'),
       vite.ssrLoadModule('/src/pages/SubscriptionsPage.tsx'),
+      vite.ssrLoadModule('/src/auth/authContext.ts'),
     ]);
 
     const home = renderToStaticMarkup(createElement(
@@ -49,28 +50,42 @@ test('trending and search discovery pages render loading and empty-query states 
     assert.match(trending, /role="status"/);
     assert.match(trending, /Loading trending videos/);
 
-    const search = renderToStaticMarkup(createElement(
-      MemoryRouter,
-      { initialEntries: ['/search'] },
-      createElement(SearchPage),
+    const authContextValue = {
+      state: { status: 'unauthenticated' },
+      async login() {},
+      async logout() {},
+      async refresh() {},
+      addChannel() {},
+      updateChannel() {},
+    };
+    const renderSearch = (initialEntry) => renderToStaticMarkup(createElement(
+      AuthContext.Provider,
+      { value: authContextValue },
+      createElement(
+        MemoryRouter,
+        { initialEntries: [initialEntry] },
+        createElement(SearchPage),
+      ),
     ));
+    const search = renderSearch('/search');
     assert.match(search, /Search videos and channels/);
     assert.match(search, /Enter a search term/);
 
-    const searching = renderToStaticMarkup(createElement(
-      MemoryRouter,
-      { initialEntries: ['/search?q=music&page=2'] },
-      createElement(SearchPage),
-    ));
+    const searching = renderSearch('/search?q=music&page=2');
     assert.match(searching, /Search results for/);
     assert.match(searching, /Searching videos and channels/);
 
     const forYou = renderToStaticMarkup(createElement(
-      MemoryRouter,
-      { initialEntries: ['/feed/for-you'] },
-      createElement(ForYouPage),
+      AuthContext.Provider,
+      { value: authContextValue },
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/feed/for-you'] },
+        createElement(ForYouPage),
+      ),
     ));
     assert.match(forYou, /<h1[^>]*>For You<\/h1>/);
+    assert.match(forYou, /Sign in.*to opt in to AI-assisted recommendations/);
     assert.doesNotMatch(forYou, /Recommendations shaped by your public-video viewing/);
     assert.match(forYou, /Loading For You recommendations/);
   } finally {

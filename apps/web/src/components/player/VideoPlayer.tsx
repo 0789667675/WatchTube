@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
 import { Play, Pause, Volume2, VolumeX, Maximize, Settings, SignalLow, LoaderCircle, ExternalLink } from 'lucide-react';
 import { apiClient } from '../../api/apiClient';
-import { parseVastXml, isValidSafeUrl } from './vastParser';
+import { parseVastXml, isSafeNavigationUrl, isValidSafeUrl } from './vastParser';
 import { AdTelemetryTracker } from './adTelemetry';
 import type { ActiveAdState, AdDecisionResponse } from './adTypes';
 
@@ -218,7 +218,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             void tracker.recordLoaded();
             const durationSec = data.payload?.durationSeconds || data.adDurationSeconds || 15;
             const skipOffset = data.payload?.skipOffsetSeconds ?? (data.skipOffsetSeconds || 5);
-            const targetUrl = isValidSafeUrl(data.payload?.targetUrl) ? data.payload!.targetUrl : undefined;
+            const targetUrl = isSafeNavigationUrl(data.payload?.targetUrl) ? data.payload!.targetUrl : undefined;
 
             setAdState({
               isServing: true,

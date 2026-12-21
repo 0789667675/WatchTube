@@ -11,8 +11,10 @@ export function formatDuration(seconds?: number | null): string | null {
     : `${totalMinutes}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
-export function formatViewCount(count: number): string {
-  return `${new Intl.NumberFormat().format(count)} ${count === 1 ? 'view' : 'views'}`;
+export function formatViewCount(count: number, locale = 'en'): string {
+  const formatted = new Intl.NumberFormat(locale === 'rw' ? 'rw-RW' : 'en-US').format(count);
+  if (locale === 'rw') return `Kurebwa ${formatted}`;
+  return `${formatted} ${count === 1 ? 'view' : 'views'}`;
 }
 
 export function formatChannelHandle(handle?: string | null): string {
@@ -21,8 +23,10 @@ export function formatChannelHandle(handle?: string | null): string {
   return trimmed.startsWith('@') ? trimmed : `@${trimmed}`;
 }
 
-export function formatFileSize(bytes?: number | null): string {
-  if (bytes == null || !Number.isFinite(bytes) || bytes < 0) return 'Unknown size';
+export function formatFileSize(bytes?: number | null, locale = 'en'): string {
+  if (bytes == null || !Number.isFinite(bytes) || bytes < 0) {
+    return locale === 'rw' ? 'Ingano ntazwi' : 'Unknown size';
+  }
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
   if (kb < 1024) return `${kb.toFixed(1)} KB`;
@@ -31,16 +35,28 @@ export function formatFileSize(bytes?: number | null): string {
   return `${(mb / 1024).toFixed(2)} GB`;
 }
 
-export function formatPublishedDate(publishedAt?: string | null, createdAt?: string): string | null {
+export function formatPublishedDate(
+  publishedAt?: string | null,
+  createdAt?: string,
+  locale = 'en',
+): string | null {
   const value = publishedAt || createdAt;
   if (!value) return null;
 
   const timestamp = new Date(value).getTime();
   if (!Number.isFinite(timestamp)) return null;
 
+  const languageTag = locale === 'rw' ? 'rw-RW' : 'en-US';
   const days = Math.max(0, Math.floor((Date.now() - timestamp) / 86_400_000));
-  if (days < 1) return 'Today';
-  if (days === 1) return '1 day ago';
-  if (days < 7) return `${days} days ago`;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(timestamp);
+  try {
+    if (days < 7) {
+      return new Intl.RelativeTimeFormat(languageTag, { numeric: 'auto' }).format(-days, 'day');
+    }
+    return new Intl.DateTimeFormat(languageTag, { dateStyle: 'medium' }).format(timestamp);
+  } catch {
+    if (days < 1) return 'Today';
+    if (days === 1) return '1 day ago';
+    if (days < 7) return `${days} days ago`;
+    return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(timestamp);
+  }
 }

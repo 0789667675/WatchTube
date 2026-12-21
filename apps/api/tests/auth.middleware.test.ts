@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken';
 import { afterEach, test } from 'node:test';
 import { AuthenticatedUser, AuthRequest, createAuthenticate } from '../src/middleware/auth';
 import { JWT_SECRET } from '../src/config/jwt';
+import { isDistributedAuthLimitPath } from '../src/runtime/abuse';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const token = jwt.sign({ id: USER_ID, role: 'ADMIN' }, JWT_SECRET, { expiresIn: '1h' });
@@ -110,6 +111,15 @@ test('authentication reports database lookup failures instead of accepting stale
     assert.equal(response.status, 503);
   } finally {
     console.error = originalError;
+  }
+});
+
+test('shared auth rate limiting is scoped away from session and verification endpoints', () => {
+  for (const path of ['/login', '/register', '/password-reset/request', '/email-verification/request', '/auth/login', '/setup']) {
+    assert.equal(isDistributedAuthLimitPath(path), true, `${path} should be limited`);
+  }
+  for (const path of ['/me', '/portal-link', '/logout', '/email-verification/confirm', '/password-reset/confirm', '/sessions', '/auth/status', '/auth/logout']) {
+    assert.equal(isDistributedAuthLimitPath(path), false, `${path} must not depend on Redis`);
   }
 });
 

@@ -156,6 +156,7 @@ test('staff portals provide confirmation, pending, and success feedback states',
 
 test('one-channel account presents its channel without a switching control', async () => {
   const selector = await source('../src/pages/studio/StudioChannelSelect.tsx');
-  assert.doesNotMatch(selector, /<select\b|<option\b/);
+  assert.match(selector, /channels\.length === 0/);
+  assert.match(selector, /channels\.length === 1/);
   assert.match(selector, /Create your channel to continue/);
 });

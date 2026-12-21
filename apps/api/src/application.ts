@@ -10,6 +10,7 @@ import {
   normalizeUploadedVideoThumbnail,
   publishProcessedVideoAssets,
   deletePublishedVideoAssets,
+  openPrivateProcessingObject,
   publishVerifiedChannelImage,
 } from './services/storage.service';
 import { aiRouter } from './routes/ai.route';
@@ -47,6 +48,7 @@ import { requirePermission } from './middleware/rbac';
 import { getPlatformHealthOverview, getOperationalOverview } from './services/ceoDashboard.service';
 import { createVideoUploadRouter } from './routes/video-upload.route';
 import { createCorsMiddleware, parseAllowedOrigins } from './middleware/cors';
+import { createObservabilityMiddleware } from './middleware/observability';
 import { Queue } from 'bullmq';
 import { JWT_SECRET } from './config/jwt';
 import { assertSafeServiceEndpoints } from './config/serviceEndpointSafety';
@@ -55,6 +57,7 @@ import { createPublicVideosHandler } from './routes/feed.route';
 import { createHealthRouter } from './routes/health.route';
 import { getStorageConfigurationStatus } from './services/storage.service';
 import { sendDatabaseErrorResponse } from './config/databaseErrors';
+import { creatorSupportRouter } from './routes/support-cases.route';
 
 import { distributedAuthLimit } from './runtime/abuse';
 import { getRedisConnection, getVideoQueue, ensureQueueReady, closeQueueConnections, lazyRedisCommands } from './runtime/queues';
@@ -104,6 +107,7 @@ const allowedOrigins = parseAllowedOrigins(process.env.API_ALLOWED_ORIGINS, proc
 app.use(createCorsMiddleware(allowedOrigins));
 
 app.disable('x-powered-by');
+app.use(createObservabilityMiddleware());
 app.use(helmet());
 app.use(express.json({
   verify: (req, _res, buf) => {
@@ -115,7 +119,7 @@ app.use(cookieParser());
 const healthRouter = createHealthRouter({
   databaseConfigured,
   checkDatabase: verifyDatabaseRuntimeAccess,
-  getRedisStatus: () => connection.status === 'ready' ? 'connected' : 'unavailable',
+  getRedisStatus: async () => (await ensureQueueReady()) ? 'connected' : 'unavailable',
   getStorageStatus: getStorageConfigurationStatus,
 });
 app.use(healthRouter);
@@ -407,6 +411,26 @@ const videoUploadRouter = createVideoUploadRouter({
       });
       return video?.processingAttempts ?? null;
     },
+    async reconcileProcessing(videoId, userId) {
+      const result = await prisma.video.updateMany({
+        where: {
+          id: videoId,
+          channel: { userId },
+          status: { in: ['UPLOADED', 'PROCESSING', 'FAILED'] },
+          rawStorageKey: { not: null },
+        },
+        data: {
+          status: 'PROCESSING',
+          processingAttempts: { increment: 1 },
+        },
+      });
+      if (result.count !== 1) return null;
+      const video = await prisma.video.findUnique({
+        where: { id: videoId },
+        select: { processingAttempts: true },
+      });
+      return video?.processingAttempts ?? null;
+    },
     async markUploaded(videoId) {
       const result = await prisma.video.updateMany({
         where: { id: videoId, status: { in: ['UPLOADING', 'FAILED'] } },
@@ -488,6 +512,7 @@ const videoUploadRouter = createVideoUploadRouter({
     normalizeThumbnail: normalizeUploadedVideoThumbnail,
     publishAssets: publishProcessedVideoAssets,
     deletePublishedAssets: deletePublishedVideoAssets,
+    openPrivateMedia: openPrivateProcessingObject,
   },
   queue: videoQueue,
   isQueueReady: ensureQueueReady,
@@ -567,6 +592,7 @@ app.use('/api/v1/auth', distributedAuthLimit, (req, res, next) => {
   next();
 }, runtimeAuthRouter);
 app.use('/api/v1/ai', aiRouter);
+app.use('/api/v1/support', creatorSupportRouter);
 app.use('/api/v1/channels', channelImageUploadRouter);
 app.use('/api/v1/channels', channelRouter);
 app.use('/api/v1', interactionRouter);
@@ -588,7 +614,20 @@ app.use('/api/v1/admin/moderator-invitations', moderatorInvitationPublicRouter);
 app.use('/api/v1/admin', adminRouter);
 app.get('/api/v1/platform/health', authenticate, requireAdmin, requirePermission('platform.view_health'), async (_req: AuthRequest, res: Response) => {
   try {
-    const health = await getPlatformHealthOverview(true);
+    const redisConnected = connection.status === 'ready';
+    const health = await getPlatformHealthOverview(redisConnected, {
+      getQueueStats: redisConnected
+        ? async () => {
+            const counts = await getVideoQueue().getJobCounts('active', 'waiting', 'delayed', 'failed');
+            return {
+              active: counts.active ?? 0,
+              waiting: counts.waiting ?? 0,
+              delayed: counts.delayed ?? 0,
+              failed: counts.failed ?? 0,
+            };
+          }
+        : undefined,
+    });
     res.status(200).json(health);
   } catch (error) {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Internal error' });

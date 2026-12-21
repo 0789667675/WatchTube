@@ -6,12 +6,14 @@ import { useAuthSession } from '@/auth/AuthProvider';
 import { mobileAuthApi } from '@/auth/mobileAuthApi';
 import { getApiErrorMessage } from '@/api/client';
 import { ActionButton } from '@/components/ViewerStates';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
 export default function PasswordResetScreen() {
   const params = useLocalSearchParams<{ token?: string | string[] }>();
   const router = useRouter();
   const { refreshSession } = useAuthSession();
+  const { t } = useI18n();
   const rawToken = Array.isArray(params.token) ? params.token[0] : params.token;
   const token = rawToken?.trim() ?? '';
   const [email, setEmail] = useState('');
@@ -29,13 +31,13 @@ export default function PasswordResetScreen() {
         await mobileAuthApi.confirmPasswordReset(token, password);
         await refreshSession();
         setPassword('');
-        setMessage('Password updated. Sign in again on all devices.');
+        setMessage(t('auth.passwordUpdated'));
       } else {
         await mobileAuthApi.requestPasswordReset(email.trim());
-        setMessage('If an account exists for that email, password reset instructions may be sent.');
+        setMessage(t('auth.resetSent'));
       }
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError, 'The password reset request could not be completed.'));
+      setError(getApiErrorMessage(requestError, t('auth.resetFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -45,24 +47,26 @@ export default function PasswordResetScreen() {
     <SafeAreaView style={styles.fill}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.content}>
-          <Text style={styles.heading}>{token ? 'Choose a new password' : 'Reset your password'}</Text>
-          <Text style={styles.subtitle}>Enter your account details to continue.</Text>
+          <Text style={styles.heading}>
+            {token ? t('auth.newPasswordHeading') : t('auth.resetHeading')}
+          </Text>
+          <Text style={styles.subtitle}>{t('auth.resetSubtitle')}</Text>
           {token ? (
             <TextInput
-              accessibilityLabel="New password"
+              accessibilityLabel={t('auth.newPassword')}
               value={password}
               onChangeText={setPassword}
               secureTextEntry
               autoComplete="new-password"
               textContentType="newPassword"
               maxLength={128}
-              placeholder="New password"
+              placeholder={t('auth.newPassword')}
               placeholderTextColor={colors.muted}
               style={styles.input}
             />
           ) : (
             <TextInput
-              accessibilityLabel="Email"
+              accessibilityLabel={t('common.email')}
               value={email}
               onChangeText={setEmail}
               autoComplete="email"
@@ -71,7 +75,7 @@ export default function PasswordResetScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               maxLength={254}
-              placeholder="Email"
+              placeholder={t('common.email')}
               placeholderTextColor={colors.muted}
               style={styles.input}
             />
@@ -79,18 +83,29 @@ export default function PasswordResetScreen() {
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           {message ? <Text accessibilityRole="status" style={styles.muted}>{message}</Text> : null}
           <ActionButton
-            title={submitting ? 'Please wait…' : token ? 'Update password' : 'Request reset'}
+            title={
+              submitting
+                ? t('common.pleaseWait')
+                : token
+                  ? t('auth.updatePassword')
+                  : t('auth.requestReset')
+            }
             onPress={() => void submit()}
             disabled={submitting || (token ? password.length < 8 : !email.trim())}
           />
           {message && token ? (
             <ActionButton
-              title="Back to sign in"
+              title={t('auth.backToSignIn')}
               onPress={() => router.replace('/(tabs)/account')}
               secondary
             />
           ) : null}
-          <ActionButton title="Back" onPress={() => router.back()} secondary disabled={submitting} />
+          <ActionButton
+            title={t('common.back')}
+            onPress={() => router.back()}
+            secondary
+            disabled={submitting}
+          />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

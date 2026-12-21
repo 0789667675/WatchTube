@@ -18,6 +18,7 @@ import {
 import { listAuditLogs } from '../services/audit.service';
 import { InvalidCurrencyError } from '../services/finance/currencies';
 import { createProviderSettlementsRouter } from './settlements.route';
+import { getRedisConnection, getVideoQueue } from '../runtime/queues';
 
 const router = express.Router();
 
@@ -54,7 +55,20 @@ router.get('/ceo/financial-intelligence', requireSuperAdmin, async (_req: AuthRe
 // Platform operational health: Admins with platform.view_health or SUPER_ADMIN
 router.get('/platform/health', requirePermission('platform.view_health'), async (_req: AuthRequest, res: Response) => {
   try {
-    const health = await getPlatformHealthOverview(true);
+    const redisConnected = getRedisConnection().status === 'ready';
+    const health = await getPlatformHealthOverview(redisConnected, {
+      getQueueStats: redisConnected
+        ? async () => {
+            const counts = await getVideoQueue().getJobCounts('active', 'waiting', 'delayed', 'failed');
+            return {
+              active: counts.active ?? 0,
+              waiting: counts.waiting ?? 0,
+              delayed: counts.delayed ?? 0,
+              failed: counts.failed ?? 0,
+            };
+          }
+        : undefined,
+    });
     res.status(200).json(health);
   } catch (error) {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Internal error' });

@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-12-10",
+  "scope": "Actual local environment configuration transfer from the protected reference into the migration target. No production deployment, hosted environment edit, production migration, credential rotation, or service purchase was performed.",
+  "valuePolicy": "This report records file names, variable names, counts, mappings, and pass/fail status only. No secret values or credential-bearing URLs are recorded.",
+  "files": [
+    {
+      "source": "D:/watchtube/watchtube/.env",
+      "target": "D:/watch/watchtube/.env",
+      "action": "merged-with-existing-target",
+      "sourceKeyCount": 22,
+      "targetKeyCount": 25,
+      "sourceValuesPreserved": 22,
+      "targetOnlyKeys": [
+        "API_ALLOWED_ORIGINS",
+        "WATCHTUBE_LOCAL_DATABASE_URL",
+        "WATCHTUBE_PUBLIC_ORIGIN"
+      ],
+      "conflicts": []
+    },
+    {
+      "source": "D:/watchtube/watchtube/apps/api/.env",
+      "target": "D:/watch/watchtube/apps/api/.env",
+      "action": "transferred-with-local-database-target-remap",
+      "keyCount": 27,
+      "changedKeys": [
+        "WATCHTUBE_DATABASE_URL"
+      ],
+      "preservedHostedDatabaseUrls": [
+        "DATABASE_URL",
+        "DATABASE_URL_UNPOOLED"
+      ],
+      "localDatabaseTarget": "watchtube_dev"
+    },
+    {
+      "source": "D:/watchtube/watchtube/apps/worker/.env",
+      "target": "D:/watch/watchtube/apps/worker/.env",
+      "action": "transferred-with-local-database-target-remap",
+      "keyCount": 25,
+      "changedKeys": [
+        "WATCHTUBE_DATABASE_URL"
+      ],
+      "preservedHostedDatabaseUrls": [
+        "DATABASE_URL",
+        "DATABASE_URL_UNPOOLED"
+      ],
+      "localDatabaseTarget": "watchtube_dev"
+    },
+    {
+      "source": "D:/watchtube/watchtube/packages/database/.env",
+      "target": "D:/watch/watchtube/packages/database/.env",
+      "action": "transferred-with-local-database-target-remap",
+      "keyCount": 2,
+      "changedKeys": [
+        "DATABASE_URL",
+        "DATABASE_URL_UNPOOLED"
+      ],
+      "localDatabaseTarget": "watchtube_dev",
+      "credentialsHostPortAndQueryPreserved": true
+    },
+    {
+      "source": "D:/watchtube/watchtube/.neon",
+      "target": "D:/watch/watchtube/.neon",
+      "action": "copied",
+      "byteIdentical": true
+    }
+  ],
+  "notCopied": [
+    {
+      "source": "D:/watchtube/watchtube/secret.env",
+      "reason": "Redundant, not loaded automatically, and all 11 values were already represented in the target. Copying would duplicate an unloaded secret file.",
+      "targetObserved": "present-and-byte-identical",
+      "keyCount": 11,
+      "targetKeyCount": 11,
+      "targetByteIdentical": true,
+      "uniqueKeys": [],
+      "keys": [
+        "DATABASE_URL",
+        "DATABASE_URL_UNPOOLED",
+        "JWT_SECRET",
+        "ADS_TRACKING_SECRET",
+        "REDIS_URL",
+        "UPSTASH_REDIS_REST_URL",
+        "UPSTASH_REDIS_REST_TOKEN",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY"
+      ]
+    }
+  ],
+  "databaseMapping": {
+    "oldLocalDatabase": "watchtube",
+    "targetLocalDatabase": "watchtube_dev",
+    "targetMigrations": 13,
+    "apiWorkerLeastPrivilegeRolesReused": false,
+    "reason": "The old API and worker runtime roles connect to the target database but have no table grants there. Reusing them would break package dev/start. Local package URLs use the old database-owner credentials with only the database path changed.",
+    "targetScopedRuntimeRolesRemainOwnerWork": true
+  },
+  "unmapped": {
+    "noSourceValue": [
+      "WATCHTUBE_FOUNDER_PORTAL_PATH",
+      "WATCHTUBE_ADMIN_PORTAL_PATH",
+      "WATCHTUBE_MODERATOR_PORTAL_PATH",
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_USER",
+      "SMTP_PASS",
+      "SMTP_FROM",
+      "WTPP_PII_ENCRYPTION_KEY"
+    ],
+    "optionalOrInjected": [
+      "WATCHTUBE_LOCAL_ONLY",
+      "REDIS_HOST",
+      "REDIS_PORT"
+    ],
+    "noActualSourceEnvFile": [
+      "VITE_API_BASE_URL",
+      "EXPO_PUBLIC_API_BASE_URL"
+    ],
+    "absentSourceFamilies": [
+      "MTN_MOMO_*",
+      "AIRTEL_MONEY_*",
+      "AI provider credentials"
+    ]
+  },
+  "verification": {
+    "environmentLoad": {
+      "root": { "keyCount": 25, "keysMatchParsedFile": true, "duplicates": [], "suspiciousValues": [] },
+      "api": { "keyCount": 27, "keysMatchParsedFile": true, "duplicates": [], "suspiciousValues": [], "intentionalEmptyKeys": ["API_ALLOWED_ORIGINS"] },
+      "worker": { "keyCount": 25, "keysMatchParsedFile": true, "duplicates": [], "suspiciousValues": [] },
+      "database": { "keyCount": 2, "keysMatchParsedFile": true, "duplicates": [], "suspiciousValues": [] }
+    },
+    "prismaStatus": {
+      "database": "watchtube_dev",
+      "migrations": 13,
+      "upToDate": true
+    },
+    "apiReady": {
+      "database": "connected",
+      "storage": "configured",
+      "redisHealthField": "unavailable-because-lazy",
+      "directRedisPing": "PONG"
+    },
+    "worker": {
+      "databaseSelect": "passed",
+      "redisPing": "PONG",
+      "storageFields": "present"
+    },
+    "tests": {
+      "apiSerial": "452 passed, 0 failed, 0 cancelled, 0 skipped",
+      "database": "17 passed",
+      "next": "10 passed"
+    },
+    "git": {
+      "envFilesIgnored": true,
+      "envFilesTracked": false,
+      "neonIgnored": true,
+      "stagedOrCommitted": false
+    },
+    "acl": {
+      "packageEnvFilesRestrictedToDeveloperAndSystem": true
+    }
+  },
+  "securityNote": "An intermediate diagnostic command echoed package database URL lines to the local terminal session. No value was written to repository files, reports, commits, or the final response. No credential rotation was performed; owner review of Neon credential exposure is recommended."
+}

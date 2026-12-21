@@ -1,4 +1,4 @@
-import { Worker, Job, WorkerOptions, UnrecoverableError } from 'bullmq';
+import { Worker, Job, WorkerOptions, UnrecoverableError, Queue } from 'bullmq';
 import IORedis from 'ioredis';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -91,25 +91,32 @@ const TEMP_BASE_DIR = getSafeTempBaseDir();
  * R2_BUCKET_PUBLIC_URL supplies a valid domain.
  */
 export function getPublicDomain(): string {
-    const raw = (process.env.R2_PUBLIC_DOMAIN || process.env.R2_BUCKET_PUBLIC_URL || '').trim();
-    const candidate = raw.split(/\s+/)[0];
-    if (
-        !candidate
-        || /(your[_-]|replace.?with|placeholder|x{4,})/i.test(candidate)
-    ) {
+    const candidates = [process.env.R2_PUBLIC_DOMAIN, process.env.R2_BUCKET_PUBLIC_URL]
+        .flatMap((value) => (value ?? '').trim().split(/\s+/).filter(Boolean));
+    if (candidates.length === 0) {
         throw new Error('[Worker] Configure R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL to generate public media URLs.');
     }
-    let url: URL;
-    try {
-        const httpsCandidate = candidate.replace(/^http:\/\//i, 'https://');
-        url = new URL(httpsCandidate.includes('://') ? httpsCandidate : `https://${httpsCandidate}`);
-    } catch {
+    let foundInvalidCandidate = false;
+    for (const candidate of candidates) {
+        if (/(your[_-]|replace.?with|placeholder|x{4,})/i.test(candidate)) continue;
+        let url: URL;
+        try {
+            const httpsCandidate = candidate.replace(/^http:\/\//i, 'https://');
+            url = new URL(httpsCandidate.includes('://') ? httpsCandidate : `https://${httpsCandidate}`);
+        } catch {
+            foundInvalidCandidate = true;
+            continue;
+        }
+        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+            foundInvalidCandidate = true;
+            continue;
+        }
+        return `${url.host}${url.pathname.replace(/\/+$/, '')}`;
+    }
+    if (foundInvalidCandidate) {
         throw new Error('[Worker] R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL must be a valid HTTPS URL.');
     }
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
-        throw new Error('[Worker] R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL must be a valid HTTPS URL.');
-    }
-    return `${url.host}${url.pathname.replace(/\/+$/, '')}`;
+    throw new Error('[Worker] Configure R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL to generate public media URLs.');
 }
 
 const renditions = [
@@ -424,6 +431,7 @@ let phase: 'stopped' | 'starting' | 'running' | 'stopping' = 'stopped';
 let lastCompletedAt: string | null = null;
 let lastFailedAt: string | null = null;
 let emailDeliveryConfigured = false;
+let redisBullMqCompatible = false;
 const failureReconciliations = new Set<Promise<void>>();
 
 /** Local operational snapshot; no public HTTP listener and no dependency uptime claims. */
@@ -431,12 +439,37 @@ export function getWorkerHealth() {
     return {
         phase,
         redisConnected: activeRedisConnection?.status === 'ready',
+        redisBullMqCompatible,
         queueRunning: Boolean(activeWorker?.isRunning()) && !shuttingDown,
         emailProcessorStarted: activeEmailProcessor?.isStarted() ?? false,
         emailDeliveryConfigured,
         lastCompletedAt,
         lastFailedAt,
+        activeJobs: null as number | null,
+        waitingJobs: null as number | null,
+        failedJobs: null as number | null,
+        delayedJobs: null as number | null,
     };
+}
+
+export async function getWorkerHealthSnapshot() {
+    const base = getWorkerHealth();
+    if (!activeWorker || !activeRedisConnection) return base;
+    const healthQueue = new Queue(VIDEO_QUEUE_NAME, { connection: activeRedisConnection });
+    try {
+        const counts = await healthQueue.getJobCounts('active', 'waiting', 'failed', 'delayed');
+        return {
+            ...base,
+            activeJobs: counts.active,
+            waitingJobs: counts.waiting,
+            failedJobs: counts.failed,
+            delayedJobs: counts.delayed,
+        };
+    } catch {
+        return base;
+    } finally {
+        await healthQueue.close();
+    }
 }
 
 /** Also handles BullMQ's terminal stalled-job failure, which bypasses the processor catch. */
@@ -487,6 +520,7 @@ export function shutdownWorker(): Promise<void> {
             activeRedisConnection = null;
         }
         const databaseDrain = await Promise.allSettled([prisma.$disconnect()]);
+        redisBullMqCompatible = false;
         phase = 'stopped';
         if ([...drains, ...databaseDrain].some((result) => result.status === 'rejected')) {
             throw new Error('Worker shutdown did not complete cleanly.');
@@ -538,9 +572,29 @@ export function startWorker(): void {
         let redisFailureLogged = false;
         activeRedisConnection.on('ready', () => {
             redisFailureLogged = false;
-            console.log('[Worker] Redis connection established.');
+            void activeRedisConnection!.info('server').then((info) => {
+                const versionMatch = /^redis_version:(.+)$/m.exec(info);
+                const major = versionMatch ? Number.parseInt(versionMatch[1].trim().split('.')[0] ?? '0', 10) : 0;
+                if (!Number.isFinite(major) || major < 5) {
+                    redisBullMqCompatible = false;
+                    console.error('[Worker] Redis 5 or newer is required for BullMQ; video processing is disabled.');
+                    if (activeWorker) {
+                        void activeWorker.close().then(() => {
+                            activeWorker = null;
+                            if (!shuttingDown) phase = 'stopped';
+                        });
+                    }
+                    return;
+                }
+                redisBullMqCompatible = true;
+                console.log('[Worker] Redis connection established.');
+            }).catch(() => {
+                redisBullMqCompatible = false;
+                console.error('[Worker] Redis compatibility could not be verified; video processing is disabled.');
+            });
         });
         activeRedisConnection.on('error', (error: NodeJS.ErrnoException) => {
+            redisBullMqCompatible = false;
             if (redisFailureLogged) return;
             redisFailureLogged = true;
             const code = error.code && /^[A-Z0-9_]{1,40}$/.test(error.code) ? ` (${error.code})` : '';
@@ -585,7 +639,9 @@ export function startWorker(): void {
     }
 
     healthTimer = setInterval(() => {
-        console.log('[Worker] Health snapshot.', getWorkerHealth());
+        void getWorkerHealthSnapshot().then((snapshot) => {
+            console.log('[Worker] Health snapshot.', snapshot);
+        });
     }, 30000);
     // Keep an email-only process alive; its poller timer is intentionally unrefed.
     if (activeWorker) healthTimer.unref();

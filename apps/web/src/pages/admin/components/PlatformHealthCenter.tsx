@@ -33,26 +33,31 @@ interface PlatformHealthResponse {
   databaseDetails?: {
     status: string;
     latencyMs: number | null;
-    appliedMigrationsCount: number;
+    appliedMigrations: {
+      status: 'AVAILABLE' | 'UNAVAILABLE';
+      count: number | null;
+    };
   };
   videoQueue?: {
     redisStatus: string;
+    dataStatus: 'AVAILABLE' | 'UNAVAILABLE';
     backlog: {
       uploaded: number;
       processing: number;
       failed: number;
       ready: number;
-    };
+    } | null;
   };
   emailOutbox?: {
-    status: 'HEALTHY' | 'DEGRADED';
+    status: 'HEALTHY' | 'DEGRADED' | 'UNAVAILABLE';
+    dataStatus: 'AVAILABLE' | 'UNAVAILABLE';
     stats: {
       pending: number;
       processing: number;
       sent: number;
       failed: number;
       staleProcessing: number;
-    };
+    } | null;
   };
   payments?: {
     mtnMoMo: {
@@ -74,6 +79,7 @@ interface PlatformHealthResponse {
 }
 
 interface OperationalOverviewResponse {
+  dataStatus: 'AVAILABLE' | 'UNAVAILABLE';
   users: {
     total: number;
     byStatus: {
@@ -82,12 +88,12 @@ interface OperationalOverviewResponse {
       restricted: number;
       suspended: number;
     };
-  };
+  } | null;
   creators: {
     totalChannels: number;
     verifiedChannels: number;
     monetizedChannels: number;
-  };
+  } | null;
   content: {
     totalVideos: number;
     publishedVideos: number;
@@ -96,7 +102,7 @@ interface OperationalOverviewResponse {
     shortsCount: number;
     standardVideosCount: number;
     totalViews: number;
-  };
+  } | null;
   queues: {
     openCases: number;
     urgentCases: number;
@@ -104,7 +110,7 @@ interface OperationalOverviewResponse {
     pendingWtpp: number;
     openClaims: number;
     pendingApprovals: number;
-  };
+  } | null;
   timestamp: string;
 }
 
@@ -294,9 +300,9 @@ export const PlatformHealthCenter: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between">
-              <span>Migrations Applied:</span>
+              <span>Applied Migrations:</span>
               <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                {health?.databaseDetails?.appliedMigrationsCount || 10} of 10 applied
+                {health?.databaseDetails?.appliedMigrations?.count ?? 'Unavailable'}
               </span>
             </div>
           </div>
@@ -311,24 +317,26 @@ export const PlatformHealthCenter: React.FC = () => {
             </div>
             {statusBadge(health?.videoQueue?.redisStatus || health?.redisQueue?.status || 'UNKNOWN')}
           </div>
-          <div className="mt-4 grid grid-cols-4 gap-1 text-center text-xs">
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">Ready</div>
-              <div className="font-bold text-emerald-600">{health?.videoQueue?.backlog?.ready ?? 0}</div>
+          {health?.videoQueue?.backlog ? (
+            <div className="mt-4 grid grid-cols-4 gap-1 text-center text-xs">
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">Ready</div>
+                <div className="font-bold text-emerald-600">{health.videoQueue.backlog.ready}</div>
+              </div>
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">Uploaded</div>
+                <div className="font-bold text-text-primary">{health.videoQueue.backlog.uploaded}</div>
+              </div>
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">Processing</div>
+                <div className="font-bold text-amber-600">{health.videoQueue.backlog.processing}</div>
+              </div>
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">Failed</div>
+                <div className="font-bold text-red-600">{health.videoQueue.backlog.failed}</div>
+              </div>
             </div>
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">Uploaded</div>
-              <div className="font-bold text-text-primary">{health?.videoQueue?.backlog?.uploaded ?? 0}</div>
-            </div>
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">Processing</div>
-              <div className="font-bold text-amber-600">{health?.videoQueue?.backlog?.processing ?? 0}</div>
-            </div>
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">Failed</div>
-              <div className="font-bold text-red-600">{health?.videoQueue?.backlog?.failed ?? 0}</div>
-            </div>
-          </div>
+          ) : <p className="mt-4 text-xs text-text-muted">Backlog metrics unavailable.</p>}
         </div>
 
         {/* Cloud Storage (R2) */}
@@ -362,24 +370,26 @@ export const PlatformHealthCenter: React.FC = () => {
             </div>
             {statusBadge(health?.emailOutbox?.status || 'HEALTHY')}
           </div>
-          <div className="mt-4 grid grid-cols-4 gap-1 text-center text-xs">
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">Sent</div>
-              <div className="font-bold text-emerald-600">{health?.emailOutbox?.stats?.sent ?? 0}</div>
+          {health?.emailOutbox?.stats ? (
+            <div className="mt-4 grid grid-cols-4 gap-1 text-center text-xs">
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">Sent</div>
+                <div className="font-bold text-emerald-600">{health.emailOutbox.stats.sent}</div>
+              </div>
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">Pending</div>
+                <div className="font-bold text-text-primary">{health.emailOutbox.stats.pending}</div>
+              </div>
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">In-Flight</div>
+                <div className="font-bold text-amber-600">{health.emailOutbox.stats.processing}</div>
+              </div>
+              <div className="rounded bg-surface-subtle p-1.5">
+                <div className="text-text-muted text-[10px]">Failed</div>
+                <div className="font-bold text-red-600">{health.emailOutbox.stats.failed}</div>
+              </div>
             </div>
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">Pending</div>
-              <div className="font-bold text-text-primary">{health?.emailOutbox?.stats?.pending ?? 0}</div>
-            </div>
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">In-Flight</div>
-              <div className="font-bold text-amber-600">{health?.emailOutbox?.stats?.processing ?? 0}</div>
-            </div>
-            <div className="rounded bg-surface-subtle p-1.5">
-              <div className="text-text-muted text-[10px]">Failed</div>
-              <div className="font-bold text-red-600">{health?.emailOutbox?.stats?.failed ?? 0}</div>
-            </div>
-          </div>
+          ) : <p className="mt-4 text-xs text-text-muted">Outbox metrics unavailable.</p>}
         </div>
 
         {/* Payment Gateways */}
@@ -410,46 +420,50 @@ export const PlatformHealthCenter: React.FC = () => {
           <h3 className="text-base font-bold text-text-primary mb-4">
             Platform Operational Metrics
           </h3>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div className="rounded-lg bg-surface-subtle p-4">
-              <div className="text-xs text-text-muted uppercase font-semibold">User Accounts</div>
-              <div className="mt-1 text-2xl font-bold text-text-primary">{overview.users.total}</div>
-              <div className="mt-2 text-xs text-text-muted space-y-0.5">
-                <div>Good Standing: {overview.users.byStatus.goodStanding}</div>
-                <div>Suspended: {overview.users.byStatus.suspended}</div>
+          {overview.dataStatus !== 'AVAILABLE' || !overview.users || !overview.creators || !overview.content || !overview.queues ? (
+            <p className="text-sm text-text-muted" role="status">Operational metrics unavailable; no counts are being reported.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="rounded-lg bg-surface-subtle p-4">
+                <div className="text-xs text-text-muted uppercase font-semibold">User Accounts</div>
+                <div className="mt-1 text-2xl font-bold text-text-primary">{overview.users.total}</div>
+                <div className="mt-2 text-xs text-text-muted space-y-0.5">
+                  <div>Good Standing: {overview.users.byStatus.goodStanding}</div>
+                  <div>Suspended: {overview.users.byStatus.suspended}</div>
+                </div>
               </div>
-            </div>
 
-            <div className="rounded-lg bg-surface-subtle p-4">
-              <div className="text-xs text-text-muted uppercase font-semibold">Creator Channels</div>
-              <div className="mt-1 text-2xl font-bold text-text-primary">{overview.creators.totalChannels}</div>
-              <div className="mt-2 text-xs text-text-muted space-y-0.5">
-                <div>Verified: {overview.creators.verifiedChannels}</div>
-                <div>Monetized: {overview.creators.monetizedChannels}</div>
+              <div className="rounded-lg bg-surface-subtle p-4">
+                <div className="text-xs text-text-muted uppercase font-semibold">Creator Channels</div>
+                <div className="mt-1 text-2xl font-bold text-text-primary">{overview.creators.totalChannels}</div>
+                <div className="mt-2 text-xs text-text-muted space-y-0.5">
+                  <div>Verified: {overview.creators.verifiedChannels}</div>
+                  <div>Monetized: {overview.creators.monetizedChannels}</div>
+                </div>
               </div>
-            </div>
 
-            <div className="rounded-lg bg-surface-subtle p-4">
-              <div className="text-xs text-text-muted uppercase font-semibold">Video Catalog</div>
-              <div className="mt-1 text-2xl font-bold text-text-primary">{overview.content.totalVideos}</div>
-              <div className="mt-2 text-xs text-text-muted space-y-0.5">
-                <div>Published: {overview.content.publishedVideos}</div>
-                <div>Total Views: {overview.content.totalViews.toLocaleString()}</div>
+              <div className="rounded-lg bg-surface-subtle p-4">
+                <div className="text-xs text-text-muted uppercase font-semibold">Video Catalog</div>
+                <div className="mt-1 text-2xl font-bold text-text-primary">{overview.content.totalVideos}</div>
+                <div className="mt-2 text-xs text-text-muted space-y-0.5">
+                  <div>Published: {overview.content.publishedVideos}</div>
+                  <div>Total Views: {overview.content.totalViews.toLocaleString()}</div>
+                </div>
               </div>
-            </div>
 
-            <div className="rounded-lg bg-surface-subtle p-4">
-              <div className="text-xs text-text-muted uppercase font-semibold">Active Queues</div>
-              <div className="mt-1 text-2xl font-bold text-text-primary">
-                {overview.queues.openCases + overview.queues.openReports + overview.queues.pendingWtpp}
-              </div>
-              <div className="mt-2 text-xs text-text-muted space-y-0.5">
-                <div>Support Cases: {overview.queues.openCases}</div>
-                <div>Pending WTPP: {overview.queues.pendingWtpp}</div>
-                <div>Open Reports: {overview.queues.openReports}</div>
+              <div className="rounded-lg bg-surface-subtle p-4">
+                <div className="text-xs text-text-muted uppercase font-semibold">Active Queues</div>
+                <div className="mt-1 text-2xl font-bold text-text-primary">
+                  {overview.queues.openCases + overview.queues.openReports + overview.queues.pendingWtpp}
+                </div>
+                <div className="mt-2 text-xs text-text-muted space-y-0.5">
+                  <div>Support Cases: {overview.queues.openCases}</div>
+                  <div>Pending WTPP: {overview.queues.pendingWtpp}</div>
+                  <div>Open Reports: {overview.queues.openReports}</div>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 

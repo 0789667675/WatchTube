@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, useCallback, type FormEvent } from 'react';
 import axios from 'axios';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -105,6 +105,7 @@ export function SettingsPage() {
   const [newPassword, setNewPassword] = useState('');
   const [securityError, setSecurityError] = useState('');
   const [securityNotice, setSecurityNotice] = useState('');
+  const [sessionError, setSessionError] = useState('');
   const [sessions, setSessions] = useState<Array<{
     id: string;
     userAgent: string | null;
@@ -161,6 +162,16 @@ export function SettingsPage() {
     return () => controller.abort();
   }, [attempt, reset, selectedChannelId]);
 
+  const loadSessions = useCallback(async () => {
+    setSessionError('');
+    try {
+      const response = await apiClient.get<{ sessions: typeof sessions }>('/api/v1/auth/sessions');
+      setSessions(response.data.sessions);
+    } catch (error) {
+      setSessionError(getApiErrorMessage(error, 'Active sessions could not be loaded.'));
+    }
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
     apiClient.get<unknown>('/api/v1/auth/sessions', { signal: controller.signal })
@@ -174,9 +185,12 @@ export function SettingsPage() {
           setSessions(data.sessions as typeof sessions);
         }
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        setSessionError(getApiErrorMessage(error, 'Active sessions could not be loaded.'));
+      });
     return () => controller.abort();
-  }, []);
+  }, [loadSessions]);
 
   const currentResult: SettingsLoadResult = loadResult.channelId === selectedChannelId
     ? loadResult
@@ -426,7 +440,18 @@ export function SettingsPage() {
           </form>
           <div>
             <h3 className="font-semibold">Active sessions</h3>
-            {sessions.length === 0 ? (
+            {sessionError ? (
+              <div className="mt-2 flex items-center gap-2">
+                <p className="text-sm text-status-warning">{sessionError}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadSessions()}
+                  className="min-h-10 rounded-control border border-border px-4 text-sm font-semibold hover:bg-surface-hover"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : sessions.length === 0 ? (
               <p className="mt-2 text-sm text-text-muted">No other active session information is available.</p>
             ) : (
               <ul className="mt-3 space-y-2">

@@ -23,7 +23,7 @@ test('Responsive Display Ads & In-Feed Ad Placements Verification Suite', async 
       { HomeContent },
       { TrendingContent },
       { AdTelemetryTracker },
-      { isValidSafeUrl },
+      { isSafeNavigationUrl, isValidSafeUrl },
     ] = await Promise.all([
       vite.ssrLoadModule('/src/components/advertising/DisplayAdSidebar.tsx'),
       vite.ssrLoadModule('/src/components/advertising/NativeFeedAdCard.tsx'),
@@ -191,6 +191,12 @@ test('Responsive Display Ads & In-Feed Ad Placements Verification Suite', async 
 
       assert.equal(isValidSafeUrl('https://valid-advertiser.com/landing'), true);
       assert.equal(isValidSafeUrl('http://valid-advertiser.com/landing'), true);
+
+      // Click-through destinations are stricter: HTTPS only, no credentials.
+      assert.equal(isSafeNavigationUrl('https://valid-advertiser.com/landing'), true);
+      assert.equal(isSafeNavigationUrl('http://valid-advertiser.com/landing'), false);
+      assert.equal(isSafeNavigationUrl('https://user:pass@valid-advertiser.com/landing'), false);
+      assert.equal(isSafeNavigationUrl('javascript:window.open("https://evil.example.com")'), false);
     });
 
     await t.test('8. Duplicate placement prevention: duplicate ad IDs in the same feed are prevented', () => {

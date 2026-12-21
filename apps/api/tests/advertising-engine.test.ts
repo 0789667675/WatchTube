@@ -4,6 +4,7 @@ import {
   AdDecisionEngine,
   VastAdProviderAdapter,
   AdsterraDisplayAdapter,
+  MonetagDisplayAdapter,
   DirectAdvertiserAdapter,
   signAdToken,
   verifyAdToken,
@@ -123,6 +124,18 @@ test('AdsterraDisplayAdapter serves sandboxed banner placements', async () => {
   assert.equal(result?.payload?.height, 250);
 });
 
+test('MonetagDisplayAdapter fails open until live delivery is verified', async () => {
+  const adapter = new MonetagDisplayAdapter();
+  const result = await adapter.requestAd(
+    { placement: 'NATIVE_FEED', videoId: 'video-test-123' },
+    { zoneId: 'monetag-zone-1' }
+  );
+
+  assert.equal(result?.decision, 'NO_FILL');
+  assert.equal(result?.fallbackAction, 'FAIL_OPEN');
+  assert.equal(result?.providerType, 'MONETAG');
+});
+
 test('DirectAdvertiserAdapter serves self-hosted campaigns', async () => {
   const adapter = new DirectAdvertiserAdapter();
   const request: AdDecisionRequest = {
@@ -145,6 +158,24 @@ test('DirectAdvertiserAdapter serves self-hosted campaigns', async () => {
   assert.equal(result?.format, 'DIRECT_VIDEO');
   assert.equal(result?.payload?.title, 'Summer WatchTube Special');
   assert.equal(result?.payload?.videoUrl, 'https://cdn.watchtube.com/ads/summer.mp4');
+});
+
+test('DirectAdvertiserAdapter rejects unsafe destination URLs', async () => {
+  const adapter = new DirectAdvertiserAdapter('direct-secure', 'Secure Direct Campaign', {
+    allowPlaceholderUrls: true,
+  });
+  for (const targetUrl of [
+    'javascript:alert(1)',
+    'http://advertiser.com/deal',
+    'https://advertiser.com/#fragment',
+    'https://user:password@advertiser.com/deal',
+  ]) {
+    const result = await adapter.requestAd(
+      { placement: 'DISPLAY_BANNER', videoId: 'video-test-123' },
+      { campaign: { id: 'unsafe', title: 'Unsafe', targetUrl } },
+    );
+    assert.equal(result?.decision, 'NO_FILL');
+  }
 });
 
 test('AdDecisionEngine enforces fail-open: returns NO_FILL on empty providers', async () => {

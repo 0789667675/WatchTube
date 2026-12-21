@@ -65,9 +65,7 @@ export function getStorageConfigurationStatus(requirePublicMediaUrl = true): Sto
     if (requirePublicMediaUrl) {
         let publicMediaConfigured = false;
         try {
-            const publicDomain = process.env.R2_PUBLIC_DOMAIN || process.env.R2_BUCKET_PUBLIC_URL;
-            if (!hasConfiguredValue(publicDomain)) throw new Error('Public media URL is not configured.');
-            getPublicMediaBaseUrl(publicDomain);
+            getPublicMediaBaseUrl();
             publicMediaConfigured = true;
         } catch {
             publicMediaConfigured = false;
@@ -207,6 +205,35 @@ export async function inspectRawObject(key: string): Promise<{ contentLength?: n
     }
 }
 
+export async function openPrivateProcessingObject(
+        videoId: string,
+        fileName: string,
+    ): Promise<{ body: Readable; contentLength?: number; contentType?: string } | null> {
+        if (
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(videoId)
+            || !/^(?:master|360p|540p|720p|1080p)(?:\.m3u8|_[0-9]{3}\.ts)$|^(?:poster\.jpg|custom-thumbnail-[0-9a-f-]{36}\.webp)$|^[0-9a-zA-Z_-]+\.m3u8$|^[0-9a-zA-Z_-]+_[0-9]{3}\.ts$/i.test(fileName)
+        ) {
+            throw new Error('Invalid private media object name.');
+        }
+        const key = `processing/${videoId}/${fileName}`;
+        try {
+            const result = await getStorageClient().send(new GetObjectCommand({
+                Bucket: getRawBucket(),
+                Key: key,
+            }));
+            if (!result.Body) return null;
+            const body = result.Body as Readable;
+            return {
+                body,
+                contentLength: result.ContentLength,
+                contentType: result.ContentType,
+            };
+        } catch (error) {
+            if (isNotFoundError(error)) return null;
+            throw error;
+        }
+}
+
 function getPublicObjectContentType(key: string): string {
     if (key.endsWith('.m3u8')) return 'application/vnd.apple.mpegurl';
     if (key.endsWith('.ts')) return 'video/MP2T';
@@ -241,7 +268,6 @@ export async function publishProcessedVideoAssets(
     const publicBucket = getBucketName('R2_BUCKET_PUBLIC', PUBLIC_BUCKET_DEFAULT);
     const prefix = `processing/${videoId}/`;
     const publicPrefix = `media/${videoId}/`;
-    const publicDomain = process.env.R2_PUBLIC_DOMAIN || process.env.R2_BUCKET_PUBLIC_URL || '';
     const uploadedKeys: string[] = [];
     let continuationToken: string | undefined;
     let posterUrl: string | undefined;
@@ -277,12 +303,12 @@ export async function publishProcessedVideoAssets(
                     MetadataDirective: 'REPLACE',
                 }));
                 uploadedKeys.push(publicKey);
-                if (filename === 'poster.jpg') posterUrl = getPublicMediaUrl(publicDomain, publicKey);
+                if (filename === 'poster.jpg') posterUrl = getPublicMediaUrl(undefined, publicKey);
                 if (isCustomThumbnail) {
-                    customThumbnailUrl = getPublicMediaUrl(publicDomain, publicKey);
+                    customThumbnailUrl = getPublicMediaUrl(undefined, publicKey);
                 }
                 const rendition = extractPublishedRenditionName(filename);
-                if (rendition) playlistUrls[rendition] = getPublicMediaUrl(publicDomain, publicKey);
+                if (rendition) playlistUrls[rendition] = getPublicMediaUrl(undefined, publicKey);
             }
             continuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
         } while (continuationToken);
@@ -442,23 +468,16 @@ export interface ChannelImageStorageAdapter {
 export interface ChannelImageStorageConfig {
     rawBucket: string | undefined;
     publicBucket: string;
-    publicDomain: string;
+    publicDomain?: string;
 }
 
-function getPublicMediaBaseUrl(publicDomain: string): URL {
-    const configuredDomain = publicDomain.trim().split(/\s+/)[0];
-    if (!hasConfiguredValue(configuredDomain)) {
-        throw new StorageUnavailableError(
-            'Cloud storage is not configured. Missing environment variable: R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL.',
-        );
-    }
-
-    const httpsDomain = configuredDomain.replace(/^http:\/\//i, 'https://');
+function parsePublicMediaBaseUrlCandidate(candidate: string): URL | null {
+    const httpsDomain = candidate.replace(/^http:\/\//i, 'https://');
     let baseUrl: URL;
     try {
         baseUrl = new URL(httpsDomain.includes('://') ? httpsDomain : `https://${httpsDomain}`);
     } catch {
-        throw new StorageUnavailableError('Public media URL configuration is invalid.');
+        return null;
     }
     if (
         baseUrl.protocol !== 'https:'
@@ -467,12 +486,40 @@ function getPublicMediaBaseUrl(publicDomain: string): URL {
         || baseUrl.search
         || baseUrl.hash
     ) {
-        throw new StorageUnavailableError('Public media URL configuration is invalid.');
+        return null;
     }
     return baseUrl;
 }
 
-function getPublicMediaUrl(publicDomain: string, objectKey: string): string {
+function getPublicMediaBaseUrl(publicDomain?: string): URL {
+    const candidates = publicDomain !== undefined
+        ? publicDomain.trim().split(/\s+/).filter(Boolean)
+        : [
+            ...(process.env.R2_PUBLIC_DOMAIN ?? '').trim().split(/\s+/).filter(Boolean),
+            ...(process.env.R2_BUCKET_PUBLIC_URL ?? '').trim().split(/\s+/).filter(Boolean),
+        ];
+    if (candidates.length === 0) {
+        throw new StorageUnavailableError(
+            'Cloud storage is not configured. Missing environment variable: R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL.',
+        );
+    }
+
+    let foundInvalidCandidate = false;
+    for (const candidate of candidates) {
+        if (!hasConfiguredValue(candidate)) continue;
+        const baseUrl = parsePublicMediaBaseUrlCandidate(candidate);
+        if (baseUrl) return baseUrl;
+        foundInvalidCandidate = true;
+    }
+    if (foundInvalidCandidate) {
+        throw new StorageUnavailableError('Public media URL configuration is invalid.');
+    }
+    throw new StorageUnavailableError(
+        'Cloud storage is not configured. Missing environment variable: R2_PUBLIC_DOMAIN or R2_BUCKET_PUBLIC_URL.',
+    );
+}
+
+function getPublicMediaUrl(publicDomain: string | undefined, objectKey: string): string {
     const baseUrl = getPublicMediaBaseUrl(publicDomain);
     const basePath = baseUrl.pathname.replace(/\/+$/, '');
     const encodedKey = objectKey.split('/').map(encodeURIComponent).join('/');
@@ -626,8 +673,73 @@ const channelImageStorage = createChannelImageStorageService({
 }, {
     rawBucket: process.env.R2_BUCKET_RAW?.trim() || RAW_BUCKET_DEFAULT,
     publicBucket: process.env.R2_BUCKET_PUBLIC?.trim() || PUBLIC_BUCKET_DEFAULT,
-    publicDomain: process.env.R2_PUBLIC_DOMAIN || process.env.R2_BUCKET_PUBLIC_URL || '',
 });
 
 export const createChannelImageUploadTarget = channelImageStorage.createUploadTarget;
 export const publishVerifiedChannelImage = channelImageStorage.publishUploadedImage;
+
+export function detectSupportAttachmentType(bytes: Uint8Array): string | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    bytes.length >= 8
+    && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
+    && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
+  ) return 'image/png';
+  if (
+    bytes.length >= 12
+    && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+    && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+  ) return 'image/webp';
+  if (
+    bytes.length >= 5
+    && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d
+  ) return 'application/pdf';
+  return null;
+}
+
+export async function storeSupportAttachment(input: {
+  userId: string;
+  caseId: string;
+  contentType: string;
+  fileName: string;
+  bytes: Buffer;
+}): Promise<{ storageKey: string; signedUrl: string; expiresIn: number }> {
+  const detectedType = detectSupportAttachmentType(input.bytes);
+  if (!detectedType || detectedType !== input.contentType) {
+    throw new Error('Support attachment content does not match an allowed image or PDF type.');
+  }
+  const storageKey = `support-attachments/${input.userId}/${input.caseId}/${randomUUID()}`;
+  const rawBucket = getBucketName('R2_BUCKET_RAW', RAW_BUCKET_DEFAULT);
+  await getStorageClient().send(new PutObjectCommand({
+    Bucket: rawBucket,
+    Key: storageKey,
+    Body: input.bytes,
+    ContentType: input.contentType,
+    ContentLength: input.bytes.length,
+    CacheControl: 'private, max-age=0',
+    ContentDisposition: 'attachment',
+  }));
+  const signedUrl = await getSignedUrl(
+    getStorageClient(),
+    new GetObjectCommand({ Bucket: rawBucket, Key: storageKey }),
+    { expiresIn: UPLOAD_URL_TTL_SECONDS },
+  );
+  return { storageKey, signedUrl, expiresIn: UPLOAD_URL_TTL_SECONDS };
+}
+
+export async function resolveSupportAttachmentUrl(storageKey: string): Promise<string | null> {
+  if (!/^support-attachments\/[0-9a-f-]{36}\/[0-9a-f-]{36}\//i.test(storageKey)) return null;
+  const rawBucket = getBucketName('R2_BUCKET_RAW', RAW_BUCKET_DEFAULT);
+  try {
+    await getStorageClient().send(new HeadObjectCommand({ Bucket: rawBucket, Key: storageKey }));
+    return await getSignedUrl(
+      getStorageClient(),
+      new GetObjectCommand({ Bucket: rawBucket, Key: storageKey }),
+      { expiresIn: UPLOAD_URL_TTL_SECONDS },
+    );
+  } catch {
+    return null;
+  }
+}

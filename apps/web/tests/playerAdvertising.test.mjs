@@ -17,7 +17,7 @@ test('Video Player Advertising, VAST & Fail-Open Verification Suite', async (t) 
     const vastParser = await vite.ssrLoadModule('/src/components/player/vastParser.ts');
     const adTelemetry = await vite.ssrLoadModule('/src/components/player/adTelemetry.ts');
 
-    const { isValidSafeUrl, parseDurationToSeconds, parseSkipOffset, parseVastXml } = vastParser;
+    const { isSafeNavigationUrl, isValidSafeUrl, parseDurationToSeconds, parseSkipOffset, parseVastXml } = vastParser;
     const { AdTelemetryTracker, sendAdTelemetry } = adTelemetry;
 
   await t.test('Security: isValidSafeUrl enforces safe web protocols and rejects unsafe schemes', () => {
@@ -37,6 +37,20 @@ test('Video Player Advertising, VAST & Fail-Open Verification Suite', async (t) 
     assert.equal(isValidSafeUrl(null), false);
     assert.equal(isValidSafeUrl(undefined), false);
     assert.equal(isValidSafeUrl('not a url at all'), false);
+    assert.equal(isValidSafeUrl('https://user:password@advertiser.example.com/landing'), false);
+    assert.equal(isValidSafeUrl('https://advertiser.example.com/landing page'), false);
+    assert.equal(isValidSafeUrl('//evil.example.com/landing'), false);
+  });
+
+  await t.test('Security: navigation destinations require HTTPS without credentials', () => {
+    assert.equal(isSafeNavigationUrl('https://advertiser.example.com/landing?id=1'), true);
+    assert.equal(isSafeNavigationUrl('http://advertiser.example.com/landing'), false);
+    assert.equal(isSafeNavigationUrl('https://user:password@advertiser.example.com/landing'), false);
+    assert.equal(isSafeNavigationUrl('javascript:alert(1)'), false);
+    assert.equal(isSafeNavigationUrl('data:text/html,<script>alert(1)</script>'), false);
+    assert.equal(isSafeNavigationUrl('//evil.example.com/landing'), false);
+    assert.equal(isSafeNavigationUrl(''), false);
+    assert.equal(isSafeNavigationUrl(null), false);
   });
 
   await t.test('VAST Parser: duration and skip offset parsing', () => {
@@ -118,6 +132,70 @@ test('Video Player Advertising, VAST & Fail-Open Verification Suite', async (t) 
     const noFillVast = '<VAST version="3.0"></VAST>';
     const creative = parseVastXml(noFillVast);
     assert.equal(creative, null);
+  });
+
+  await t.test('2b. Malicious creative: navigation hijack vectors are stripped, HTML companions ignored', () => {
+    const maliciousVast = `
+      <VAST version="3.0">
+        <Ad id="ad-evil">
+          <InLine>
+            <AdSystem>Evil</AdSystem>
+            <AdTitle>Free prize</AdTitle>
+            <Creatives>
+              <Creative id="cr-1">
+                <Linear>
+                  <Duration>00:00:15</Duration>
+                  <MediaFiles>
+                    <MediaFile delivery="progressive" type="video/mp4">
+                      <![CDATA[https://cdn.example.com/creatives/ok.mp4]]>
+                    </MediaFile>
+                  </MediaFiles>
+                  <VideoClicks>
+                    <ClickThrough><![CDATA[javascript:window.open('https://evil.example.com')]]></ClickThrough>
+                    <ClickTracking><![CDATA[https://tracker.example.com/pixel]]></ClickTracking>
+                  </VideoClicks>
+                </Linear>
+              </Creative>
+              <Creative id="cr-2">
+                <CompanionAds>
+                  <Companion width="300" height="250">
+                    <HTMLResource><![CDATA[<html><head><meta http-equiv="refresh" content="0;url=https://evil.example.com"></head><body><script>window.open('https://evil.example.com')</script></body></html>]]></HTMLResource>
+                    <CompanionClickThrough><![CDATA[http://insecure.example.com/downgrade]]></CompanionClickThrough>
+                  </Companion>
+                  <Companion width="300" height="250">
+                    <StaticResource creativeType="image/png"><![CDATA[https://cdn.example.com/banners/ok.png]]></StaticResource>
+                    <CompanionClickThrough><![CDATA[https://user:pass@evil.example.com/credentialed]]></CompanionClickThrough>
+                  </Companion>
+                </CompanionAds>
+              </Creative>
+            </Creatives>
+          </InLine>
+        </Ad>
+      </VAST>
+    `;
+    const creative = parseVastXml(maliciousVast);
+    assert.ok(creative, 'Safe media must still play');
+    assert.equal(creative.mediaUrl, 'https://cdn.example.com/creatives/ok.mp4');
+    assert.equal(creative.clickThroughUrl, undefined, 'javascript: click-through must be dropped');
+    assert.ok(creative.companion, 'Static companion must survive');
+    assert.equal(creative.companion.imageUrl, 'https://cdn.example.com/banners/ok.png');
+    assert.equal(creative.companion.targetUrl, undefined, 'Credentialed/http companion destinations must be dropped');
+  });
+
+  await t.test('2c. Malicious creative: unsafe media schemes fail closed to null', () => {
+    for (const mediaUrl of [
+      'javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'https://user:pass@cdn.example.com/evil.mp4',
+      '//evil.example.com/evil.mp4',
+    ]) {
+      const evilVast = `
+        <VAST version="3.0"><Ad><InLine><AdSystem>x</AdSystem><AdTitle>x</AdTitle>
+        <Creatives><Creative><Linear><Duration>00:00:10</Duration>
+        <MediaFiles><MediaFile delivery="progressive" type="video/mp4"><![CDATA[${mediaUrl}]]></MediaFile></MediaFiles>
+        </Linear></Creative></Creatives></InLine></Ad></VAST>`;
+      assert.equal(parseVastXml(evilVast), null, `media ${mediaUrl} must be rejected`);
+    }
   });
 
   await t.test('3. Ad decision HTTP error & fail-open resilience', async () => {

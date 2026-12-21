@@ -17,6 +17,7 @@ import {
 import { useAuthSession } from '@/auth/AuthProvider';
 import { VideoFeedList } from '@/components/VideoFeedList';
 import { ActionButton, EmptyState, ErrorState, LoadingState } from '@/components/ViewerStates';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 import { formatChannelHandle } from '@/utils/format';
 import { goBackOrHome } from '@/utils/navigation';
@@ -38,6 +39,7 @@ export default function ChannelProfileScreen() {
   const normalizedHandle = formatChannelHandle(rawHandle);
   const router = useRouter();
   const { user, refreshSession } = useAuthSession();
+  const { t, formatNumber } = useI18n();
 
   const [channelResult, setChannelResult] = useState<ChannelResult>();
   const [retryCount, setRetryCount] = useState(0);
@@ -51,7 +53,7 @@ export default function ChannelProfileScreen() {
   const channelResultIsCurrent = channelResult?.key === channelRequestKey;
   const channel = channelResultIsCurrent ? channelResult.channel ?? null : null;
   const error = !normalizedHandle
-    ? 'This channel link is invalid.'
+    ? t('channel.invalidLink')
     : channelResultIsCurrent
       ? channelResult.error ?? null
       : null;
@@ -72,13 +74,13 @@ export default function ChannelProfileScreen() {
         if (!controller.signal.aborted) {
           setChannelResult({
             key: channelRequestKey,
-            error: getApiErrorMessage(err, 'This channel could not be loaded.'),
+            error: getApiErrorMessage(err, t('channel.loadFailed')),
           });
         }
       });
 
     return () => controller.abort();
-  }, [channelRequestKey, normalizedHandle]);
+  }, [channelRequestKey, normalizedHandle, t]);
 
   useEffect(() => {
     if (!user || !channel?.id) return;
@@ -132,7 +134,7 @@ export default function ChannelProfileScreen() {
         await refreshSession();
         router.push('/account');
       } else {
-        setActionError(getApiErrorMessage(err, 'Subscription could not be updated.'));
+        setActionError(getApiErrorMessage(err, t('watch.subscriptionFailed')));
       }
     } finally {
       setIsUpdatingSub(false);
@@ -142,11 +144,11 @@ export default function ChannelProfileScreen() {
   const backHeader = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Go back"
+      accessibilityLabel={t('common.back')}
       onPress={() => goBackOrHome(router)}
       style={styles.back}
     >
-      <Text style={styles.backText}>‹ Back</Text>
+      <Text style={styles.backText}>‹ {t('common.back')}</Text>
     </Pressable>
   );
 
@@ -154,7 +156,7 @@ export default function ChannelProfileScreen() {
     return (
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         {backHeader}
-        <LoadingState label="Loading channel profile…" />
+        <LoadingState label={t('channel.loadingProfile')} />
       </SafeAreaView>
     );
   }
@@ -164,8 +166,8 @@ export default function ChannelProfileScreen() {
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         {backHeader}
         <ErrorState
-          title="Channel unavailable"
-          message={error ?? 'This channel could not be found.'}
+          title={t('channel.unavailable')}
+          message={error ?? t('channel.notFound')}
           onRetry={normalizedHandle ? () => setRetryCount((c) => c + 1) : undefined}
         />
       </SafeAreaView>
@@ -210,14 +212,20 @@ export default function ChannelProfileScreen() {
             </View>
             <Text style={styles.handle}>{formatChannelHandle(channel.handle)}</Text>
             <Text style={styles.subCount}>
-              {new Intl.NumberFormat().format(channel.subscriberCount)} subscribers
+              {t('common.subscribers', { count: formatNumber(channel.subscriberCount) })}
             </Text>
           </View>
         </View>
 
         <View style={styles.actionRow}>
           <ActionButton
-            title={isUpdatingSub ? 'Updating…' : isSubscribed ? 'Subscribed' : 'Subscribe'}
+            title={
+              isUpdatingSub
+                ? t('channel.updating')
+                : isSubscribed
+                  ? t('common.subscribed')
+                  : t('common.subscribe')
+            }
             onPress={() => void toggleSubscription()}
             disabled={isUpdatingSub}
             secondary={Boolean(isSubscribed)}
@@ -230,7 +238,9 @@ export default function ChannelProfileScreen() {
         ) : null}
       </View>
 
-      <Text style={styles.sectionHeading}>Videos ({channel.videos.length})</Text>
+      <Text style={styles.sectionHeading}>
+        {t('channel.videos', { count: channel.videos.length })}
+      </Text>
     </View>
   );
 
@@ -242,7 +252,7 @@ export default function ChannelProfileScreen() {
         header={profileHeader}
         empty={
           <EmptyState
-            title="No uploads yet"
+            title={t('channel.noUploads')}
           />
         }
         refreshing={isLoading}

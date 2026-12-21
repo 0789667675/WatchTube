@@ -15,7 +15,14 @@ const {
   PutObjectCommand,
   S3Client,
 } = requireFromApi('@aws-sdk/client-s3');
-const { NodeHttpHandler } = requireFromApi('@smithy/node-http-handler');
+
+// pnpm may nest this transitive S3 peer instead of hoisting it next to the API.
+// Resolve it from the S3 client itself so the backup tooling does not depend on hoisting.
+function resolveNodeHttpHandler() {
+  const s3Entry = requireFromApi.resolve('@aws-sdk/client-s3');
+  return createRequire(s3Entry)('@smithy/node-http-handler');
+}
+const { NodeHttpHandler } = resolveNodeHttpHandler();
 
 function requestHandler() {
   return new NodeHttpHandler({ connectionTimeout: 15_000, socketTimeout: 120_000 });

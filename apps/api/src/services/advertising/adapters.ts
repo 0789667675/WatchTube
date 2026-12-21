@@ -40,7 +40,20 @@ export function isPlaceholderAdUrl(urlString: string): boolean {
 function isValidHttpUrl(urlString: string): boolean {
   try {
     const parsed = new URL(urlString);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    if (parsed.username || parsed.password || parsed.hash) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isSafeNavigationTarget(urlString: string): boolean {
+  try {
+    const parsed = new URL(urlString);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.username || parsed.password || parsed.hash) return false;
+    return true;
   } catch {
     return false;
   }
@@ -233,6 +246,58 @@ export class AdsterraDisplayAdapter implements IAdProviderAdapter {
   }
 }
 
+/**
+ * Monetag Display & Native Adapter.
+ * Emits no live third-party markup until verified zone/script configuration is available.
+ * Reporting API and live delivery capabilities must be verified separately by the owner.
+ */
+export class MonetagDisplayAdapter implements IAdProviderAdapter {
+  readonly id: string;
+  readonly name: string;
+  readonly providerType = 'MONETAG' as const;
+  readonly integrationState: AdProviderIntegrationState = 'PLACEHOLDER_UNVERIFIED';
+  readonly supportedPlacements: readonly AdPlacementType[] = [
+    'DISPLAY_BANNER',
+    'DISPLAY_SIDEBAR',
+    'NATIVE_FEED',
+  ];
+
+  constructor(id: string = 'monetag-display', name: string = 'Monetag Network') {
+    this.id = id;
+    this.name = name;
+  }
+
+  async requestAd(
+    request: AdDecisionRequest,
+    config?: Record<string, unknown>
+  ): Promise<AdDecisionResult | null> {
+    if (!this.supportedPlacements.includes(request.placement)) {
+      return null;
+    }
+
+    const zoneId = typeof config?.zoneId === 'string' ? config.zoneId.trim() : '';
+    if (!zoneId || !/^[a-zA-Z0-9_-]{1,64}$/.test(zoneId)) {
+      return {
+        decision: 'NO_FILL',
+        placement: request.placement,
+        provider: this.name,
+        providerType: this.providerType,
+        fallbackAction: 'FAIL_OPEN',
+        reason: 'Invalid or missing Monetag zone ID',
+      };
+    }
+
+    return {
+      decision: 'NO_FILL',
+      placement: request.placement,
+      provider: this.name,
+      providerType: this.providerType,
+      fallbackAction: 'FAIL_OPEN',
+      reason: 'Monetag live delivery is PLACEHOLDER_UNVERIFIED; no third-party script is served.',
+    };
+  }
+}
+
 export interface DirectAdvertiserAdapterOptions {
   allowPlaceholderUrls?: boolean;
   nodeEnv?: string;
@@ -293,7 +358,7 @@ export class DirectAdvertiserAdapter implements IAdProviderAdapter {
     }
 
     if (
-      !isValidHttpUrl(directCampaign.targetUrl)
+      !isSafeNavigationTarget(directCampaign.targetUrl)
       || (!this.allowPlaceholderUrls && isPlaceholderAdUrl(directCampaign.targetUrl))
     ) {
       return {

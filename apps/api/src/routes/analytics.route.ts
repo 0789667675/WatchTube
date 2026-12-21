@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import express, { RequestHandler, Response } from 'express';
 import { z } from 'zod';
 import { db as prisma } from '@watchtube/database';
-import { authenticate, AuthRequest } from '../middleware/auth';
+import { authenticate, optionalAuthenticate, AuthRequest } from '../middleware/auth';
 import { sendDatabaseErrorResponse } from '../config/databaseErrors';
 import { publicVideoAccessWhere } from '../security/publicContent';
 
@@ -25,6 +25,13 @@ export interface ViewerTelemetryRepository {
     currentPosition: number;
     completed: boolean;
   }): Promise<void>;
+  recordValidViewAtomically?(input: {
+    videoId: string;
+    userId: string | undefined;
+    sessionId: string;
+    watchDurationSeconds: number;
+    ipHash: string;
+  }): Promise<{ isValidView: boolean }>;
 }
 
 const defaultAnalyticsRepository: ViewerTelemetryRepository = {
@@ -85,6 +92,51 @@ const defaultAnalyticsRepository: ViewerTelemetryRepository = {
       },
     });
   },
+  recordValidViewAtomically: async (input) => {
+    return prisma.$transaction(async (transaction) => {
+      const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+      const recent = await transaction.videoViewEvent.findFirst({
+        where: {
+          videoId: input.videoId,
+          OR: [
+            { sessionId: input.sessionId },
+            ...(input.userId ? [{ userId: input.userId }] : []),
+          ],
+          isValidView: true,
+          createdAt: { gte: thirtyMinutesAgo },
+        },
+        select: { id: true },
+      });
+      if (recent) {
+        await transaction.videoViewEvent.create({
+          data: {
+            videoId: input.videoId,
+            userId: input.userId,
+            sessionId: input.sessionId,
+            watchDurationSeconds: input.watchDurationSeconds,
+            isValidView: false,
+            ipHash: input.ipHash,
+          },
+        });
+        return { isValidView: false };
+      }
+      await transaction.video.update({
+        where: { id: input.videoId },
+        data: { viewsCount: { increment: 1 } },
+      });
+      await transaction.videoViewEvent.create({
+        data: {
+          videoId: input.videoId,
+          userId: input.userId,
+          sessionId: input.sessionId,
+          watchDurationSeconds: input.watchDurationSeconds,
+          isValidView: true,
+          ipHash: input.ipHash,
+        },
+      });
+      return { isValidView: true };
+    }, { isolationLevel: 'Serializable', timeout: 5000 });
+  },
 };
 
 const telemetrySchema = z.object({
@@ -98,6 +150,7 @@ const telemetrySchema = z.object({
 export function createAnalyticsRouter(
   authenticateMiddleware: RequestHandler = authenticate,
   repository: ViewerTelemetryRepository = defaultAnalyticsRepository,
+  optionalAuthenticateMiddleware: RequestHandler = optionalAuthenticate,
 ) {
   const router = express.Router();
 
@@ -120,7 +173,7 @@ export function createAnalyticsRouter(
     }
   });
 
-  router.post('/telemetry', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+  router.post('/telemetry', optionalAuthenticateMiddleware, async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.user?.id;
       const { videoId, sessionId, currentPosition, durationWatched, completed } = telemetrySchema.parse(req.body);
@@ -130,24 +183,38 @@ export function createAnalyticsRouter(
       if (!video) return res.status(404).json({ error: 'Video not found' });
 
       let isValidView = false;
+      let atomicViewRecorded = false;
 
       if (durationWatched >= 15 || (video.duration && video.duration > 0 && durationWatched >= video.duration * 0.5)) {
-        const recentView = await repository.findRecentValidView(videoId, sessionId, userId);
-
-        if (!recentView) {
-          isValidView = true;
-          await repository.incrementViews(videoId);
+        if (repository.recordValidViewAtomically) {
+          const result = await repository.recordValidViewAtomically({
+            videoId,
+            userId,
+            sessionId,
+            watchDurationSeconds: durationWatched,
+            ipHash,
+          });
+          isValidView = result.isValidView;
+          atomicViewRecorded = true;
+        } else {
+          const recentView = await repository.findRecentValidView(videoId, sessionId, userId);
+          if (!recentView) {
+            isValidView = true;
+            await repository.incrementViews(videoId);
+          }
         }
       }
 
-      await repository.createViewEvent({
-        videoId,
-        userId,
-        sessionId,
-        watchDurationSeconds: durationWatched,
-        isValidView,
-        ipHash,
-      });
+      if (!atomicViewRecorded) {
+        await repository.createViewEvent({
+          videoId,
+          userId,
+          sessionId,
+          watchDurationSeconds: durationWatched,
+          isValidView,
+          ipHash,
+        });
+      }
 
       if (userId) {
         await repository.upsertWatchHistory({

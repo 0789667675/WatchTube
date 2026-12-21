@@ -16,7 +16,12 @@ export async function ensureQueueReady(): Promise<boolean> {
   const redis = getRedisConnection();
   try {
     if (redis.status === 'wait' || redis.status === 'end') await redis.connect();
-    return redis.status === 'ready';
+    if (redis.status !== 'ready') return false;
+    const info = await redis.info('server');
+    const versionMatch = /^redis_version:(.+)$/m.exec(info);
+    if (!versionMatch) return false;
+    const major = Number.parseInt(versionMatch[1].trim().split('.')[0] ?? '0', 10);
+    return Number.isFinite(major) && major >= 5;
   } catch { return false; }
 }
 export function getVideoQueue(): Queue {

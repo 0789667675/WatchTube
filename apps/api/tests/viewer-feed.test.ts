@@ -27,6 +27,7 @@ import {
   buildViewerActivityQueries,
   createForYouService,
   rankForYouVideos,
+  rankRelatedVideos,
   RECOMMENDATION_CONFIG,
   type RecommendationCandidate,
   type ViewerActivity,
@@ -937,6 +938,113 @@ test('For You route permits signed-out discovery, personalizes a valid viewer, a
   assert.equal(invalidToken.status, 401);
 });
 
+test('For You applies consented AI ordering only to eligible candidates and preserves local fallback', async () => {
+  const service = createForYouService({
+    async findCandidates() {
+      return [recommendationVideo('candidate-one'), recommendationVideo('candidate-two')];
+    },
+    async findViewerActivity() {
+      return activityFor();
+    },
+  }, () => recommendationNow);
+  let calls = 0;
+  let aiResponseMode: 'valid' | 'invalid' | 'unavailable' = 'valid';
+  const aiText = {
+    async run(_context: { userId: string; signal?: AbortSignal }, request: {
+      task: string;
+      input: string;
+      consentToExternalProcessing: boolean;
+    }) {
+      calls += 1;
+      assert.equal(request.task, 'personalized-recommendations');
+      assert.equal(request.consentToExternalProcessing, true);
+      if (aiResponseMode === 'unavailable') {
+        return {
+          status: 'unavailable' as const,
+          source: 'none' as const,
+          reason: 'no_provider' as const,
+        };
+      }
+      const { candidates } = JSON.parse(request.input);
+      return {
+        status: 'complete' as const,
+        source: 'ai' as const,
+        task: 'personalized-recommendations' as const,
+        text: JSON.stringify({
+          videoIds: aiResponseMode === 'invalid'
+            ? ['untrusted-video-id']
+            : candidates.map((candidate: { id: string }) => candidate.id).reverse(),
+        }),
+        promptVersion: 'recommendations/2',
+      };
+    },
+  };
+  const app = express();
+  app.use('/api/v1/feed', createFeedRouter(
+    async () => [],
+    async () => [],
+    async () => [],
+    service,
+    createOptionalAuthenticate(async (id) => ({
+      id,
+      role: 'VIEWER',
+      status: 'GOOD_STANDING',
+    })),
+    aiText,
+  ));
+  const baseUrl = await startServer(app);
+
+  const withoutConsent = await fetch(
+    `${baseUrl}/api/v1/feed/for-you?aiRerank=true&consentToExternalProcessing=false`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  assert.equal(withoutConsent.status, 200);
+  const baseline = await withoutConsent.json();
+  assert.deepEqual(baseline.aiRerank, {
+    status: 'fallback',
+    reason: 'consent_required',
+  });
+  assert.equal(calls, 0);
+
+  const consented = await fetch(
+    `${baseUrl}/api/v1/feed/for-you?aiRerank=true&consentToExternalProcessing=true`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  const body = await consented.json();
+  assert.equal(consented.status, 200);
+  assert.equal(body.aiRerank.status, 'applied');
+  assert.equal(calls, 1);
+  assert.deepEqual(
+    body.videos.map((video: { id: string }) => video.id),
+    baseline.videos.map((video: { id: string }) => video.id).reverse(),
+  );
+
+  aiResponseMode = 'invalid';
+  const invalidOutput = await fetch(
+    `${baseUrl}/api/v1/feed/for-you?aiRerank=true&consentToExternalProcessing=true`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  const invalidBody = await invalidOutput.json();
+  assert.deepEqual(invalidBody.aiRerank, { status: 'fallback', reason: 'invalid_output' });
+  assert.deepEqual(
+    invalidBody.videos.map((video: { id: string }) => video.id),
+    baseline.videos.map((video: { id: string }) => video.id),
+  );
+
+  aiResponseMode = 'unavailable';
+  const unavailableOutput = await fetch(
+    `${baseUrl}/api/v1/feed/for-you?aiRerank=true&consentToExternalProcessing=true`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  const unavailableBody = await unavailableOutput.json();
+  assert.deepEqual(unavailableBody.aiRerank, { status: 'fallback', reason: 'no_provider' });
+  assert.deepEqual(
+    unavailableBody.videos.map((video: { id: string }) => video.id),
+    baseline.videos.map((video: { id: string }) => video.id),
+  );
+  assert.equal(calls, 3);
+});
+
 test('home feed validates pagination and enforces deterministic tie-breaking across pages', async () => {
   const requests: Prisma.VideoFindManyArgs[] = [];
   const app = express();
@@ -1067,4 +1175,171 @@ test('For You prioritizes unwatched candidates ahead of recently completed video
   const ranked = rankForYouVideos(candidates, { watchHistory: [recentHistory] }, recommendationNow);
   assert.equal(ranked[0].id, 'unwatched-rock');
   assert.equal(ranked[1].id, 'completed-recently');
+});
+
+test('For You excludes hidden videos entirely from personalized ranking', () => {
+  const candidates = [
+    recommendationVideo('video-hidden', { category: 'MUSIC', tags: ['acoustic'] }),
+    recommendationVideo('video-visible', { category: 'SPORTS', tags: ['running'] }),
+  ];
+  const ranked = rankForYouVideos(
+    candidates,
+    { ...activityFor('MUSIC', ['acoustic'], 'video-hidden'), hiddenVideoIds: ['video-hidden'] },
+    recommendationNow,
+  );
+  assert.deepEqual(ranked.map((video) => video.id), ['video-visible']);
+});
+
+test('related ranking prioritizes same channel, category, and shared tags while excluding source and hidden videos', () => {
+  const source = recommendationVideo('source-video', {
+    category: 'MUSIC',
+    tags: ['acoustic', 'guitar'],
+    channelId: 'source-channel',
+  });
+  const candidates = [
+    recommendationVideo('unrelated-newest', {
+      category: 'SPORTS',
+      tags: ['running'],
+      channelId: 'other-channel',
+      createdAt: new Date('2026-11-21T11:59:00.000Z'),
+      viewsCount: 1_000_000,
+    }),
+    recommendationVideo('related-hidden', {
+      category: 'MUSIC',
+      tags: ['acoustic'],
+      channelId: 'source-channel',
+    }),
+    recommendationVideo('related-same-channel', {
+      category: 'MUSIC',
+      tags: ['acoustic', 'guitar'],
+      channelId: 'source-channel',
+    }),
+    source,
+  ];
+  const ranked = rankRelatedVideos(
+    candidates,
+    { id: source.id, category: source.category, tags: source.tags, channelId: source.channelId },
+    { hiddenVideoIds: ['related-hidden'] },
+    recommendationNow,
+  );
+  assert.deepEqual(ranked.map((video) => video.id), ['related-same-channel', 'unrelated-newest']);
+});
+
+test('related endpoint returns personalized related videos and 404s for unavailable sources', async () => {
+  const app = express();
+  app.use('/api/v1/feed', createFeedRouter(
+    async () => [],
+    async () => [],
+    async () => [],
+    createForYouService({
+      async findCandidates() { return []; },
+      async findViewerActivity() { return {}; },
+    }),
+    createOptionalAuthenticate(async (id) => ({ id, role: 'VIEWER', status: 'GOOD_STANDING' })),
+    undefined,
+    async (videoId, userId, limit) => {
+      if (videoId !== USER_VIDEO_ID) return null;
+      assert.equal(userId, USER_ID);
+      assert.equal(limit, 8);
+      return [recommendationVideo('related-1')].map(({ category: _c, tags: _t, channelId: _ch, ...rest }) => rest);
+    },
+    async () => ({}),
+  ));
+  const baseUrl = await startServer(app);
+
+  const found = await fetch(`${baseUrl}/api/v1/feed/related/${USER_VIDEO_ID}?limit=8`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(found.status, 200);
+  const body = await found.json();
+  assert.equal(body.videos.length, 1);
+  assert.equal(body.videos[0].id, 'related-1');
+  assert.equal(body.sourceVideoId, USER_VIDEO_ID);
+
+  const missing = await fetch(`${baseUrl}/api/v1/feed/related/${OTHER_VIDEO_ID}`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(missing.status, 404);
+
+  const invalid = await fetch(`${baseUrl}/api/v1/feed/related/not-a-uuid`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(invalid.status, 400);
+});
+
+const USER_VIDEO_ID = '44444444-4444-4444-8444-444444444444';
+const OTHER_VIDEO_ID = '55555555-5555-4555-8555-555555555555';
+
+test('signed-in Shorts are personalized from viewer activity and exclude hidden or disliked videos', async () => {
+  const shortCandidates = [
+    recommendationVideo('short-sports', { isShort: true, category: 'SPORTS', tags: ['running'] }),
+    recommendationVideo('short-hidden', { isShort: true, category: 'MUSIC', tags: ['acoustic'] }),
+    { ...recommendationVideo('short-music', { isShort: true, category: 'MUSIC', tags: ['acoustic'] }), duration: 30 },
+  ];
+  const app = express();
+  app.use('/api/v1/feed', createFeedRouter(
+    async (query) => {
+      const take = (query.take as number | undefined) ?? 0;
+      assert.ok(take >= 500, 'personalized shorts must rank a candidate pool, not a single page');
+      return shortCandidates as never;
+    },
+    async () => [],
+    async () => [],
+    createForYouService({
+      async findCandidates() { return []; },
+      async findViewerActivity() { return {}; },
+    }),
+    createOptionalAuthenticate(async (id) => ({ id, role: 'VIEWER', status: 'GOOD_STANDING' })),
+    undefined,
+    async () => [],
+    async () => ({
+      ...activityFor('MUSIC', ['acoustic'], 'previously-watched-short'),
+      hiddenVideoIds: ['short-hidden'],
+    }),
+  ));
+  const baseUrl = await startServer(app);
+
+  const response = await fetch(`${baseUrl}/api/v1/feed/shorts?page=1&limit=12`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(
+    body.videos.map((item: { id: string }) => item.id),
+    ['short-music', 'short-sports'],
+  );
+  assert.equal(body.videos[0].category, undefined);
+});
+
+test('For You AI rerank falls back with insufficient_signals when the viewer has no usable profile', async () => {
+  let calls = 0;
+  const app = express();
+  app.use('/api/v1/feed', createFeedRouter(
+    async () => [],
+    async () => [],
+    async () => [],
+    async () => ({
+      videos: [recommendationVideo('video-1')],
+      pagination: { page: 1, limit: 12, hasMore: false },
+      strategy: 'discovery' as const,
+    }),
+    createOptionalAuthenticate(async (id) => ({ id, role: 'VIEWER', status: 'GOOD_STANDING' })),
+    {
+      async run() {
+        calls += 1;
+        return { status: 'complete' as const, source: 'ai' as const, text: '{"order":[]}', promptVersion: 'x' };
+      },
+    } as never,
+  ));
+  const baseUrl = await startServer(app);
+
+  const response = await fetch(
+    `${baseUrl}/api/v1/feed/for-you?aiRerank=true&consentToExternalProcessing=true`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.aiRerank, { status: 'fallback', reason: 'insufficient_signals' });
+  assert.equal(calls, 0);
+  assert.equal(body.aiRerankContext, undefined);
 });

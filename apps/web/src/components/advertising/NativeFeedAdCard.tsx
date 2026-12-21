@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { apiClient } from '../../api/apiClient';
 import { AdTelemetryTracker } from '../player/adTelemetry';
 import type { AdDecisionPayload, AdDecisionResponse } from '../player/adTypes';
-import { isValidSafeUrl } from '../player/vastParser';
+import { isSafeNavigationUrl, isValidSafeUrl } from '../player/vastParser';
 
 export interface NativeFeedAdCardProps {
   className?: string;
@@ -85,7 +85,7 @@ export function NativeFeedAdCard({
         const targetUrl = payload.targetUrl;
 
         // Validate media and target URLs for security
-        if (!isValidSafeUrl(imageUrl) || !isValidSafeUrl(targetUrl)) {
+        if (!isValidSafeUrl(imageUrl) || !isSafeNavigationUrl(targetUrl)) {
           return;
         }
 

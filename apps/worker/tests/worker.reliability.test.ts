@@ -60,12 +60,46 @@ test('public domain validation rejects missing configuration', () => {
 
 test('public domain validation rejects template placeholders', () => {
     const previous = process.env.R2_PUBLIC_DOMAIN;
+    const previousUrl = process.env.R2_BUCKET_PUBLIC_URL;
+    delete process.env.R2_BUCKET_PUBLIC_URL;
     process.env.R2_PUBLIC_DOMAIN = 'https://your-public-domain.example';
     try {
         assert.throws(() => getPublicDomain(), /Configure R2_PUBLIC_DOMAIN/);
     } finally {
         if (previous === undefined) delete process.env.R2_PUBLIC_DOMAIN;
         else process.env.R2_PUBLIC_DOMAIN = previous;
+        if (previousUrl === undefined) delete process.env.R2_BUCKET_PUBLIC_URL;
+        else process.env.R2_BUCKET_PUBLIC_URL = previousUrl;
+    }
+});
+
+test('public domain validation falls back to R2_BUCKET_PUBLIC_URL when R2_PUBLIC_DOMAIN is a placeholder', () => {
+    const previous = process.env.R2_PUBLIC_DOMAIN;
+    const previousUrl = process.env.R2_BUCKET_PUBLIC_URL;
+    process.env.R2_PUBLIC_DOMAIN = 'https://your-public-domain.example';
+    process.env.R2_BUCKET_PUBLIC_URL = 'media-fallback.example.test';
+    try {
+        assert.equal(getPublicDomain(), 'media-fallback.example.test');
+    } finally {
+        if (previous === undefined) delete process.env.R2_PUBLIC_DOMAIN;
+        else process.env.R2_PUBLIC_DOMAIN = previous;
+        if (previousUrl === undefined) delete process.env.R2_BUCKET_PUBLIC_URL;
+        else process.env.R2_BUCKET_PUBLIC_URL = previousUrl;
+    }
+});
+
+test('public domain validation skips invalid and placeholder tokens in a whitespace-separated list', () => {
+    const previous = process.env.R2_PUBLIC_DOMAIN;
+    const previousUrl = process.env.R2_BUCKET_PUBLIC_URL;
+    process.env.R2_PUBLIC_DOMAIN = 'https://your-public-domain.example ftp://invalid.example https://media.example.test/base';
+    process.env.R2_BUCKET_PUBLIC_URL = '';
+    try {
+        assert.equal(getPublicDomain(), 'media.example.test/base');
+    } finally {
+        if (previous === undefined) delete process.env.R2_PUBLIC_DOMAIN;
+        else process.env.R2_PUBLIC_DOMAIN = previous;
+        if (previousUrl === undefined) delete process.env.R2_BUCKET_PUBLIC_URL;
+        else process.env.R2_BUCKET_PUBLIC_URL = previousUrl;
     }
 });
 

@@ -4,6 +4,11 @@ const integer = (min: number, max: number) => z.number().int().min(min).max(max)
 export const aiPolicySchema = z.object({
   enabled: z.boolean().default(false),
   creatorAssistantEnabled: z.boolean().default(false),
+  chatAssistantEnabled: z.boolean().default(false),
+  semanticSearchEnabled: z.boolean().default(false),
+  contentUnderstandingEnabled: z.boolean().default(false),
+  moderationAssistantEnabled: z.boolean().default(false),
+  recommendationsEnabled: z.boolean().default(false),
   externalProcessingApproved: z.boolean().default(false),
   timeoutMs: integer(1, 15000).default(5000),
   maxAttempts: integer(1, 3).default(2),

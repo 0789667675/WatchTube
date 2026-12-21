@@ -2,6 +2,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, useWind
 import type { ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ViewerVideo } from '@watchtube/types';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 import { VideoCard } from '@/components/VideoCard';
 
@@ -27,6 +28,7 @@ export function VideoFeedList({
   moreError?: string | null;
 }) {
   const { width } = useWindowDimensions();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const availableWidth = Math.max(0, width - insets.left - insets.right);
   const columns = availableWidth >= 1100 ? 3 : availableWidth >= 680 ? 2 : 1;
@@ -50,7 +52,7 @@ export function VideoFeedList({
               onPress={onLoadMore}
               style={({ pressed }) => [styles.loadMore, pressed && styles.pressed]}
             >
-              <Text style={styles.loadMoreText}>Load more</Text>
+              <Text style={styles.loadMoreText}>{t('common.loadMore')}</Text>
             </Pressable>
           ) : null}
         </View>

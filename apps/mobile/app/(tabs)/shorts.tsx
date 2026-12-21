@@ -26,6 +26,7 @@ import {
 import { useAuthSession } from '@/auth/AuthProvider';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ViewerStates';
 import { useVideoFeed } from '@/hooks/useVideoFeed';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 import { formatChannelHandle, formatViewCount } from '@/utils/format';
 
@@ -76,6 +77,7 @@ function ShortItem({
   sideInset,
 }: ShortItemProps) {
   const router = useRouter();
+  const { t, locale } = useI18n();
   const { user, refreshSession } = useAuthSession();
   const initialPlaylistUrl = selectPreferredPlaylistUrl(video.variants);
 
@@ -118,7 +120,7 @@ function ShortItem({
         setStreamLookup({
           key: streamKey,
           url,
-          error: url ? null : 'No playable stream is available for this Short yet.',
+          error: url ? null : t('shorts.noStream'),
         });
       })
       .catch((err: unknown) => {
@@ -126,28 +128,28 @@ function ShortItem({
           setStreamLookup({
             key: streamKey,
             url: null,
-            error: getApiErrorMessage(err, 'Could not load Short video stream.'),
+            error: getApiErrorMessage(err, t('shorts.loadStreamFailed')),
           });
         }
       });
 
     return () => controller.abort();
-  }, [initialPlaylistUrl, isNearActive, streamKey, video.id]);
+  }, [initialPlaylistUrl, isNearActive, streamKey, t, video.id]);
 
   useEffect(() => {
     if (!playlistUrl || loadedUrlRef.current === playlistUrl) return;
     loadedUrlRef.current = playlistUrl;
     void player.replaceAsync(toShortVideoSource(playlistUrl)).catch(() => {
       setPlayerStatus('error');
-      setPlaybackError('This Short could not be played.');
+      setPlaybackError(t('shorts.playbackFailed'));
     });
-  }, [player, playlistUrl]);
+  }, [player, playlistUrl, t]);
 
   useEffect(() => {
     const statusSub = player.addListener('statusChange', (event) => {
       setPlayerStatus(event.status);
       if (event.status === 'error') {
-        setPlaybackError(event.error?.message || 'This Short could not be played.');
+        setPlaybackError(event.error?.message || t('shorts.playbackFailed'));
       } else {
         setPlaybackError(null);
       }
@@ -159,7 +161,7 @@ function ShortItem({
       statusSub.remove();
       mutedSub.remove();
     };
-  }, [player]);
+  }, [player, t]);
 
   useEffect(() => {
     if (isActive && isFocused && appIsActive && playlistUrl && !isPausedByUser) {
@@ -205,7 +207,7 @@ function ShortItem({
         await refreshSession();
         router.push('/account');
       } else {
-        setReactionError(getApiErrorMessage(err, 'Reaction could not be updated.'));
+        setReactionError(getApiErrorMessage(err, t('shorts.reactionFailed')));
       }
     } finally {
       setIsUpdatingReaction(false);
@@ -221,7 +223,7 @@ function ShortItem({
     setPlayerStatus('loading');
     void player.replaceAsync(toShortVideoSource(playlistUrl)).catch(() => {
       setPlayerStatus('error');
-      setPlaybackError('This Short could not be played.');
+      setPlaybackError(t('shorts.playbackFailed'));
     });
   };
 
@@ -245,7 +247,7 @@ function ShortItem({
       {playlistUrl ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isPausedByUser ? 'Resume Short' : 'Pause Short'}
+          accessibilityLabel={isPausedByUser ? t('shorts.resume') : t('shorts.pause')}
           onPress={onTogglePause}
           style={StyleSheet.absoluteFill}
         >
@@ -271,7 +273,7 @@ function ShortItem({
       {isPausedByUser && playlistUrl && playerStatus === 'readyToPlay' ? (
         <View pointerEvents="none" style={styles.centerOverlay}>
           <View style={styles.pausedPill}>
-            <Text style={styles.pausedPillText}>Paused · Tap to play</Text>
+            <Text style={styles.pausedPillText}>{t('shorts.paused')}</Text>
           </View>
         </View>
       ) : null}
@@ -287,11 +289,11 @@ function ShortItem({
           <Text style={styles.errorText}>{detailError ?? playbackError}</Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Retry Short playback"
+            accessibilityLabel={t('shorts.retryPlayback')}
             onPress={retryPlayback}
             style={styles.retryBtn}
           >
-            <Text style={styles.retryBtnText}>Retry playback</Text>
+            <Text style={styles.retryBtnText}>{t('shorts.retryPlayback')}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -304,45 +306,45 @@ function ShortItem({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={reaction === 'liked' ? 'Unlike this Short' : 'Like this Short'}
+          accessibilityLabel={reaction === 'liked' ? t('shorts.unlike') : t('shorts.like')}
           onPress={() => void toggleLike()}
           disabled={isUpdatingReaction}
           style={[styles.actionBtn, reaction === 'liked' && styles.actionBtnActive]}
         >
           <Text style={styles.actionIcon}>{reaction === 'liked' ? '♥' : '♡'}</Text>
           <Text style={styles.actionLabel}>
-            {reaction === 'liked' ? 'Liked' : 'Like'}
+            {reaction === 'liked' ? t('common.liked') : t('common.like')}
           </Text>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Comments"
+          accessibilityLabel={t('common.comments')}
           onPress={() => router.push({ pathname: '/watch/[id]', params: { id: video.id } })}
           style={styles.actionBtn}
         >
           <Text style={styles.actionIcon}>💬</Text>
-          <Text style={styles.actionLabel}>Comments</Text>
+          <Text style={styles.actionLabel}>{t('common.comments')}</Text>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isMuted ? 'Unmute video' : 'Mute video'}
+          accessibilityLabel={isMuted ? t('shorts.unmute') : t('shorts.mute')}
           onPress={toggleMute}
           style={styles.actionBtn}
         >
           <Text style={styles.actionIcon}>{isMuted ? '🔇' : '🔊'}</Text>
-          <Text style={styles.actionLabel}>{isMuted ? 'Muted' : 'Sound'}</Text>
+          <Text style={styles.actionLabel}>{isMuted ? t('shorts.muted') : t('shorts.sound')}</Text>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Share this Short"
+          accessibilityLabel={t('shorts.share')}
           onPress={shareShort}
           style={styles.actionBtn}
         >
           <Text style={styles.actionIcon}>↗</Text>
-          <Text style={styles.actionLabel}>Share</Text>
+          <Text style={styles.actionLabel}>{t('common.share')}</Text>
         </Pressable>
       </View>
 
@@ -354,7 +356,7 @@ function ShortItem({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`View channel ${video.channel.name}`}
+          accessibilityLabel={t('common.viewChannel', { name: video.channel.name })}
           onPress={() => router.push({
             pathname: '/channel/[handle]',
             params: { handle: displayHandle },
@@ -376,7 +378,7 @@ function ShortItem({
         </Pressable>
 
         <Text numberOfLines={2} style={styles.videoTitle}>{video.title}</Text>
-        <Text style={styles.viewCount}>{formatViewCount(video.viewsCount)}</Text>
+        <Text style={styles.viewCount}>{formatViewCount(video.viewsCount, locale)}</Text>
         {reactionError ? <Text style={styles.reactionError}>{reactionError}</Text> : null}
       </View>
     </View>
@@ -384,6 +386,7 @@ function ShortItem({
 }
 
 export default function ShortsScreen() {
+  const { t } = useI18n();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
@@ -413,7 +416,7 @@ export default function ShortsScreen() {
   if (feed.isLoading && feed.videos.length === 0) {
     return (
       <SafeAreaView style={styles.fill} edges={['top']}>
-        <LoadingState label="Loading Shorts…" />
+        <LoadingState label={t('shorts.loading')} />
       </SafeAreaView>
     );
   }
@@ -422,7 +425,7 @@ export default function ShortsScreen() {
     return (
       <SafeAreaView style={styles.fill} edges={['top']}>
         <ErrorState
-          title="Shorts unavailable"
+          title={t('shorts.unavailable')}
           message={feed.error}
           onRetry={feed.retry}
         />
@@ -435,14 +438,14 @@ export default function ShortsScreen() {
       <SafeAreaView style={styles.fill} edges={['top']}>
         <View style={styles.center}>
           <EmptyState
-            title="No Shorts yet"
+            title={t('shorts.empty')}
           />
           <Pressable
             accessibilityRole="button"
             onPress={feed.retry}
             style={styles.retryBtn}
           >
-            <Text style={styles.retryBtnText}>Refresh</Text>
+            <Text style={styles.retryBtnText}>{t('common.refresh')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -490,7 +493,7 @@ export default function ShortsScreen() {
               <View style={styles.footerError}>
                 <Text style={styles.errorText}>{feed.moreError}</Text>
                 <Pressable accessibilityRole="button" onPress={feed.loadMore} style={styles.retryBtn}>
-                  <Text style={styles.retryBtnText}>Retry</Text>
+                  <Text style={styles.retryBtnText}>{t('common.retry')}</Text>
                 </Pressable>
               </View>
             ) : null}

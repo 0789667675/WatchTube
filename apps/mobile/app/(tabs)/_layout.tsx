@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
 
   return (
     <Tabs
@@ -22,11 +24,11 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarLabel: 'Home' }} />
-      <Tabs.Screen name="shorts" options={{ title: 'Shorts', tabBarLabel: 'Shorts' }} />
-      <Tabs.Screen name="trending" options={{ title: 'Trending', tabBarLabel: 'Trending' }} />
-      <Tabs.Screen name="search" options={{ title: 'Search', tabBarLabel: 'Search' }} />
-      <Tabs.Screen name="account" options={{ title: 'Account', tabBarLabel: 'Account' }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarLabel: t('tabs.home') }} />
+      <Tabs.Screen name="shorts" options={{ title: t('tabs.shorts'), tabBarLabel: t('tabs.shorts') }} />
+      <Tabs.Screen name="trending" options={{ title: t('tabs.trending'), tabBarLabel: t('tabs.trending') }} />
+      <Tabs.Screen name="search" options={{ title: t('tabs.search'), tabBarLabel: t('tabs.search') }} />
+      <Tabs.Screen name="account" options={{ title: t('tabs.account'), tabBarLabel: t('tabs.account') }} />
     </Tabs>
   );
 }

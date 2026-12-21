@@ -89,7 +89,7 @@ test('failed transfer preserves the video ID and retry obtains a fresh URL', asy
   ]);
 });
 
-test('video upload handles ERR_NETWORK and surfaces explicit storage/CORS diagnostic message', async () => {
+test('video upload reports that browser network errors may hide CORS-blocked storage responses', async () => {
   const dependencies = createDependencies();
   dependencies.upload = async () => {
     const networkError = new Error('Network Error');
@@ -105,10 +105,7 @@ test('video upload handles ERR_NETWORK and surfaces explicit storage/CORS diagno
       assert.equal(error.isFileTransfer, true);
       assert.equal(error.videoId, '22222222-2222-4222-8222-222222222222');
       const transferMessage = getUploadTransferErrorMessage(error.originalError);
-      assert.equal(
-        transferMessage,
-        'The cloud storage upload endpoint could not be reached. Check network connectivity and R2 CORS settings, then retry.',
-      );
+      assert.match(transferMessage ?? '', /browser could not read a response.*CORS rejection or a network interruption/i);
       return true;
     },
   );
@@ -117,11 +114,19 @@ test('video upload handles ERR_NETWORK and surfaces explicit storage/CORS diagno
 test('direct upload errors distinguish storage network, permission, and throttling failures', () => {
   assert.match(
     getUploadTransferErrorMessage({ code: 'ERR_NETWORK' }) ?? '',
-    /storage upload endpoint.*network.*CORS/i,
+    /browser could not read a response.*CORS rejection or a network interruption/i,
   );
   assert.match(
     getUploadTransferErrorMessage({ response: { status: 403 } }) ?? '',
-    /permissions.*CORS/i,
+    /R2 denied.*HTTP 403.*write permission/i,
+  );
+  assert.match(
+    getUploadTransferErrorMessage({ response: { status: 401 } }) ?? '',
+    /R2 rejected the upload credentials.*HTTP 401/i,
+  );
+  assert.match(
+    getUploadTransferErrorMessage({ code: 'ETIMEDOUT' }) ?? '',
+    /request timed out/i,
   );
   assert.match(
     getUploadTransferErrorMessage({ response: { status: 429 } }) ?? '',

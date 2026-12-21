@@ -1,0 +1,8 @@
+ALTER TABLE "SupportCase"
+ADD COLUMN IF NOT EXISTS "aiContext" JSONB;
+
+ALTER TABLE "SupportCaseNote"
+ADD COLUMN IF NOT EXISTS "attachmentUrl" TEXT,
+ADD COLUMN IF NOT EXISTS "attachmentName" TEXT,
+ADD COLUMN IF NOT EXISTS "attachmentType" TEXT,
+ADD COLUMN IF NOT EXISTS "attachmentSize" INTEGER;

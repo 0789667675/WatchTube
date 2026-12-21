@@ -31,17 +31,19 @@ test('Founder private route uses the dedicated entry gate instead of ordinary Re
   assert.doesNotMatch(appSource, /RequireAuth><FounderPortal/);
 });
 
-test('FounderEntry isolates dedicated setup and login from the ordinary auth API', async () => {
+test('FounderEntry keeps sign-in dedicated and directs first-time provisioning to the local CLI', async () => {
   const entrySource = await source('../src/pages/admin/FounderEntry.tsx');
   assert.match(entrySource, /\/api\/v1\/founder\/auth\/status/);
   assert.match(entrySource, /\/api\/v1\/founder\/auth\/login/);
   assert.match(entrySource, /\/api\/v1\/founder\/auth\/logout/);
-  assert.match(entrySource, /\/api\/v1\/founder\/setup/);
+  assert.doesNotMatch(entrySource, /\/api\/v1\/founder\/setup/);
+  assert.match(entrySource, /pnpm founder:bootstrap:local/);
   assert.doesNotMatch(entrySource, /api\/v1\/auth\/login/);
   assert.match(entrySource, /state\.user\.role === 'SUPER_ADMIN'/);
+  assert.doesNotMatch(entrySource, /Partner Operations Portal/);
 });
 
-test('FounderEntry denies an authenticated non-founder before rendering the portal', async () => {
+test('FounderEntry keeps a non-founder session at the Founder entry instead of sending it to Partner Operations', async () => {
   await withVite(async (vite) => {
     const { FounderEntry } = await vite.ssrLoadModule('/src/pages/admin/FounderEntry.tsx');
     const { AuthContext } = await vite.ssrLoadModule('/src/auth/authContext.ts');
@@ -83,7 +85,9 @@ test('FounderEntry denies an authenticated non-founder before rendering the port
       ),
     );
 
-    assert.match(html, /Founder Access Restricted/);
+    assert.match(html, /Verifying the private Founder entry/);
+    assert.doesNotMatch(html, /Founder Access Restricted/);
+    assert.doesNotMatch(html, /Partner Operations Portal/);
     assert.doesNotMatch(html, /WatchTube Founder &amp; Executive Portal/);
   });
 });
@@ -95,7 +99,8 @@ test('Founder portal includes real WTP oversight, account security, and visible 
   assert.match(founderSource, /WTP Oversight/);
   assert.match(founderSource, /Account Security/);
   assert.match(founderSource, /Sign out/);
-  assert.match(founderSource, /ADMIN_ROUTES\.PARTNER_ADMIN_PORTAL/);
+  assert.doesNotMatch(founderSource, /ADMIN_ROUTES\.PARTNER_ADMIN_PORTAL/);
+  assert.doesNotMatch(founderSource, /Partner Operations View/);
   assert.doesNotMatch(founderSource, /\/test-only-founder-portal-fixture-00000000/);
   assert.doesNotMatch(founderSource, /\/test-only-partner-portal-fixture-00000000/);
 });

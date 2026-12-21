@@ -1,11 +1,18 @@
 import express, { Request, Response } from 'express';
 import { z } from 'zod';
+import { rankEligibleVideosByAiOrder, type AiTextTaskService } from '@watchtube/ai';
 import { db as prisma, Prisma } from '@watchtube/database';
 import { sendDatabaseErrorResponse } from '../config/databaseErrors';
 import { AuthRequest, optionalAuthenticate } from '../middleware/auth';
 import { publicDiscoveryVideoWhere, publicVideoSelect } from '../security/publicContent';
+import { aiRuntime } from '../services/aiRuntime';
 import {
   createForYouService,
+  findRelatedVideos,
+  loadViewerActivity,
+  rankForYouVideos,
+  RelatedVideosFinder,
+  ViewerActivity,
   ForYouService,
 } from '../services/recommendation.service';
 
@@ -198,6 +205,18 @@ const pageQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(12),
 });
 
+const forYouQuerySchema = pageQuerySchema.extend({
+  aiRerank: z.enum(['true', 'false']).default('false'),
+  consentToExternalProcessing: z.enum(['true', 'false']).default('false'),
+});
+const aiRerankResponseSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('applied') }).strict(),
+  z.object({
+    status: z.literal('fallback'),
+    reason: z.string().trim().min(1).max(64),
+  }).strict(),
+]);
+
 const searchQuerySchema = pageQuerySchema.extend({
   q: z.string().trim().min(1).max(100),
 });
@@ -248,16 +267,106 @@ export function createFeedRouter(
   findRankedVideos: FindTrendingVideos = findTrendingVideos,
   findForYou: ForYouService = createForYouService(),
   authenticateOptional: express.RequestHandler = optionalAuthenticate,
+  aiText: AiTextTaskService = aiRuntime.text,
+  findRelated: RelatedVideosFinder = findRelatedVideos,
+  loadActivity: (userId: string) => Promise<ViewerActivity> = loadViewerActivity,
 ) {
   const feedRouter = express.Router();
 
   feedRouter.get('/for-you', authenticateOptional, async (req: AuthRequest, res: Response) => {
-    const pagination = parsePageQuery(req, res);
-    if (!pagination) return;
+    const parsed = forYouQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid For You pagination or AI consent parameters.' });
+      return;
+    }
 
     try {
-      const result = await findForYou({ userId: req.user?.id, ...pagination });
-      res.status(200).json(result);
+      const { page, limit, aiRerank, consentToExternalProcessing } = parsed.data;
+      const result = await findForYou({ userId: req.user?.id, page, limit });
+      const { aiRerankContext, ...publicResult } = result;
+      if (aiRerank !== 'true') {
+        res.status(200).json(publicResult);
+        return;
+      }
+
+      const fallback = (reason: string) => res.status(200).json({
+        ...publicResult,
+        aiRerank: aiRerankResponseSchema.parse({ status: 'fallback', reason }),
+      });
+      if (consentToExternalProcessing !== 'true') {
+        fallback('consent_required');
+        return;
+      }
+      if (!req.user?.id) {
+        fallback('authentication_required');
+        return;
+      }
+      if (
+        !aiRerankContext
+        || (!aiRerankContext.preferredCategories.length
+          && !aiRerankContext.preferredTags.length
+          && !aiRerankContext.subscribedChannelCount
+          && !aiRerankContext.hasWatchHistory)
+      ) {
+        fallback('insufficient_signals');
+        return;
+      }
+      const candidates = result.videos.slice(0, 12);
+      if (candidates.length === 0) {
+        fallback('no_candidates');
+        return;
+      }
+
+      let aiResult;
+      try {
+        aiResult = await aiText.run(
+          { userId: req.user.id, signal: AbortSignal.timeout(9000) },
+          {
+            task: 'personalized-recommendations',
+            input: JSON.stringify({
+              viewerInterests: {
+                preferredCategories: aiRerankContext.preferredCategories,
+                preferredTags: aiRerankContext.preferredTags,
+                subscribedChannelCount: aiRerankContext.subscribedChannelCount,
+                hasWatchHistory: aiRerankContext.hasWatchHistory,
+              },
+              candidates: candidates.map((video) => ({
+                id: video.id,
+                title: video.title.slice(0, 120),
+                description: video.description?.slice(0, 80) ?? '',
+                creator: video.channel.name.slice(0, 80),
+              })),
+            }),
+            consentToExternalProcessing: true,
+          },
+        );
+      } catch {
+        console.error('[AI] For You reranking failed; serving existing recommendations.');
+        fallback('provider_unavailable');
+        return;
+      }
+      if (aiResult.status !== 'complete') {
+        fallback(aiResult.reason);
+        return;
+      }
+
+      let output: unknown;
+      try {
+        output = JSON.parse(aiResult.text);
+      } catch {
+        fallback('invalid_output');
+        return;
+      }
+      const ranked = rankEligibleVideosByAiOrder(candidates, output);
+      if (!ranked) {
+        fallback('invalid_output');
+        return;
+      }
+      res.status(200).json({
+        ...publicResult,
+        videos: [...ranked, ...publicResult.videos.slice(candidates.length)],
+        aiRerank: aiRerankResponseSchema.parse({ status: 'applied' }),
+      });
     } catch (error) {
       sendDatabaseErrorResponse(
         res,
@@ -372,7 +481,7 @@ export function createFeedRouter(
     }
   });
 
-  feedRouter.get('/shorts', async (req: Request, res: Response) => {
+  feedRouter.get('/shorts', authenticateOptional, async (req: AuthRequest, res: Response) => {
     const parsed = pageQuerySchema.safeParse(req.query);
     if (!parsed.success) {
       res.status(400).json({ error: 'Invalid pagination parameters' });
@@ -381,6 +490,55 @@ export function createFeedRouter(
     const { page, limit } = parsed.data;
     const skip = (page - 1) * limit;
     try {
+      const shortsSelect = {
+        ...publicVideoSelect,
+        variants: {
+          orderBy: { bitrate: 'asc' as const },
+          select: {
+            id: true,
+            videoId: true,
+            resolution: true,
+            bitrate: true,
+            playlistUrl: true,
+          },
+        },
+      };
+      if (req.user?.id) {
+        const [candidates, activity] = await Promise.all([
+          findVideos({
+            where: {
+              ...publicDiscoveryVideoWhere,
+              isShort: true,
+            },
+            take: 500,
+            orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
+            select: {
+              ...shortsSelect,
+              channelId: true,
+              category: true,
+              tags: true,
+            },
+          }),
+          loadActivity(req.user.id),
+        ]);
+        const ranked = rankForYouVideos(
+          candidates as Parameters<typeof rankForYouVideos>[0],
+          activity,
+        ).map((candidate) => {
+          const { category: _category, tags: _tags, channelId: _channelId, ...publicVideo } = candidate as typeof candidate & { category?: string; tags?: string[]; channelId?: string };
+          return publicVideo;
+        });
+        const videos = ranked.slice(skip, skip + limit);
+        res.status(200).json({
+          videos,
+          pagination: {
+            page,
+            limit,
+            hasMore: skip + videos.length < ranked.length,
+          },
+        });
+        return;
+      }
       const matches = await findVideos({
         where: {
           ...publicDiscoveryVideoWhere,
@@ -389,19 +547,7 @@ export function createFeedRouter(
         skip,
         take: limit + 1,
         orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
-        select: {
-          ...publicVideoSelect,
-          variants: {
-            orderBy: { bitrate: 'asc' },
-            select: {
-              id: true,
-              videoId: true,
-              resolution: true,
-              bitrate: true,
-              playlistUrl: true,
-            },
-          },
-        },
+        select: shortsSelect,
       });
       res.status(200).json({
         videos: matches.slice(0, limit),
@@ -416,6 +562,35 @@ export function createFeedRouter(
         res,
         error,
         'Shorts are temporarily unavailable because the database is unavailable.',
+      );
+    }
+  });
+
+  feedRouter.get('/related/:videoId', authenticateOptional, async (req: AuthRequest, res: Response) => {
+    const parsedId = z.string().uuid().safeParse(req.params.videoId);
+    if (!parsedId.success) {
+      res.status(400).json({ error: 'Invalid video identifier' });
+      return;
+    }
+    const parsedLimit = z.object({
+      limit: z.coerce.number().int().min(1).max(24).default(12),
+    }).safeParse(req.query);
+    if (!parsedLimit.success) {
+      res.status(400).json({ error: 'Invalid pagination parameters' });
+      return;
+    }
+    try {
+      const videos = await findRelated(parsedId.data, req.user?.id, parsedLimit.data.limit);
+      if (!videos) {
+        res.status(404).json({ error: 'Video not found or not available' });
+        return;
+      }
+      res.status(200).json({ videos, sourceVideoId: parsedId.data });
+    } catch (error) {
+      sendDatabaseErrorResponse(
+        res,
+        error,
+        'Related videos are temporarily unavailable because the database is unavailable.',
       );
     }
   });

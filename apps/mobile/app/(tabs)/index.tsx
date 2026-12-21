@@ -6,6 +6,7 @@ import { useAuthSession } from '@/auth/AuthProvider';
 import { ErrorState, EmptyState, LoadingState } from '@/components/ViewerStates';
 import { VideoFeedList } from '@/components/VideoFeedList';
 import { useVideoFeed } from '@/hooks/useVideoFeed';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
 type FeedMode = 'for-you' | 'latest' | 'subscriptions';
@@ -13,6 +14,7 @@ type FeedMode = 'for-you' | 'latest' | 'subscriptions';
 export default function HomeScreen() {
   const [mode, setMode] = useState<FeedMode>('for-you');
   const { user, refreshSession } = useAuthSession();
+  const { t } = useI18n();
   const router = useRouter();
   const isFeedAvailable = mode !== 'subscriptions' || Boolean(user);
   const feedPath = mode === 'for-you'
@@ -28,7 +30,7 @@ export default function HomeScreen() {
 
   const header = (
     <>
-      <Text style={styles.heading}>Discover</Text>
+      <Text style={styles.heading}>{t('home.discover')}</Text>
       <View style={styles.filters}>
         {(['for-you', 'latest', 'subscriptions'] as const).map((nextMode) => (
           <Pressable
@@ -39,7 +41,11 @@ export default function HomeScreen() {
             style={[styles.filter, mode === nextMode && styles.filterSelected]}
           >
             <Text style={[styles.filterText, mode === nextMode && styles.filterTextSelected]}>
-              {nextMode === 'for-you' ? 'For You' : nextMode === 'latest' ? 'Latest' : 'Subscriptions'}
+              {nextMode === 'for-you'
+                ? t('home.forYou')
+                : nextMode === 'latest'
+                  ? t('home.latest')
+                  : t('home.subscriptions')}
             </Text>
           </Pressable>
         ))}
@@ -53,21 +59,21 @@ export default function HomeScreen() {
         <View style={styles.container}>
           <View style={styles.paddedHeader}>{header}</View>
           <View style={styles.center}>
-            <Text style={styles.sectionTitle}>Your subscriptions</Text>
-            <EmptyState title="Sign in to see this feed" />
+            <Text style={styles.sectionTitle}>{t('home.yourSubscriptions')}</Text>
+            <EmptyState title={t('home.signInForFeed')} />
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/account')}
               style={styles.signIn}
             >
-              <Text style={styles.signInText}>Go to account</Text>
+              <Text style={styles.signInText}>{t('home.goToAccount')}</Text>
             </Pressable>
           </View>
         </View>
       ) : feed.isLoading ? (
         <View style={styles.container}>
           <View style={styles.paddedHeader}>{header}</View>
-          <LoadingState label="Loading videos…" />
+          <LoadingState label={t('home.loadingVideos')} />
         </View>
       ) : feed.error ? (
         <View style={styles.container}>
@@ -80,10 +86,10 @@ export default function HomeScreen() {
           header={header}
           empty={
             mode === 'for-you'
-              ? <EmptyState title="No recommendations yet" message="Watch and react to videos to personalize your For You feed." />
+              ? <EmptyState title={t('home.noRecommendations')} message={t('home.noRecommendationsMessage')} />
               : mode === 'latest'
-                ? <EmptyState title="No videos yet" />
-                : <EmptyState title="No subscription videos yet" />
+                ? <EmptyState title={t('common.noVideos')} />
+                : <EmptyState title={t('home.noSubscriptionVideos')} />
           }
           refreshing={feed.isLoading}
           onRefresh={feed.retry}

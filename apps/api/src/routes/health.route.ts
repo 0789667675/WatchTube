@@ -3,7 +3,7 @@ import { Request, Response, Router } from 'express';
 export interface HealthRouterDependencies {
   databaseConfigured: boolean;
   checkDatabase(): Promise<void>;
-  getRedisStatus(): string;
+  getRedisStatus(): string | Promise<string>;
   getStorageStatus(): { status: string; missing: string[] };
 }
 
@@ -26,7 +26,12 @@ export function createHealthRouter(dependencies: HealthRouterDependencies): Rout
     }
 
     const storage = dependencies.getStorageStatus();
-    const redisStatus = dependencies.getRedisStatus();
+    let redisStatus = 'unavailable';
+    try {
+      redisStatus = await dependencies.getRedisStatus();
+    } catch {
+      redisStatus = 'unavailable';
+    }
     const ready = databaseStatus === 'connected';
     res.status(ready ? 200 : 503).json({
       status: ready

@@ -74,3 +74,49 @@ test('database readiness keeps basic API ready when optional Redis and storage a
     },
   });
 });
+
+test('readiness awaits an asynchronous Redis probe and reports ready when all services are connected', async () => {
+  let redisProbes = 0;
+  const response = await requestHealth({
+    databaseConfigured: true,
+    async checkDatabase() {},
+    async getRedisStatus() {
+      redisProbes += 1;
+      await Promise.resolve();
+      return 'connected';
+    },
+    getStorageStatus: () => ({ status: 'configured', missing: [] }),
+  }, '/ready');
+
+  assert.equal(response.status, 200);
+  assert.equal(redisProbes, 1);
+  assert.deepEqual(await response.json(), {
+    status: 'ready',
+    services: {
+      database: 'connected',
+      redis: 'connected',
+      storage: { status: 'configured', missing: [] },
+    },
+  });
+});
+
+test('readiness degrades safely when the asynchronous Redis probe fails', async () => {
+  const response = await requestHealth({
+    databaseConfigured: true,
+    async checkDatabase() {},
+    async getRedisStatus() {
+      throw new Error('redis unavailable');
+    },
+    getStorageStatus: () => ({ status: 'configured', missing: [] }),
+  }, '/ready');
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    status: 'degraded',
+    services: {
+      database: 'connected',
+      redis: 'unavailable',
+      storage: { status: 'configured', missing: [] },
+    },
+  });
+});

@@ -8,6 +8,7 @@ import {
   ProviderSettlementError,
   ProviderSettlementService,
   RevenueAllocationPolicy,
+  WATCHTUBE_FIXED_ALLOCATION_POLICY,
 } from '../services/advertising';
 import {
   InvalidCurrencyError,
@@ -266,6 +267,7 @@ export function createProviderSettlementsRouter(
   options: ProviderSettlementsRouterOptions = {}
 ): Router {
   const router = express.Router();
+  const allocationPolicy = options.allocationPolicy ?? WATCHTUBE_FIXED_ALLOCATION_POLICY;
   const authMiddleware: RequestHandler =
     options.authenticateMiddleware ||
     ((req: AuthRequest, res, next) => (req.user ? next() : authenticate(req, res, next)));
@@ -556,8 +558,8 @@ export function createProviderSettlementsRouter(
       });
 
       const policyConfigured = Boolean(
-        options.allocationPolicy &&
-          Number.isInteger(options.allocationPolicy.creatorShareBasisPoints)
+        allocationPolicy &&
+          allocationPolicy.creatorShareBasisPoints === 5000
       );
 
       return res.status(200).json({
@@ -600,7 +602,7 @@ export function createProviderSettlementsRouter(
       return res.status(200).json({
         settlement: serializeSettlementMetadata(updated),
         allocationAuthorized: Boolean(
-          options.allocationPolicy && Number.isInteger(options.allocationPolicy.creatorShareBasisPoints)
+          allocationPolicy && allocationPolicy.creatorShareBasisPoints === 5000
         ),
         allocationBlockedCode: 'ATTRIBUTION_POLICY_UNCONFIGURED',
         pendingFounderDecision:
@@ -624,7 +626,7 @@ export function createProviderSettlementsRouter(
     try {
       const updated = await getSettlementService().markSettlementAllocated(
         settlementId,
-        options.allocationPolicy ?? null,
+        allocationPolicy,
         {
           actorId: req.user?.id,
           actorRole: req.user?.role,

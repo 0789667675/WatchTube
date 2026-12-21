@@ -14,6 +14,7 @@ export type AdPlacementType =
 
 export type AdProviderType =
   | 'ADSTERRA'
+  | 'MONETAG'
   | 'GOOGLE_ADSENSE'
   | 'VAST_GENERIC'
   | 'DIRECT'

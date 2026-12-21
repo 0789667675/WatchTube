@@ -1,11 +1,13 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
-export function LoadingState({ label = 'Loading WatchTube…' }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
     <View style={styles.state} accessibilityRole="progressbar">
       <ActivityIndicator size="large" color={colors.accent} />
-      <Text style={styles.message}>{label}</Text>
+      <Text style={styles.message}>{label ?? t('state.loadingWatchTube')}</Text>
     </View>
   );
 }
@@ -20,7 +22,7 @@ export function EmptyState({ title, message }: { title: string; message?: string
 }
 
 export function ErrorState({
-  title = 'Something went wrong',
+  title,
   message,
   onRetry,
 }: {
@@ -28,9 +30,10 @@ export function ErrorState({
   message: string;
   onRetry?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <View style={styles.state}>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title}>{title ?? t('common.somethingWrong')}</Text>
       <Text style={styles.message}>{message}</Text>
       {onRetry ? (
         <Pressable
@@ -38,7 +41,7 @@ export function ErrorState({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
         >
-          <Text style={styles.retryText}>Try again</Text>
+          <Text style={styles.retryText}>{t('state.tryAgain')}</Text>
         </Pressable>
       ) : null}
     </View>

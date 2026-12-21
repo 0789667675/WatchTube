@@ -80,3 +80,27 @@ returns from the background.
 Android keyboard resizing is configured, app orientation follows the device,
 and fullscreen playback requests landscape. No native device/emulator run is
 implied by local type/lint/bundle/API-integration checks.
+
+## Localization
+
+The app ships English (`en`) and Kinyarwanda (`rw`) dictionaries in
+`src/i18n/messages.ts`. `I18nProvider` detects the device locale, persists an
+explicit choice (file storage on native, `localStorage` on web), and exposes
+translation plus locale-aware number/date formatting. The Account tab includes a
+language selector; viewer, search, channel, Shorts, watch, auth, studio, and
+upload screens use the shared keys. API-supplied error messages are shown as
+returned by the server.
+
+## Builds and store metadata
+
+`app.json` now points at generated icon, adaptive-icon, and splash artwork under
+`assets/`. Regenerate them with:
+
+```sh
+pnpm --filter @watchtube/mobile assets
+```
+
+`eas.json` defines `development`, `preview`, and `production` profiles. Store
+listing copy and the remaining owner-supplied fields are documented in
+`store/README.md` and `store/metadata.json`. No EAS build, signing credential,
+or store submission is performed by these local checks.

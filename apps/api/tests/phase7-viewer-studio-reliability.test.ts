@@ -49,6 +49,14 @@ const headerAuth: RequestHandler = (req, res, next) => {
   next();
 };
 
+const optionalHeaderAuth: RequestHandler = (req, _res, next) => {
+  const userId = req.get('x-test-user');
+  if (userId) {
+    (req as Request & { user?: { id: string; role: string } }).user = { id: userId, role: 'USER' };
+  }
+  next();
+};
+
 test('analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and persists watch progress', async () => {
   const createdEvents: Array<{
     videoId: string;
@@ -60,19 +68,23 @@ test('analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and
   }> = [];
   const watchHistory = new Map<string, { lastPositionSeconds: number; completed: boolean }>();
   let viewIncrementCount = 0;
-  let validViewRecorded = false;
+  const validViewSessions = new Set<string>();
   let publicVideoResult: { id: string; duration: number | null } | null = { id: VIDEO_ID, duration: 120 };
 
   const repository: ViewerTelemetryRepository = {
     findPublicVideo: async (videoId) => (videoId === VIDEO_ID ? publicVideoResult : null),
     getWatchHistory: async (userId, videoId) => watchHistory.get(`${userId}:${videoId}`) ?? null,
-    findRecentValidView: async () => (validViewRecorded ? { id: 'recent-view-id' } : null),
+    findRecentValidView: async (_videoId, sessionId, userId) => (
+      validViewSessions.has(sessionId) || (userId ? validViewSessions.has(userId) : false)
+        ? { id: 'recent-view-id' }
+        : null
+    ),
     incrementViews: async () => {
       viewIncrementCount += 1;
     },
     createViewEvent: async (input) => {
       createdEvents.push(input);
-      if (input.isValidView) validViewRecorded = true;
+      if (input.isValidView) validViewSessions.add(input.sessionId);
     },
     upsertWatchHistory: async (input) => {
       watchHistory.set(`${input.userId}:${input.videoId}`, {
@@ -84,12 +96,27 @@ test('analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and
 
   const app = express();
   app.use(express.json());
-  app.use('/api/v1/analytics', createAnalyticsRouter(headerAuth, repository));
+  app.use('/api/v1/analytics', createAnalyticsRouter(headerAuth, repository, optionalHeaderAuth));
   const baseUrl = await startHttpServer(app);
 
   // Unauthenticated caller must get 401
   const anonHistory = await fetch(`${baseUrl}/api/v1/analytics/history/${VIDEO_ID}`);
   assert.equal(anonHistory.status, 401);
+
+  const anonymousValidView = await fetch(`${baseUrl}/api/v1/analytics/telemetry`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      videoId: VIDEO_ID,
+      sessionId: 'anon-session',
+      currentPosition: 20,
+      durationWatched: 20,
+      completed: false,
+    }),
+  });
+  assert.equal(anonymousValidView.status, 200);
+  assert.deepEqual(await anonymousValidView.json(), { success: true, isValidView: true });
+  assert.equal(viewIncrementCount, 1);
 
   // Invalid UUID must return 400
   const invalidHistory = await fetch(`${baseUrl}/api/v1/analytics/history/not-a-uuid`, {
@@ -118,7 +145,7 @@ test('analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and
   });
   assert.equal(shortWatchRes.status, 200);
   assert.deepEqual(await shortWatchRes.json(), { success: true, isValidView: false });
-  assert.equal(viewIncrementCount, 0);
+  assert.equal(viewIncrementCount, 1);
 
   // Valid watch (>= 15s) hashes IP via SHA-256 and increments view count once
   const validWatchRes = await fetch(`${baseUrl}/api/v1/analytics/telemetry`, {
@@ -134,10 +161,12 @@ test('analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and
   });
   assert.equal(validWatchRes.status, 200);
   assert.deepEqual(await validWatchRes.json(), { success: true, isValidView: true });
-  assert.equal(viewIncrementCount, 1);
+  assert.equal(viewIncrementCount, 2);
 
   // ipHash is SHA-256 hex digest rather than raw IP string
-  const ipHash = createdEvents[1].ipHash;
+  const ipHash = createdEvents.find((event) =>
+    event.sessionId === 'session-abc' && event.watchDurationSeconds === 20
+  )!.ipHash;
   assert.match(ipHash, /^[a-f0-9]{64}$/);
   assert.notEqual(ipHash, '127.0.0.1');
   assert.notEqual(ipHash, '::ffff:127.0.0.1');
@@ -161,7 +190,7 @@ test('analytics telemetry hashes IPs with SHA-256, deduplicates valid views, and
   });
   assert.equal(duplicateWatchRes.status, 200);
   assert.deepEqual(await duplicateWatchRes.json(), { success: true, isValidView: false });
-  assert.equal(viewIncrementCount, 1);
+  assert.equal(viewIncrementCount, 2);
 
   // Updated watch history is returned on reload
   const updatedHistoryRes = await fetch(`${baseUrl}/api/v1/analytics/history/${VIDEO_ID}`, {
@@ -183,6 +212,8 @@ test('viewer interaction routes validate UUIDs, reject blank comments, isolate c
   let reaction: { id: string; isDislike: boolean } | null = null;
   let subscribed = false;
   let channelRestricted = false;
+  const hiddenVideos: string[] = [];
+  const reports: Array<{ reporterId: string; videoId: string }> = [];
   const comments: Array<{
     id: string;
     videoId: string;
@@ -260,6 +291,33 @@ test('viewer interaction routes validate UUIDs, reject blank comments, isolate c
       comments.push(record);
       return record;
     },
+    setNotInterested: async () => {
+      repoCalls += 1;
+      reaction = { id: 'like-1', isDislike: true };
+      return { isLiked: false, isDisliked: true };
+    },
+    hideVideo: async (_userId, videoId) => {
+      repoCalls += 1;
+      hiddenVideos.push(videoId);
+    },
+    unhideVideo: async (_userId, videoId) => {
+      repoCalls += 1;
+      const index = hiddenVideos.indexOf(videoId);
+      if (index >= 0) hiddenVideos.splice(index, 1);
+    },
+    listHiddenVideos: async (_userId, page, limit) => {
+      repoCalls += 1;
+      const skip = (page - 1) * limit;
+      return {
+        videos: hiddenVideos.slice(skip, skip + limit).map((id) => ({ id })),
+        total: hiddenVideos.length,
+      };
+    },
+    createVideoReport: async (reporterId, videoId) => {
+      repoCalls += 1;
+      reports.push({ reporterId, videoId });
+      return { id: 'report-1' };
+    },
   };
 
   const app = express();
@@ -308,6 +366,69 @@ test('viewer interaction routes validate UUIDs, reject blank comments, isolate c
   });
   assert.equal(notInterestedRes.status, 200);
   assert.deepEqual(await notInterestedRes.json(), { success: true, isNotInterested: true });
+
+  // Unified card feedback: not_interested sets dislike, hide records an exclusion, report opens moderation
+  const feedbackNotInterested = await fetch(`${baseUrl}/api/v1/videos/${VIDEO_ID}/feedback`, {
+    method: 'POST',
+    headers: { 'x-test-user': USER_ID, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'not_interested' }),
+  });
+  assert.equal(feedbackNotInterested.status, 200);
+  assert.deepEqual(await feedbackNotInterested.json(), { success: true, action: 'not_interested', isNotInterested: true });
+
+  const feedbackHide = await fetch(`${baseUrl}/api/v1/videos/${VIDEO_ID}/feedback`, {
+    method: 'POST',
+    headers: { 'x-test-user': USER_ID, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'hide' }),
+  });
+  assert.equal(feedbackHide.status, 200);
+  assert.deepEqual(await feedbackHide.json(), { success: true, action: 'hide', hidden: true });
+  assert.deepEqual(hiddenVideos, [VIDEO_ID]);
+
+  const hiddenList = await fetch(`${baseUrl}/api/v1/videos/hidden?page=1&limit=12`, {
+    headers: { 'x-test-user': USER_ID },
+  });
+  assert.equal(hiddenList.status, 200);
+  const hiddenListBody = await hiddenList.json();
+  assert.deepEqual(hiddenListBody.videos, [{ id: VIDEO_ID }]);
+  assert.deepEqual(hiddenListBody.pagination, {
+    page: 1,
+    limit: 12,
+    total: 1,
+    hasMore: false,
+  });
+
+  const feedbackUnhide = await fetch(`${baseUrl}/api/v1/videos/${VIDEO_ID}/feedback`, {
+    method: 'POST',
+    headers: { 'x-test-user': USER_ID, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'unhide' }),
+  });
+  assert.equal(feedbackUnhide.status, 200);
+  assert.deepEqual(await feedbackUnhide.json(), { success: true, action: 'unhide', hidden: false });
+  assert.deepEqual(hiddenVideos, []);
+
+  const feedbackReport = await fetch(`${baseUrl}/api/v1/videos/${VIDEO_ID}/feedback`, {
+    method: 'POST',
+    headers: { 'x-test-user': USER_ID, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'report' }),
+  });
+  assert.equal(feedbackReport.status, 201);
+  assert.deepEqual(await feedbackReport.json(), { success: true, action: 'report', reportId: 'report-1' });
+  assert.deepEqual(reports, [{ reporterId: USER_ID, videoId: VIDEO_ID }]);
+
+  const feedbackInvalid = await fetch(`${baseUrl}/api/v1/videos/${VIDEO_ID}/feedback`, {
+    method: 'POST',
+    headers: { 'x-test-user': USER_ID, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'explode' }),
+  });
+  assert.equal(feedbackInvalid.status, 400);
+
+  const feedbackUnknownVideo = await fetch(`${baseUrl}/api/v1/videos/${OTHER_VIDEO_ID}/feedback`, {
+    method: 'POST',
+    headers: { 'x-test-user': USER_ID, 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'hide' }),
+  });
+  assert.equal(feedbackUnknownVideo.status, 404);
 
   // Whitespace-only comment is rejected with 400
   const blankComment = await fetch(`${baseUrl}/api/v1/videos/${VIDEO_ID}/comments`, {

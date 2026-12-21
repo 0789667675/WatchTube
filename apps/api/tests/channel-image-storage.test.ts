@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import sharp from 'sharp';
-import { createChannelImageStorageService } from '../src/services/storage.service';
+import { createChannelImageStorageService, createChannelImageUploadTarget } from '../src/services/storage.service';
 import type {
   ChannelImageConfirmationInput,
   ChannelImageStorageAdapter,
@@ -267,6 +267,73 @@ test('missing public media URL reports configuration names before creating an up
     },
   );
   assert.equal(calls.signedTargets.length, 0);
+});
+
+test('channel image storage skips placeholder public domain tokens and uses the first valid URL', async () => {
+  const bytes = await validAvatarPng();
+  const publicWrites: Array<{ key: string; contentType: string }> = [];
+  const storage = createChannelImageStorageService({
+    async createSignedUploadUrl() { return 'https://upload.example/presigned'; },
+    async getObjectMetadata() { return { contentLength: bytes.length, contentType: 'image/png' }; },
+    async getObjectBytes() { return bytes; },
+    async putPublicObject(input) { publicWrites.push({ key: input.key, contentType: input.contentType }); },
+  }, {
+    rawBucket: 'private-raw',
+    publicBucket: 'existing-public',
+    publicDomain: 'https://your-public-domain.example https://media.example.test',
+  });
+
+  const publicUrl = await storage.publishUploadedImage({ ...confirmation, fileSize: bytes.length });
+  assert.match(publicUrl ?? '', /^https:\/\/media\.example\.test\/channel-images\//);
+  assert.equal(publicWrites.length, 1);
+});
+
+test('module channel image upload target resolves public-domain fallback from env at call time', async () => {
+  const names = [
+    'CLOUDFLARE_ACCOUNT_ID',
+    'R2_ACCESS_KEY_ID',
+    'R2_SECRET_ACCESS_KEY',
+    'R2_BUCKET_RAW',
+    'R2_BUCKET_PUBLIC',
+    'R2_PUBLIC_DOMAIN',
+    'R2_BUCKET_PUBLIC_URL',
+  ] as const;
+  const previous = names.map((name) => process.env[name]);
+  const previousTestEndpoint = process.env.WATCHTUBE_TEST_S3_ENDPOINT;
+  const previousNodeEnv = process.env.NODE_ENV;
+  try {
+    delete process.env.WATCHTUBE_TEST_S3_ENDPOINT;
+    process.env.NODE_ENV = 'test';
+    process.env.CLOUDFLARE_ACCOUNT_ID = '0123456789abcdef0123456789abcdef';
+    process.env.R2_ACCESS_KEY_ID = 'test-access-key';
+    process.env.R2_SECRET_ACCESS_KEY = 'test-secret-key';
+    process.env.R2_BUCKET_RAW = 'watchtube-raw-uploads';
+    process.env.R2_BUCKET_PUBLIC = 'watchtube-media-public';
+    process.env.R2_PUBLIC_DOMAIN = 'https://your-public-domain.example';
+    process.env.R2_BUCKET_PUBLIC_URL = 'media-fallback.example.test';
+
+    const target = await createChannelImageUploadTarget({
+      channelId: CHANNEL_ID,
+      purpose: 'avatar',
+      contentType: 'image/png',
+      fileSize: 2048,
+    });
+    const signed = new URL(target.uploadUrl);
+    assert.equal(
+      signed.hostname,
+      'watchtube-raw-uploads.0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com',
+    );
+    assert.equal(signed.searchParams.get('X-Amz-SignedHeaders'), 'host');
+  } finally {
+    names.forEach((name, index) => {
+      if (previous[index] === undefined) delete process.env[name];
+      else process.env[name] = previous[index];
+    });
+    if (previousTestEndpoint === undefined) delete process.env.WATCHTUBE_TEST_S3_ENDPOINT;
+    else process.env.WATCHTUBE_TEST_S3_ENDPOINT = previousTestEndpoint;
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+  }
 });
 
 test('HTTP public domain configuration is served over HTTPS like the video worker', async () => {

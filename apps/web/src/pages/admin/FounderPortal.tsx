@@ -15,16 +15,12 @@ import {
   Activity,
   FileCheck2,
   ScrollText,
-  Lock,
   Shield,
-  ArrowRight,
-  ExternalLink,
   KeyRound,
   LogOut,
 } from 'lucide-react';
 import { ApertureLogo } from '../../components/brand/ApertureLogo';
 import { ThemeToggle } from '../../components/theme/ThemeToggle';
-import { ADMIN_ROUTES } from '../../config/adminRoutes';
 
 // Founder and operational administration sections.
 import { CeoCompanyDashboard } from './components/CeoCompanyDashboard';
@@ -68,32 +64,20 @@ interface FounderPortalProps {
 export const FounderPortal: React.FC<FounderPortalProps> = ({ onLogout }) => {
   const { state } = useAuth();
   const user = state.status === 'authenticated' ? state.user : null;
-  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN'
+    && user.status !== 'RESTRICTED'
+    && user.status !== 'SUSPENDED';
 
   const [activeTab, setActiveTab] = useState<FounderTab>('EXECUTIVE_OVERVIEW');
 
   // Strict Access Guard: Only SUPER_ADMIN (Founder & CEO) may enter
   if (state.status === 'authenticated' && !isSuperAdmin) {
     return (
-      <div className="min-h-screen bg-canvas-light dark:bg-canvas-obsidian flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-surface-raised border border-border-light dark:border-border-dark rounded-card p-6 shadow-sm text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 dark:text-red-400">
-            <Lock className="w-6 h-6" />
-          </div>
-          <h1 className="text-lg font-bold text-text-primary">Executive Access Restricted</h1>
-          <p className="text-sm text-text-muted">
-            The Founder Portal is exclusively reserved for the platform CEO and SUPER_ADMIN.
-            Partner Administrators should access the dedicated Partner Operations Portal.
-          </p>
-          <div className="pt-2">
-            <Link
-              to={ADMIN_ROUTES.PARTNER_ADMIN_PORTAL}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-control bg-brand-primary text-white hover:opacity-90 transition-opacity"
-            >
-              Go to Partner Admin Portal <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-canvas-obsidian p-4 text-text-primary">
+        <section role="alert" className="w-full max-w-md rounded-card border border-border-dark bg-surface-dark p-6 text-center shadow-2xl">
+          <h1 className="text-lg font-bold">Founder Access Restricted</h1>
+          <p className="mt-2 text-sm text-text-muted">This dashboard requires an active SUPER_ADMIN session.</p>
+        </section>
       </div>
     );
   }
@@ -134,12 +118,6 @@ export const FounderPortal: React.FC<FounderPortalProps> = ({ onLogout }) => {
               <div className="text-xs font-semibold text-text-primary">{user?.email}</div>
               <div className="text-[10px] text-text-muted">Founder session</div>
             </div>
-            <Link
-              to={ADMIN_ROUTES.PARTNER_ADMIN_PORTAL}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-control border border-border-light dark:border-border-dark bg-surface-subtle hover:bg-surface-raised text-text-secondary transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5" /> Partner Operations View
-            </Link>
             <ThemeToggle />
             {onLogout && (
               <button

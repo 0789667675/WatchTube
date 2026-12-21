@@ -276,6 +276,7 @@ describe('Founder-only Moderator lifecycle', () => {
       'MODERATOR_SESSIONS_REVOKED',
       'MODERATOR_REVOKED',
       'MODERATOR_REPORT_RESOLVED',
+      'MODERATOR_REPORT_ESCALATED',
     ]);
   });
 

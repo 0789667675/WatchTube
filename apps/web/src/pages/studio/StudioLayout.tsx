@@ -3,8 +3,10 @@ import { NavLink, Link, Outlet } from 'react-router-dom';
 import {
   CircleDollarSign,
   LayoutDashboard,
+  LifeBuoy,
   MessageSquareText,
   Settings,
+  Sparkles,
   Video,
 } from 'lucide-react';
 import { ApertureLogo } from '../../components/brand/ApertureLogo';
@@ -15,9 +17,11 @@ import type { StudioOutletContext } from './studioApi';
 const navigation = [
   { to: '/studio', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/studio/content', label: 'Content', icon: Video },
+  { to: '/studio/assistant', label: 'AI Assistant', icon: Sparkles },
   { to: '/studio/monetization', label: 'Monetization', icon: CircleDollarSign },
   { to: '/studio/comments', label: 'Comments', icon: MessageSquareText },
   { to: '/studio/settings', label: 'Settings', icon: Settings },
+  { to: '/support', label: 'Support', icon: LifeBuoy },
 ];
 
 export function StudioLayout() {
@@ -113,7 +117,6 @@ export function StudioLayout() {
           <div className="flex items-center gap-2 sm:gap-4">
             <ThemeToggle />
             <AccountControls />
-            {import.meta.env?.VITE_ENABLE_AI_ASSISTANT === '1' && <Link to="/studio/assistant" className="hidden rounded-control px-3 py-2 text-sm font-semibold text-brand-dark lg:inline-flex">Creator assistant</Link>}
             <Link
               to="/studio/content?upload=video"
               className="hidden rounded-control bg-brand-action px-3 py-2 text-sm font-semibold text-brand-foreground transition hover:bg-brand-action-hover sm:inline-flex sm:px-4"
@@ -140,7 +143,6 @@ export function StudioLayout() {
               {label}
             </NavLink>
           ))}
-          {import.meta.env?.VITE_ENABLE_AI_ASSISTANT === '1' && <Link to="/studio/assistant" className="flex shrink-0 items-center rounded-control px-3 py-2 text-sm font-semibold text-brand-dark">Creator assistant</Link>}
         </nav>
 
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:overflow-y-auto lg:p-8">

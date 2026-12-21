@@ -1,6 +1,6 @@
 # @watchtube/ai
 
-Optional **Node.js server-side** AI foundation. The default service is disabled, has no provider and performs no network calls. Nothing in this package reads AI credentials from the environment or activates an AI provider automatically.
+Optional **Node.js server-side** AI foundation. The package defaults to disabled, has no provider and performs no network calls. Nothing in this package reads AI credentials from the environment or activates a provider automatically; the API runtime owns optional provider configuration.
 
 ## Creator assistant integration
 
@@ -36,10 +36,10 @@ Activation is separate from source delivery and requires owner approval for prov
 - A `TextProviderAdapter` with model/capability metadata and an optional task-specific `creatorProviderId`.
 - Policy flags `enabled`, `creatorAssistantEnabled`, and (for external providers) `externalProcessingApproved`, all false by default.
 - A positive `dailyBudgetMicros`, zero by default; a conservatively verified `maxCostMicrosPerAttempt` including all input and maximum output charges; and user/task quota settings.
-- In production, a `UsageStore` declaring `durable: true` and `atomic: true`, backed by shared transactional storage, plus a stable server-only `privacyKey` of at least 32 bytes. Merely setting flags on the development store does not satisfy this requirement. No production store implementation or database migration is supplied.
+- In production, a `UsageStore` declaring `durable: true` and `atomic: true`, backed by shared persistent storage, plus a stable server-only `privacyKey` of at least 32 bytes. Merely setting flags on the development store does not satisfy this requirement. The API has an optional Redis-backed atomic store; an operator must verify persistence and explicitly approve it before use.
 - Provider data handling, retention/deletion terms and an appropriate egress allowlist. Hooks for `isKilled`, `isProviderKilled`, `SafetyPolicy` and redacted `onMetric` are optional.
 
-`NODE_ENV=production` also enforces the production guard regardless of an explicit development option. Other AI settings are programmatic; there are no automatically consumed `AI_*` environment variables. Never use `NEXT_PUBLIC_*` for provider credentials or the HMAC privacy key.
+`NODE_ENV=production` also enforces the production guard regardless of an explicit development option. The API reads only the server-side `WATCHTUBE_AI_*` variables documented in `apps/api/.env.example`; every feature remains off unless its separate flag is enabled. Never use `NEXT_PUBLIC_*` for provider credentials or the HMAC privacy key.
 
 `UsageStore.reserve` must atomically enforce per-user/per-task minute and UTC-day request limits, per-task daily limits, and the shared daily money ceiling. Every provider attempt, including retries, makes a separate reservation before dispatch. Reservations are idempotent and never refunded on uncertain failures/timeouts. `record` records actual usage when supplied; a production implementation must also account for observed overage and prevent further dispatch platform-wide if the verified bound is breached. Service-local overage or recording failure prevents later dispatch from that service. No central store is installed or exercised against a real database.
 
@@ -49,9 +49,31 @@ Timeouts are 1–15 seconds per attempt, with 1–3 attempts and at most 1 secon
 
 Circuit state, request concurrency limits, cache and in-flight deduplication are per service instance; durable quotas/budget are the cross-instance protection. Use one service per runtime process and shared backing storage. Dynamic kill hooks are checked before dispatch and after response; wire them to fresh operator state for production. A hook that throws fails closed.
 
-## HTTP text adapter
+## OpenAI-compatible self-hosted text adapter
 
-`createHttpTextAdapter` is an optional, explicitly configured **generic JSON gateway** adapter. It is not a vendor SDK and is not asserted compatible with OpenAI or another vendor API. It POSTs `{ model, task, system, input, promptVersion, maxOutputTokens }` and expects `{ output, usage? }`, where output must ultimately satisfy the creator suggestions schema. An approved vendor integration can implement `TextProviderAdapter` directly or provide a gateway matching this documented protocol.
+`createOpenAiCompatibleTextAdapter` supports an operator-hosted HTTPS Chat
+Completions endpoint, including self-hosted open models served behind an
+OpenAI-compatible gateway. The adapter sends one bounded, non-streaming request,
+uses JSON mode for structured tasks, rejects redirects, bounds response bytes
+and time, and sanitizes provider errors. Private-network endpoints require an
+explicit operator option; the API uses `WATCHTUBE_AI_ALLOW_PRIVATE_ENDPOINTS=1`
+for that choice. Configure the full `/v1/chat/completions` URL and model only on
+the server. The adapter does not download or run models on developer machines.
+
+The API conversational route is authenticated, uses an explicit per-conversation
+consent checkbox, does not persist chat history, and returns an unavailable
+result rather than a fabricated answer when the model or governance layer is
+unavailable. The creator route may show a separately labelled deterministic
+local draft when no model is available. Creator transcript understanding accepts
+only a transcript supplied by the owner of the selected video, requires
+per-request external-processing consent, and returns review-only summaries,
+topics and chapter suggestions. It does not process media, persist the
+transcript, or modify/publish the video; suggested timestamps must occur
+verbatim in the supplied transcript.
+
+## Generic HTTP text adapter
+
+`createHttpTextAdapter` remains an optional, explicitly configured **generic JSON gateway** adapter. It is not a vendor SDK and is not asserted compatible with OpenAI or another vendor API. It POSTs `{ model, task, system, input, promptVersion, maxOutputTokens }` and expects `{ output, usage? }`. An approved integration can implement `TextProviderAdapter` directly or provide a gateway matching this documented protocol.
 
 Only an operator-supplied HTTPS endpoint on an exact `allowedOrigins` list is accepted. Userinfo, query strings, fragments, IP literals, localhost and common internal suffixes are refused. Redirects are disabled; credential headers cannot follow them. Responses are streamed with byte and time bounds, and content types, envelopes and usage are validated. Only 429, 5xx and sanitized network failures are retryable; invalid structured output is not retried. No response bodies, endpoint URLs, credential values or raw network errors are exposed in results/metrics.
 
@@ -59,7 +81,7 @@ The trusted operator allowlist is not a DNS-rebinding defense. Production needs 
 
 ## Privacy and retention
 
-Only supplied title/description/tags go to the text provider. Session IDs, consent flags, media URLs, raw uploads, analytics and platform secrets are excluded from the provider payload. Prompts treat metadata as untrusted text. Lightweight secret/HTML/promise checks are leakage guards, not comprehensive moderation or guaranteed prompt-injection prevention. Inject a reviewed policy when activating.
+Only task-scoped inputs go to the text provider: creator-supplied title/description/tags, the explicitly opted-in conversation, public search candidate metadata, explicitly opted-in For You candidates, the selected creator's explicitly opted-in transcript and video title, or report details submitted by a moderator after per-report opt-in. User/session identifiers, consent flags, media URLs, raw uploads, private analytics and platform secrets are excluded from provider payloads. Prompts treat supplied content as untrusted text. Lightweight secret/HTML/promise checks are leakage guards, not comprehensive moderation or guaranteed prompt-injection prevention. Inject a reviewed policy when activating.
 
 Cache is off by default (`cacheTtlMs: 0`). When explicitly enabled, it is per-user, bounded, held in process memory, deleted on a timer and expires within at most five minutes. Cache keys and quota scopes use HMAC-SHA256 with a server key; raw identities/prompts never appear in store keys. An enabled cache does hold generated text until expiry. Deduplication is local and scoped by user, task, prompt version, provider, model and normalized metadata. Requests with caller signals are intentionally independent to avoid cancellation crossing callers.
 
@@ -67,13 +89,13 @@ Cache is off by default (`cacheTtlMs: 0`). When explicitly enabled, it is per-us
 
 ## Discovery and planned capabilities
 
-The existing API recommendation service remains authoritative and untouched. `rankDiscoveryCandidates` is an optional pure metadata baseline with opt-in declared interests, freshness, spam penalty, deterministic ties, duplicate exclusion, creator diversity, negative feedback and explicit authorization/safety/age filters. It makes no external calls and uses no fabricated engagement signals. Caller repositories must derive eligibility for the current viewer before passing candidates. This helper is not wired into the existing feed.
+The API recommendation service remains authoritative for eligibility and behavioral personalization. A signed-in viewer can explicitly opt in to model re-ranking of up to twelve already-selected public candidates; only their IDs, titles, bounded public descriptions and creator names are sent. The model cannot add candidates, and invalid or unavailable output preserves the existing recommendation order. The default feed makes no external calls and uses no fabricated engagement signals. `rankDiscoveryCandidates` remains a separate optional pure metadata baseline.
 
-`searchCandidates` reranks an already retrieved candidate set. Keyword matching remains available when optional local semantic scoring errors, times out or produces invalid data. Unknown/private candidate IDs cannot enter via semantic output. The provided semantic extension permits local adapters only; external embeddings/vector storage, their governed quota task, indexing and retrieval are planned and inactive. No vector extension or migration exists here.
+`searchCandidates` is an optional local metadata baseline. The authenticated search API can also ask the configured text model to rerank a bounded set of eligible public candidates after explicit consent; it rejects IDs outside that set. This is model-assisted reranking, not embedding-based semantic retrieval. External embeddings/vector storage, indexing and retrieval are planned and inactive. No vector extension or migration exists here. Personalized recommendations use the existing behavior-based feed as the candidate source; the optional model only re-ranks public metadata after an explicit viewer opt-in. This is not vector retrieval and does not send watch history or private profile data.
 
-Analysis job schemas and state-transition validation are **contracts only**. A future worker must authorize media access/consent at execution time, resolve opaque media references, enforce attempt caps, persist state/idempotency and check real provider capabilities. No transcription, image understanding, chapters or captions are generated here.
+Analysis job schemas and state-transition validation are **contracts only**. A future worker must authorize media access/consent at execution time, resolve opaque media references, enforce attempt caps, persist state/idempotency and check real provider capabilities. There is no automatic transcription, audio/video/image understanding, caption ingestion, or worker-backed analysis. The initial creator workflow can generate chapter suggestions only from a transcript the creator supplies; every suggested timestamp must appear as a standalone verbatim timestamp in that transcript.
 
-Moderation suggestions are **contracts only**, requiring evidence references, uncertainty, human review, pending status and `enforcement: 'none'`. There is no classifier, automatic ban, penalty, moderation queue, review UI or appeal integration in this package. Existing moderation authority remains unchanged.
+Moderation assistance can use an explicitly opted-in configured text model, but every output must cite valid offsets in the supplied report details and pass a strict contract. If it is unavailable or invalid, the API clearly labels deterministic local signals as the fallback. Both paths require human review, remain pending and enforce `enforcement: 'none'`. There is no automatic ban, penalty or appeal integration in this package. Existing moderation authority remains unchanged.
 
 ## Local verification
 

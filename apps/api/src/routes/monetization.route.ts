@@ -20,6 +20,9 @@ import {
   RevenueAllocationPolicy,
   RevenueAttributionService,
   VastAdProviderAdapter,
+  AdsterraDisplayAdapter,
+  MonetagDisplayAdapter,
+  WATCHTUBE_FIXED_ALLOCATION_POLICY,
   verifyAdToken,
   verifyAdTokenBinding,
 } from '../services/advertising';
@@ -239,6 +242,28 @@ export function createAdDecisionRouter(options: AdDecisionRouterOptions = {}): R
               new DirectAdvertiserAdapter(prov.id, prov.name),
               prov.priority,
               prov.isEnabled
+            );
+            continue;
+          }
+          if (prov.providerType === 'ADSTERRA' && placements.some((placement) =>
+            placement === 'DISPLAY_BANNER'
+            || placement === 'DISPLAY_SIDEBAR'
+            || placement === 'NATIVE_FEED'
+          )) {
+            engine.registerProvider(
+              new AdsterraDisplayAdapter(prov.id, prov.name),
+              prov.priority,
+              prov.isEnabled,
+              { zoneId: prov.vastTagUrl }
+            );
+            continue;
+          }
+          if (prov.providerType === 'MONETAG') {
+            engine.registerProvider(
+              new MonetagDisplayAdapter(prov.id, prov.name),
+              prov.priority,
+              prov.isEnabled,
+              { zoneId: prov.vastTagUrl }
             );
             continue;
           }
@@ -613,13 +638,14 @@ export function createRevenueReconciliationRouter(
 ): Router {
   const router = Router();
   const dbClient = options.prismaClient || prisma;
+  const allocationPolicy = options.allocationPolicy ?? WATCHTUBE_FIXED_ALLOCATION_POLICY;
 
   router.post(
     '/reconcile',
     authenticateMiddleware,
     requireOwnerMiddleware,
     async (req: AuthRequest, res: Response) => {
-      if (!options.attributionService || !options.allocationPolicy) {
+      if (!options.attributionService || !allocationPolicy) {
         return res.status(501).json({
           error: 'Revenue reconciliation is unavailable until verified allocation is configured',
         });
@@ -643,7 +669,7 @@ export function createRevenueReconciliationRouter(
         const batch = await options.attributionService.reconcileVerifiedReports({
           periodMonth: parsed.data.periodMonth,
           reports: parsed.data.reports,
-          policy: options.allocationPolicy,
+          policy: allocationPolicy,
           actor: { id: actorId, role: actorRole },
         });
 
@@ -808,6 +834,7 @@ export interface MonetizationRouterOptions {
 export function createMonetizationRouter(options: MonetizationRouterOptions = {}): Router {
   const router = express.Router();
   const authMiddleware = options.authenticateMiddleware || authenticate;
+  const allocationPolicy = options.allocationPolicy ?? WATCHTUBE_FIXED_ALLOCATION_POLICY;
   // Global revenue reconciliation is strictly owner-only (SUPER_ADMIN) unless explicitly overridden in tests
   const ownerMiddleware = options.requireAdminMiddleware || requireSuperAdmin;
 
@@ -862,7 +889,7 @@ export function createMonetizationRouter(options: MonetizationRouterOptions = {}
   router.use(
     createRevenueReconciliationRouter(authMiddleware, ownerMiddleware, {
       attributionService: options.attributionService,
-      allocationPolicy: options.allocationPolicy,
+      allocationPolicy,
       reconciliationService: options.reconciliationService,
       prismaClient: options.prismaClient,
     })
@@ -874,6 +901,7 @@ export function createMonetizationRouter(options: MonetizationRouterOptions = {}
       authenticateMiddleware: authMiddleware,
       requireOwnerMiddleware: ownerMiddleware,
       settlementService: options.settlementService,
+      allocationPolicy,
       reconciliationService: options.reconciliationService,
       prismaClient: options.prismaClient,
     })

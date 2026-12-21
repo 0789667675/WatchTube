@@ -13,6 +13,7 @@ import { apiGet, getApiErrorMessage, isUnauthorizedError } from '@/api/client';
 import { parseCreatorVideos, type CreatorVideoSummary } from '@/api/contracts';
 import { useAuthSession } from '@/auth/AuthProvider';
 import { ActionButton, EmptyState, ErrorState, LoadingState } from '@/components/ViewerStates';
+import { useI18n, type MessageKey } from '@/i18n';
 import { colors } from '@/theme';
 import { formatChannelHandle, formatPublishedDate, formatViewCount } from '@/utils/format';
 import { goBackOrHome } from '@/utils/navigation';
@@ -39,20 +40,20 @@ function StatusBadge({ status }: { status: CreatorVideoSummary['status'] }) {
   );
 }
 
-function getActionHint(status: CreatorVideoSummary['status']): string | null {
+function getActionHintKey(status: CreatorVideoSummary['status']): MessageKey | null {
   switch (status) {
     case 'DRAFT':
-      return 'Tap to select video & upload';
+      return 'studio.tapSelect';
     case 'UPLOADING':
-      return 'Tap to resume upload';
+      return 'studio.tapResume';
     case 'UPLOADED':
-      return 'Tap to verify & start processing';
+      return 'studio.tapVerify';
     case 'PROCESSING':
-      return 'Tap to check processing status';
+      return 'studio.tapCheck';
     case 'READY_FOR_REVIEW':
-      return 'Ready to publish · Tap to review';
+      return 'studio.tapReview';
     case 'FAILED':
-      return 'Upload or processing failed · Tap to retry';
+      return 'studio.tapRetry';
     default:
       return null;
   }
@@ -60,9 +61,10 @@ function getActionHint(status: CreatorVideoSummary['status']): string | null {
 
 function CreatorVideoRow({ video }: { video: CreatorVideoSummary }) {
   const router = useRouter();
+  const { t, locale } = useI18n();
   const isWatchable = video.status === 'PUBLISHED' || video.status === 'READY';
-  const publishedDate = formatPublishedDate(video.createdAt, video.createdAt);
-  const actionHint = getActionHint(video.status);
+  const publishedDate = formatPublishedDate(video.createdAt, video.createdAt, locale);
+  const actionHintKey = getActionHintKey(video.status);
 
   const openManage = () => {
     router.push({ pathname: '/studio/upload', params: { videoId: video.id } });
@@ -72,7 +74,7 @@ function CreatorVideoRow({ video }: { video: CreatorVideoSummary }) {
     <View style={styles.videoRowContainer}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Video ${video.title}, status ${video.status}`}
+        accessibilityLabel={t('studio.videoStatus', { title: video.title, status: video.status })}
         onPress={() => {
           if (isWatchable) {
             router.push({ pathname: '/watch/[id]', params: { id: video.id } });
@@ -90,7 +92,7 @@ function CreatorVideoRow({ video }: { video: CreatorVideoSummary }) {
           )}
           {video.isShort ? (
             <View style={styles.shortsTag}>
-              <Text style={styles.shortsTagText}>Short</Text>
+              <Text style={styles.shortsTagText}>{t('common.short')}</Text>
             </View>
           ) : null}
         </View>
@@ -104,19 +106,19 @@ function CreatorVideoRow({ video }: { video: CreatorVideoSummary }) {
             </View>
           </View>
           <Text style={styles.videoMeta}>
-            {formatViewCount(video.viewsCount)}{publishedDate ? ` · ${publishedDate}` : ''}
+            {formatViewCount(video.viewsCount, locale)}{publishedDate ? ` · ${publishedDate}` : ''}
           </Text>
-          {actionHint ? <Text style={styles.actionHint}>{actionHint}</Text> : null}
+          {actionHintKey ? <Text style={styles.actionHint}>{t(actionHintKey)}</Text> : null}
         </View>
       </Pressable>
       {isWatchable ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edit ${video.title}`}
+          accessibilityLabel={t('studio.editVideo', { title: video.title })}
           onPress={openManage}
           style={({ pressed }) => [styles.manageBtn, pressed && styles.rowPressed]}
         >
-          <Text style={styles.manageBtnText}>Manage</Text>
+          <Text style={styles.manageBtnText}>{t('common.manage')}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -125,6 +127,7 @@ function CreatorVideoRow({ video }: { video: CreatorVideoSummary }) {
 
 export default function StudioScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const { user, refreshSession } = useAuthSession();
   const [videos, setVideos] = useState<CreatorVideoSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -150,7 +153,7 @@ export default function StudioScreen() {
           if (isUnauthorizedError(err)) {
             void refreshSession();
           }
-          setError(getApiErrorMessage(err, 'Failed to load your studio videos.'));
+          setError(getApiErrorMessage(err, t('studio.loadFailed')));
         }
       })
       .finally(() => {
@@ -161,7 +164,7 @@ export default function StudioScreen() {
       active = false;
       controller.abort();
     };
-  }, [refreshSession, user]);
+  }, [refreshSession, t, user]);
 
   useFocusEffect(
     useCallback(() => {
@@ -184,14 +187,14 @@ export default function StudioScreen() {
     return (
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         <Pressable accessibilityRole="button" onPress={() => goBackOrHome(router)} style={styles.back}>
-          <Text style={styles.backText}>‹ Back</Text>
+          <Text style={styles.backText}>‹ {t('common.back')}</Text>
         </Pressable>
         <EmptyState
-          title="Sign in required"
-          message="Sign in to your WatchTube creator account to access Creator Studio."
+          title={t('studio.signInRequired')}
+          message={t('studio.signInMessage')}
         />
         <View style={styles.centerBtn}>
-          <ActionButton title="Go to Account" onPress={() => router.push('/account')} />
+          <ActionButton title={t('studio.goToAccount')} onPress={() => router.push('/account')} />
         </View>
       </SafeAreaView>
     );
@@ -202,13 +205,13 @@ export default function StudioScreen() {
       <View style={styles.topNav}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('common.back')}
           onPress={() => goBackOrHome(router)}
           style={styles.back}
         >
-          <Text style={styles.backText}>‹ Back</Text>
+          <Text style={styles.backText}>‹ {t('common.back')}</Text>
         </Pressable>
-        <Text style={styles.navTitle}>Creator Studio</Text>
+        <Text style={styles.navTitle}>{t('studio.title')}</Text>
         <View style={styles.navPlaceholder} />
       </View>
 
@@ -222,17 +225,17 @@ export default function StudioScreen() {
           <View style={styles.header}>
             <View style={styles.channelCard}>
               <View style={styles.channelMeta}>
-                <Text style={styles.channelName}>{channel?.name ?? 'No channel yet'}</Text>
+                <Text style={styles.channelName}>{channel?.name ?? t('studio.noChannel')}</Text>
                 <Text style={styles.channelHandle}>
-                  {channel ? formatChannelHandle(channel.handle) : `${user.email} · Create a channel from the Account tab to upload.`}
+                  {channel ? formatChannelHandle(channel.handle) : `${user.email} · ${t('studio.createChannelHint')}`}
                 </Text>
               </View>
               <ActionButton
-                title="+ Upload Video"
+                title={t('studio.uploadVideo')}
                 onPress={() => router.push('/studio/upload')}
               />
             </View>
-            <Text style={styles.sectionHeading}>Your Uploads ({videos.length})</Text>
+            <Text style={styles.sectionHeading}>{t('studio.yourUploads', { count: videos.length })}</Text>
             {error && videos.length > 0 ? (
               <Text style={styles.inlineError}>{error}</Text>
             ) : null}
@@ -240,12 +243,12 @@ export default function StudioScreen() {
         )}
         ListEmptyComponent={
           isLoading ? (
-            <LoadingState label="Loading studio uploads…" />
+            <LoadingState label={t('studio.loadingUploads')} />
           ) : error ? (
             <ErrorState message={error} onRetry={handleRefresh} />
           ) : (
             <EmptyState
-              title="No videos yet"
+              title={t('common.noVideos')}
             />
           )
         }

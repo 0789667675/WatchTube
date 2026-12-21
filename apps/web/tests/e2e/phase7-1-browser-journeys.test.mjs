@@ -47,6 +47,23 @@ function isLoopbackHost(hostname) {
   return net.isIPv4(clean) && clean.startsWith('127.');
 }
 
+function resolveTestRedisUrl() {
+  const raw = process.env.WATCHTUBE_TEST_REDIS_URL || 'redis://127.0.0.1:6379/15';
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error('WATCHTUBE_TEST_REDIS_URL must be a valid loopback redis:// URL.');
+  }
+  if (url.protocol !== 'redis:' || !isLoopbackHost(url.hostname) || url.username || url.password) {
+    throw new Error('WATCHTUBE_TEST_REDIS_URL must target loopback Redis without credentials.');
+  }
+  url.pathname = '/15';
+  url.search = '';
+  url.hash = '';
+  return url.toString();
+}
+
 function resolveLocalBaseDatabaseUrl() {
   const candidates = [process.env.WATCHTUBE_DATABASE_URL, process.env.DATABASE_URL];
   const envFilePath = path.join(databaseRoot, '.env');
@@ -321,6 +338,8 @@ function mimeForMediaKey(key) {
   return 'application/octet-stream';
 }
 
+const authNetworkEvents = new WeakMap();
+
 async function waitForSpaPath(page, expectedPath, timeout = 15_000) {
   try {
     await page.waitForFunction(
@@ -330,8 +349,10 @@ async function waitForSpaPath(page, expectedPath, timeout = 15_000) {
     );
   } catch (error) {
     const alerts = await page.locator('[role="alert"]').allTextContents().catch(() => []);
+    const bodyText = await page.locator('body').innerText().catch(() => '');
+    const network = authNetworkEvents.get(page.context())?.slice(-12) ?? [];
     throw new Error(
-      `Timed out waiting for SPA route ${expectedPath}. Current URL=${page.url()}, alerts=${JSON.stringify(alerts)}: ${error instanceof Error ? error.message : String(error)}`,
+      `Timed out waiting for SPA route ${expectedPath}. Current URL=${page.url()}, alerts=${JSON.stringify(alerts)}, authNetwork=${JSON.stringify(network)}, body=${JSON.stringify(bodyText.slice(0, 800))}: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 }
@@ -349,7 +370,8 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
 
   const adminPrisma = new PrismaClient({ datasources: { db: { url: adminUrl.toString() } } });
   const isoPrisma = new PrismaClient({ datasources: { db: { url: isoDbUrl.toString() } } });
-  const redis = new IORedis('redis://127.0.0.1:6379/15');
+  const testRedisUrl = resolveTestRedisUrl();
+  const redis = new IORedis(testRedisUrl);
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wt-p71-e2e-'));
 
   let s3 = null;
@@ -413,7 +435,7 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       WATCHTUBE_DIRECT_URL: isoDbUrl.toString(),
       DATABASE_URL: isoDbUrl.toString(),
       DATABASE_URL_UNPOOLED: isoDbUrl.toString(),
-      REDIS_URL: 'redis://127.0.0.1:6379/15',
+      REDIS_URL: testRedisUrl,
       JWT_SECRET: 'phase7-1-isolated-browser-e2e-secret-0123456789',
       WT_DATA_ENCRYPTION_KEY: Buffer.alloc(32, 9).toString('base64'),
       CLOUDFLARE_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',
@@ -497,9 +519,33 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
         ...options,
       });
       ctx.setDefaultNavigationTimeout(60_000);
+      const authEvents = [];
+      authNetworkEvents.set(ctx, authEvents);
       ctx.on('response', (res) => {
+        const url = new URL(res.url());
+        if (url.pathname.startsWith('/api/v1/auth/')) {
+          void res.text().then((text) => {
+            const setCookie = res.headers()['set-cookie'] ? 'present' : 'absent';
+            authEvents.push({
+              path: url.pathname,
+              status: res.status(),
+              setCookie,
+              body: text.slice(0, 160),
+            });
+          }).catch(() => {
+            authEvents.push({ path: url.pathname, status: res.status(), body: 'unreadable' });
+          });
+        }
         if (res.url().includes('/api/') && res.status() >= 500) {
           apiErrors.push(`${res.status()} ${res.request().method()} ${res.url()}`);
+        }
+      });
+      ctx.on('requestfailed', (req) => {
+        if (req.url().includes('/api/')) {
+          authEvents.push({
+            path: new URL(req.url()).pathname,
+            failure: req.failure()?.errorText ?? 'unknown',
+          });
         }
       });
       await attachMediaRoute(ctx);
@@ -517,13 +563,13 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
 
       // Register Creator via UI (/auth/register) & Login (/auth/login)
       await page.goto(`${webOrigin}/auth/register`);
-      await page.locator('input[type="email"]').fill('creator.browser@watchtube.test');
-      await page.locator('input[type="password"]').fill('StrongBrowserPass!123');
+      await page.locator('#registerpage-email').fill('creator.browser@watchtube.test');
+      await page.locator('#registerpage-password').fill('StrongBrowserPass!123');
       await page.getByRole('button', { name: 'Sign Up' }).click();
       await waitForSpaPath(page, '/auth/login');
 
-      await page.locator('input[type="email"]').fill('creator.browser@watchtube.test');
-      await page.locator('input[type="password"]').fill('StrongBrowserPass!123');
+      await page.locator('#loginpage-email').fill('creator.browser@watchtube.test');
+      await page.locator('#loginpage-password').fill('StrongBrowserPass!123');
       await page.getByRole('button', { name: 'Sign In' }).click();
       await waitForSpaPath(page, '/studio');
 
@@ -736,13 +782,13 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       vPage.on('pageerror', (err) => pageErrors.push(`viewer: ${err.message}`));
 
       await vPage.goto(`${webOrigin}/auth/register`);
-      await vPage.locator('input[type="email"]').fill('viewer.browser@watchtube.test');
-      await vPage.locator('input[type="password"]').fill('ViewerBrowser!123');
+      await vPage.locator('#registerpage-email').fill('viewer.browser@watchtube.test');
+      await vPage.locator('#registerpage-password').fill('ViewerBrowser!123');
       await vPage.getByRole('button', { name: 'Sign Up' }).click();
       await waitForSpaPath(vPage, '/auth/login');
 
-      await vPage.locator('input[type="email"]').fill('viewer.browser@watchtube.test');
-      await vPage.locator('input[type="password"]').fill('ViewerBrowser!123');
+      await vPage.locator('#loginpage-email').fill('viewer.browser@watchtube.test');
+      await vPage.locator('#loginpage-password').fill('ViewerBrowser!123');
       await vPage.getByRole('button', { name: 'Sign In' }).click();
       await waitForSpaPath(vPage, '/studio');
 
@@ -798,10 +844,25 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
 
       const watchVideoEl = aPage.locator('video').first();
       await watchVideoEl.waitFor();
-      await aPage.waitForFunction(() => {
-        const v = document.querySelector('video');
-        return Boolean(v && v.readyState >= 1 && Number.isFinite(v.duration) && v.duration > 0);
-      }, { timeout: 15_000 });
+      try {
+        await aPage.waitForFunction(() => {
+          const v = document.querySelector('video');
+          return Boolean(v && v.readyState >= 1 && Number.isFinite(v.duration) && v.duration > 0);
+        }, { timeout: 30_000 });
+      } catch (error) {
+        const diag = await aPage.evaluate(() => {
+          const v = document.querySelector('video');
+          return {
+            currentSrc: v?.currentSrc || v?.getAttribute('src') || null,
+            readyState: v?.readyState ?? null,
+            networkState: v?.networkState ?? null,
+            duration: v?.duration ?? null,
+            error: v?.error ? { code: v.error.code, message: v.error.message } : null,
+            alerts: [...document.querySelectorAll('[role="alert"]')].map((el) => el.textContent),
+          };
+        });
+        throw new Error(`Watch HLS was not ready: ${JSON.stringify(diag)} (${error instanceof Error ? error.message : String(error)})`);
+      }
 
       // Data Saver toggle must adjust state without throwing playback error
       const dataSaverBtn = aPage.locator('button[title="Low-Bandwidth Mode (360p)"]');
@@ -945,8 +1006,8 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
         if (res.status() >= 400) cBadResponses.push(`${res.status()} ${res.url()}`);
       });
       await cPage.goto(`${webOrigin}/auth/login`);
-      await cPage.locator('input[type="email"]').fill('creator.browser@watchtube.test');
-      await cPage.locator('input[type="password"]').fill('StrongBrowserPass!123');
+      await cPage.locator('#loginpage-email').fill('creator.browser@watchtube.test');
+      await cPage.locator('#loginpage-password').fill('StrongBrowserPass!123');
       await cPage.getByRole('button', { name: 'Sign In' }).click();
       await waitForSpaPath(cPage, '/studio');
 
@@ -987,13 +1048,12 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       sPage.on('pageerror', (err) => pageErrors.push(`shorts: ${err.message}`));
 
       await sPage.goto(`${webOrigin}/auth/login`);
-      await sPage.locator('input[type="email"]').fill('viewer.browser@watchtube.test');
-      await sPage.locator('input[type="password"]').fill('ViewerBrowser!123');
+      await sPage.locator('#loginpage-email').fill('viewer.browser@watchtube.test');
+      await sPage.locator('#loginpage-password').fill('ViewerBrowser!123');
       await sPage.getByRole('button', { name: 'Sign In' }).click();
       await waitForSpaPath(sPage, '/studio');
 
       await sPage.goto(`${webOrigin}/shorts`);
-      await sPage.getByRole('button', { name: 'Watch feed' }).click();
       await sPage.getByText('Vertical Short Specimen 1').waitFor();
       try {
         await sPage.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1, { timeout: 15_000 });
@@ -1070,8 +1130,8 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       page.on('pageerror', (err) => pageErrors.push(`studio: ${err.message}`));
 
       await page.goto(`${webOrigin}/auth/login`);
-      await page.locator('input[type="email"]').fill('creator.browser@watchtube.test');
-      await page.locator('input[type="password"]').fill('StrongBrowserPass!123');
+      await page.locator('#loginpage-email').fill('creator.browser@watchtube.test');
+      await page.locator('#loginpage-password').fill('StrongBrowserPass!123');
       await page.getByRole('button', { name: 'Sign In' }).click();
       await waitForSpaPath(page, '/studio');
 

@@ -7,7 +7,12 @@ import { requireAdmin, requireSuperAdmin } from '../src/middleware/admin';
 import { hasPermission, BASE_ADMIN_PERMISSIONS, OWNER_ONLY_PERMISSIONS } from '../src/security/permissions';
 import { hashToken } from '../src/services/adminManagement.service';
 import { sanitizeAuditMetadata } from '../src/services/audit.service';
-import { configuredPortalPath } from '../src/config/adminUrls';
+import {
+  configuredPortalPath,
+  getAdminUrlConfig,
+  getConfiguredPortalPathForRole,
+  resolvePortalKind,
+} from '../src/config/adminUrls';
 
 const activeServers: Server[] = [];
 
@@ -179,6 +184,67 @@ describe('WatchTube Staff Security, RBAC & Role Portals Verification', () => {
     for (const fixture of fixtures) assert.equal(configuredPortalPath(fixture), fixture);
   });
 
+  it('resolves modern and legacy portal paths independently and denies path collisions', () => {
+    const founderPath = '/founder-route-fixture-123456789012';
+    const adminPath = '/admin-route-fixture-12345678901234';
+    const moderatorPath = '/moderator-route-fixture-123456789012';
+    const config = getAdminUrlConfig({
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+      FOUNDER_PORTAL_PATH: '/legacy-founder-route-123456789012',
+      ADMIN_PORTAL_PATH: adminPath,
+      WATCHTUBE_MODERATOR_PORTAL_PATH: moderatorPath,
+    });
+
+    assert.equal(config.FOUNDER_PORTAL_PATH, founderPath);
+    assert.equal(config.ADMIN_PORTAL_PATH, adminPath);
+    assert.equal(config.MODERATOR_PORTAL_PATH, moderatorPath);
+    assert.equal(getConfiguredPortalPathForRole('SUPER_ADMIN', {
+      FOUNDER_PORTAL_PATH: founderPath,
+    }), founderPath);
+    assert.equal(getConfiguredPortalPathForRole('ADMIN', {
+      ADMIN_PORTAL_PATH: adminPath,
+    }), adminPath);
+    assert.equal(getConfiguredPortalPathForRole('MODERATOR', {
+      MODERATOR_PORTAL_PATH: moderatorPath,
+    }), moderatorPath);
+    assert.equal(resolvePortalKind(founderPath, {
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+      ADMIN_PORTAL_PATH: adminPath,
+      WATCHTUBE_MODERATOR_PORTAL_PATH: moderatorPath,
+    }), 'founder');
+    assert.equal(resolvePortalKind(adminPath, {
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+      ADMIN_PORTAL_PATH: adminPath,
+      WATCHTUBE_MODERATOR_PORTAL_PATH: moderatorPath,
+    }), 'admin');
+    assert.equal(resolvePortalKind(moderatorPath, {
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+      ADMIN_PORTAL_PATH: adminPath,
+      WATCHTUBE_MODERATOR_PORTAL_PATH: moderatorPath,
+    }), 'moderator');
+    assert.equal(getConfiguredPortalPathForRole('USER', {
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+    }), null);
+
+    const colliding = getAdminUrlConfig({
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+      ADMIN_PORTAL_PATH: founderPath,
+      WATCHTUBE_MODERATOR_PORTAL_PATH: moderatorPath,
+    });
+    assert.equal(colliding.FOUNDER_PORTAL_PATH, '');
+    assert.equal(colliding.ADMIN_PORTAL_PATH, '');
+    assert.equal(colliding.MODERATOR_PORTAL_PATH, moderatorPath);
+    assert.equal(resolvePortalKind(founderPath, {
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+      ADMIN_PORTAL_PATH: founderPath,
+      WATCHTUBE_MODERATOR_PORTAL_PATH: moderatorPath,
+    }), null);
+    assert.equal(getConfiguredPortalPathForRole('SUPER_ADMIN', {
+      WATCHTUBE_FOUNDER_PORTAL_PATH: founderPath,
+      ADMIN_PORTAL_PATH: founderPath,
+    }), null);
+  });
+
   it('BASE_ADMIN_PERMISSIONS grants operational and creator support capabilities to both partner admins', () => {
     const requiredPermissions = [
       'creator_support.view',
@@ -251,6 +317,20 @@ describe('WatchTube Staff Security, RBAC & Role Portals Verification', () => {
     assert.equal(res.status, 403);
     const body = await res.json() as { error: string };
     assert.match(body.error, /SUPER_ADMIN/i);
+  });
+
+  it('requires authentication and SUPER_ADMIN role for Founder financial operations', async () => {
+    const anonymousUrl = await startTestApp(null);
+    const moderatorUrl = await startTestApp({ id: 'moderator-1', role: 'MODERATOR' });
+    const founderUrl = await startTestApp({ id: 'founder-ceo', role: 'SUPER_ADMIN' });
+
+    const anonymous = await fetch(`${anonymousUrl}/api/v1/admin/ceo/financial-intelligence`);
+    const moderator = await fetch(`${moderatorUrl}/api/v1/admin/ceo/financial-intelligence`);
+    const founder = await fetch(`${founderUrl}/api/v1/admin/ceo/financial-intelligence`);
+
+    assert.equal(anonymous.status, 401);
+    assert.equal(moderator.status, 403);
+    assert.equal(founder.status, 200);
   });
 
   it('Ordinary ADMIN is strictly forbidden from provider settlements oversight with HTTP 403', async () => {

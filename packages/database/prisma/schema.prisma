@@ -68,6 +68,8 @@ model User {
   paymentTransactions PaymentTransaction[]
   notifications Notification[]
   notificationPreference NotificationPreference?
+  hiddenVideos ViewerHiddenVideo[]
+  aiConversations AiConversation[]
 }
 
 model AuthSession {
@@ -245,6 +247,7 @@ model Video {
   copyrightClaims    CopyrightClaim[]
   supportCases       SupportCase[]
   adRevenueAttributionLines AdRevenueAttributionLine[]
+  hiddenBy           ViewerHiddenVideo[]
 
   @@index([status, visibility, createdAt])
   @@index([isShort, status, visibility, createdAt])
@@ -332,6 +335,40 @@ model WatchHistory {
   updatedAt           DateTime @updatedAt
 
   @@unique([userId, videoId])
+}
+
+model ViewerHiddenVideo {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoId   String   @db.Uuid
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, videoId])
+  @@index([userId, createdAt])
+}
+
+model AiConversation {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @db.Uuid
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  AiMessage[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model AiMessage {
+  id             String         @id @default(uuid()) @db.Uuid
+  conversationId String         @db.Uuid
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String         @db.VarChar(16)
+  content        String
+  createdAt      DateTime       @default(now())
+
+  @@index([conversationId, createdAt])
 }
 
 model VideoViewEvent {
@@ -877,6 +914,7 @@ model SupportCase {
   resolvedAt             DateTime?
   escalatedAt            DateTime?
   escalationReason       String?
+  aiContext              Json?
   createdAt              DateTime            @default(now())
   updatedAt              DateTime            @updatedAt
   notes                  SupportCaseNote[]
@@ -896,6 +934,10 @@ model SupportCaseNote {
   author     User        @relation("CaseNoteAuthor", fields: [authorId], references: [id])
   content    String
   isInternal Boolean     @default(true)
+  attachmentUrl  String?
+  attachmentName String?
+  attachmentType String?
+  attachmentSize Int?
   createdAt  DateTime    @default(now())
 
   @@index([caseId, createdAt])

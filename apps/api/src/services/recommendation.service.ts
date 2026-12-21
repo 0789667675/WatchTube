@@ -1,5 +1,5 @@
 import { db as prisma, Prisma } from '@watchtube/database';
-import { publicDiscoveryVideoWhere, publicVideoSelect } from '../security/publicContent';
+import { publicDiscoveryVideoWhere, publicVideoAccessWhere, publicVideoSelect } from '../security/publicContent';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -75,6 +75,7 @@ export interface ViewerActivity {
   comments?: CommentSignal[];
   validViews?: ValidViewSignal[];
   subscriptionChannelIds?: string[];
+  hiddenVideoIds?: string[];
 }
 
 export interface RecommendationCandidate extends ActivityVideo {
@@ -105,6 +106,12 @@ export interface ForYouPage {
   videos: Array<Omit<RecommendationCandidate, 'category' | 'tags' | 'channelId'>>;
   pagination: { page: number; limit: number; hasMore: boolean };
   strategy: 'personalized' | 'discovery';
+  aiRerankContext?: {
+    preferredCategories: string[];
+    preferredTags: string[];
+    subscribedChannelCount: number;
+    hasWatchHistory: boolean;
+  };
 }
 
 export interface ForYouRepository {
@@ -138,6 +145,7 @@ function buildInterestProfile(activity: ViewerActivity, now: number) {
   const negativeTags = new Map<string, number>();
   const subscriptionChannelIds = new Set(activity.subscriptionChannelIds ?? []);
   const dislikedVideoIds = new Set<string>();
+  const hiddenVideoIds = new Set(activity.hiddenVideoIds ?? []);
 
   const addSignal = (signal: ActivityVideo, rawWeight: number, at: Date) => {
     const weight = rawWeight * signalRecencyWeight(at, now);
@@ -199,6 +207,7 @@ function buildInterestProfile(activity: ViewerActivity, now: number) {
     ),
     subscriptionChannelIds,
     dislikedVideoIds,
+    hiddenVideoIds,
   };
 }
 
@@ -298,6 +307,7 @@ export function rankForYouVideos(
   const seenIds = new Set<string>();
   const uniqueCandidates = candidates.filter((candidate) => {
     if (seenIds.has(candidate.id)) return false;
+    if (profile.hiddenVideoIds.has(candidate.id)) return false;
     seenIds.add(candidate.id);
     return true;
   });
@@ -426,6 +436,12 @@ export function buildViewerActivityQueries(userId: string) {
       orderBy: { createdAt: 'desc' },
       select: { channelId: true },
     } satisfies Prisma.SubscriptionFindManyArgs,
+    hiddenVideos: {
+      where: { userId },
+      take: RECOMMENDATION_CONFIG.activityLimit,
+      orderBy: { createdAt: 'desc' },
+      select: { videoId: true },
+    } satisfies Prisma.ViewerHiddenVideoFindManyArgs,
   };
 }
 
@@ -435,12 +451,13 @@ const databaseRepository: ForYouRepository = {
   },
   async findViewerActivity(userId) {
     const queries = buildViewerActivityQueries(userId);
-    const [watchHistory, likes, comments, validViews, subscriptions] = await Promise.all([
+    const [watchHistory, likes, comments, validViews, subscriptions, hiddenVideos] = await Promise.all([
       prisma.watchHistory.findMany(queries.watchHistory),
       prisma.videoLike.findMany(queries.likes),
       prisma.comment.findMany(queries.comments),
       prisma.videoViewEvent.findMany(queries.validViews),
       prisma.subscription.findMany(queries.subscriptions),
+      prisma.viewerHiddenVideo.findMany(queries.hiddenVideos),
     ]);
 
     return {
@@ -462,9 +479,14 @@ const databaseRepository: ForYouRepository = {
         ...signal.video,
       })),
       subscriptionChannelIds: subscriptions.map(({ channelId }) => channelId),
+      hiddenVideoIds: hiddenVideos.map(({ videoId }) => videoId),
     };
   },
 };
+
+export async function loadViewerActivity(userId: string): Promise<ViewerActivity> {
+  return databaseRepository.findViewerActivity(userId);
+}
 
 export type ForYouService = (query: ForYouPageQuery) => Promise<ForYouPage>;
 
@@ -475,7 +497,7 @@ export function createForYouService(
   return async ({ userId, page, limit }) => {
     const [candidates, activity] = await Promise.all([
       repository.findCandidates(),
-      userId ? repository.findViewerActivity(userId) : Promise.resolve({}),
+      userId ? repository.findViewerActivity(userId) : Promise.resolve<ViewerActivity>({}),
     ]);
     const ranked = rankForYouVideos(candidates, activity, now());
     const offset = (page - 1) * limit;
@@ -484,10 +506,25 @@ export function createForYouService(
       return publicVideo;
     });
 
+    const profile = userId ? buildInterestProfile(activity, now().getTime()) : null;
+    const topByWeight = (weights: Map<string, number>) => [...weights.entries()]
+      .filter(([, weight]) => weight > 0)
+      .sort((left, right) => right[1] - left[1] || compareText(left[0], right[0]))
+      .slice(0, 5)
+      .map(([value]) => value);
+
     return {
       videos,
       pagination: { page, limit, hasMore: offset + videos.length < ranked.length },
       strategy: userId && hasActivity(activity) ? 'personalized' : 'discovery',
+      ...(userId && profile && hasActivity(activity) ? {
+        aiRerankContext: {
+          preferredCategories: topByWeight(profile.positiveCategories),
+          preferredTags: topByWeight(profile.positiveTags),
+          subscribedChannelCount: profile.subscriptionChannelIds.size,
+          hasWatchHistory: Boolean(activity.watchHistory?.length),
+        },
+      } : {}),
     };
   };
 }
@@ -498,6 +535,111 @@ function hasActivity(activity: ViewerActivity): boolean {
     || activity.likes?.length
     || activity.comments?.length
     || activity.validViews?.length
-    || activity.subscriptionChannelIds?.length,
+    || activity.subscriptionChannelIds?.length
+    || activity.hiddenVideoIds?.length,
   );
 }
+
+export interface RelatedSource {
+  id: string;
+  category: string;
+  tags: string[];
+  channelId: string;
+}
+
+export function rankRelatedVideos(
+  candidates: RecommendationCandidate[],
+  source: RelatedSource,
+  activity: ViewerActivity = {},
+  now = new Date(),
+): RecommendationCandidate[] {
+  const nowMs = now.getTime();
+  const profile = buildInterestProfile(activity, nowMs);
+  const sourceTags = new Set(normalizedTags(source.tags));
+  const seenIds = new Set<string>([source.id]);
+  const maxViews = candidates.reduce((max, candidate) => Math.max(max, candidate.viewsCount), 0);
+
+  const scored: ScoredCandidate[] = [];
+  for (const candidate of candidates) {
+    if (seenIds.has(candidate.id)) continue;
+    seenIds.add(candidate.id);
+    if (profile.hiddenVideoIds.has(candidate.id)) continue;
+    const publishedAt = candidate.publishedAt ?? candidate.createdAt;
+    const ageDays = Math.max(0, nowMs - publishedAt.getTime()) / DAY_MS;
+    const recency = 1 / (1 + ageDays / RECOMMENDATION_CONFIG.recencyScaleDays);
+    const popularity = maxViews > 0
+      ? Math.log1p(Math.max(0, candidate.viewsCount)) / Math.log1p(maxViews)
+      : 0;
+    const candidateTags = normalizedTags(candidate.tags);
+    const sharedTags = candidateTags.filter((tag) => sourceTags.has(tag)).length;
+    const tagScore = candidateTags.length && sourceTags.size
+      ? (2 * sharedTags) / (candidateTags.length + sourceTags.size)
+      : 0;
+    const relevance = candidateRelevance(candidate, profile);
+    const isDisliked = profile.dislikedVideoIds.has(candidate.id);
+    const score = (candidate.channelId === source.channelId ? 3 : 0)
+      + (candidate.category === source.category ? 4 : 0)
+      + tagScore * 3
+      + relevance
+      + (profile.subscriptionChannelIds.has(candidate.channelId) ? RECOMMENDATION_CONFIG.subscribedChannelBonus : 0)
+      + recency * RECOMMENDATION_CONFIG.recencyWeight
+      + popularity * RECOMMENDATION_CONFIG.popularityWeight
+      - (isDisliked ? 10 : 0);
+    scored.push({ candidate, score, relevance, recency, publishedAt: publishedAt.getTime() });
+  }
+
+  return scored
+    .sort((left, right) => (
+      right.score - left.score
+      || right.relevance - left.relevance
+      || right.recency - left.recency
+      || right.publishedAt - left.publishedAt
+      || compareText(left.candidate.id, right.candidate.id)
+    ))
+    .map(({ candidate }) => candidate);
+}
+
+export type RelatedVideosFinder = (
+  videoId: string,
+  userId: string | undefined,
+  limit: number,
+) => Promise<Array<Omit<RecommendationCandidate, 'category' | 'tags' | 'channelId'>> | null>;
+
+export const findRelatedVideos: RelatedVideosFinder = async (videoId, userId, limit) => {
+  const source = await prisma.video.findFirst({
+    where: { id: videoId, ...publicVideoAccessWhere() },
+    select: { id: true, category: true, tags: true, channelId: true, isShort: true },
+  });
+  if (!source) return null;
+
+  const relation: Prisma.VideoWhereInput[] = [
+    { channelId: source.channelId },
+    { category: source.category },
+  ];
+  if (source.tags.length) relation.push({ tags: { hasSome: source.tags } });
+
+  const [candidates, activity] = await Promise.all([
+    prisma.video.findMany({
+      where: {
+        ...publicDiscoveryVideoWhere,
+        isShort: source.isShort,
+        NOT: { id: source.id },
+        OR: relation,
+      },
+      take: 200,
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      select: {
+        ...publicVideoSelect,
+        channelId: true,
+        category: true,
+        tags: true,
+      },
+    }),
+    userId ? databaseRepository.findViewerActivity(userId) : Promise.resolve<ViewerActivity>({}),
+  ]);
+
+  return rankRelatedVideos(candidates, source, activity).slice(0, limit).map((candidate) => {
+    const { category: _category, tags: _tags, channelId: _channelId, ...publicVideo } = candidate;
+    return publicVideo;
+  });
+};

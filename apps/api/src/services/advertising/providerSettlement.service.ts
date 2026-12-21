@@ -28,7 +28,11 @@ import {
   SettlementAuditEventRecord,
   SettlementListFilters,
 } from './providerSettlement.types';
-import { RevenueAllocationPolicy, AttributionPolicyError } from './revenueAttribution';
+import {
+  RevenueAllocationPolicy,
+  AttributionPolicyError,
+  WATCHTUBE_REGULAR_CREATOR_SHARE_BPS,
+} from './revenueAttribution';
 
 export {
   ProviderSettlementError,
@@ -945,9 +949,7 @@ export class ProviderSettlementService {
       policy !== undefined &&
       (
         !policy ||
-        !Number.isInteger(policy.creatorShareBasisPoints) ||
-        policy.creatorShareBasisPoints < 0 ||
-        policy.creatorShareBasisPoints > 10_000
+        policy.creatorShareBasisPoints !== WATCHTUBE_REGULAR_CREATOR_SHARE_BPS
       )
     ) {
       throw new AttributionPolicyError(
@@ -1041,9 +1043,7 @@ export class ProviderSettlementService {
   ): Promise<ProviderSettlementMetadata> {
     if (
       !policy ||
-      !Number.isInteger(policy.creatorShareBasisPoints) ||
-      policy.creatorShareBasisPoints < 0 ||
-      policy.creatorShareBasisPoints > 10_000
+      policy.creatorShareBasisPoints !== WATCHTUBE_REGULAR_CREATOR_SHARE_BPS
     ) {
       throw new AttributionPolicyError(
         'Cannot allocate settlement until the standard commercial creatorShareBasisPoints policy is explicitly approved by the Founder.'

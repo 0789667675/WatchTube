@@ -1,4 +1,4 @@
-import { db as prisma } from '@watchtube/database';
+import { db as prisma, Prisma } from '@watchtube/database';
 import { recordAuditEvent } from './audit.service';
 
 export interface CreateSupportCaseInput {
@@ -13,6 +13,7 @@ export interface CreateSupportCaseInput {
   createdById?: string | null;
   assignedAdminId?: string | null;
   assignedPositionNumber?: number | null;
+  aiContext?: Record<string, unknown>;
 }
 
 /**
@@ -23,6 +24,58 @@ export function isCaseLockedForActor(status: string, role: string): boolean {
   return role !== 'SUPER_ADMIN' && ['ESCALATED', 'RESOLVED', 'CLOSED'].includes(status);
 }
 
+export function sanitizeAiContext(input: unknown): Record<string, unknown> | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const record = input as Record<string, unknown>;
+  const rawMessages = Array.isArray(record.conversation) ? record.conversation : [];
+  const conversation = rawMessages.slice(-8).flatMap((message) => {
+    if (!message || typeof message !== 'object') return [];
+    const entry = message as Record<string, unknown>;
+    const role = entry.role === 'assistant' ? 'assistant' : entry.role === 'user' ? 'user' : null;
+    const content = typeof entry.content === 'string' ? entry.content.slice(0, 2000) : '';
+    return role && content ? [{ role, content }] : [];
+  });
+  const sanitized: Record<string, unknown> = { conversation };
+  if (typeof record.source === 'string') sanitized.source = record.source.slice(0, 64);
+  if (typeof record.transferredAt === 'string') sanitized.transferredAt = record.transferredAt.slice(0, 64);
+  return sanitized;
+}
+
+async function validateAssignee(
+  assignedAdminId: string,
+  assignedPositionNumber?: number | null,
+): Promise<number | null> {
+  const assignee = await prisma.user.findUnique({
+    where: { id: assignedAdminId },
+    select: {
+      id: true,
+      role: true,
+      status: true,
+      adminPosition: { select: { positionNumber: true, status: true } },
+    },
+  });
+  if (!assignee || (assignee.role !== 'ADMIN' && assignee.role !== 'SUPER_ADMIN')) {
+    throw new Error('Assigned user must be an ADMIN or SUPER_ADMIN.');
+  }
+  if (assignee.status === 'SUSPENDED' || assignee.status === 'RESTRICTED') {
+    throw new Error('Assigned user account is not active.');
+  }
+  if (assignee.role === 'ADMIN' && assignee.adminPosition?.status !== 'OCCUPIED') {
+    throw new Error('Assigned partner ADMIN must have an active Admin position.');
+  }
+  const positionNumber = assignee.role === 'ADMIN'
+    ? assignee.adminPosition?.positionNumber ?? null
+    : null;
+  if (
+    assignedPositionNumber != null
+    && assignee.role === 'ADMIN'
+    && positionNumber !== assignedPositionNumber
+  ) {
+    throw new Error('Assigned position number does not match the selected partner account.');
+  }
+  return positionNumber;
+}
+
 export interface ListCasesOptions {
   status?: string;
   priority?: string;
@@ -31,6 +84,203 @@ export interface ListCasesOptions {
   search?: string;
   page?: number;
   limit?: number;
+}
+
+export interface SupportEligibility {
+  eligible: boolean;
+  channelId?: string;
+  reason?: string;
+}
+
+export async function getCreatorSupportEligibility(userId: string): Promise<SupportEligibility> {
+  const channel = await prisma.channel.findFirst({
+    where: {
+      userId,
+      isMonetized: true,
+      user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } },
+    },
+    select: { id: true },
+  });
+  if (!channel) {
+    return {
+      eligible: false,
+      reason: 'Human support requires an active monetized channel. Monetization, advertising, and support eligibility are evaluated independently.',
+    };
+  }
+  return { eligible: true, channelId: channel.id };
+}
+
+export async function createCreatorSupportCase(
+  input: Omit<CreateSupportCaseInput, 'creatorOrUserId' | 'createdById' | 'assignedAdminId' | 'assignedPositionNumber'> & {
+    aiContext?: Record<string, unknown>;
+  },
+  actor: { id: string; role: string },
+) {
+  const eligibility = await getCreatorSupportEligibility(actor.id);
+  if (!eligibility.eligible) throw new Error(eligibility.reason || 'Creator support eligibility was not satisfied.');
+
+  return createSupportCase({
+    ...input,
+    aiContext: sanitizeAiContext(input.aiContext) ?? undefined,
+    channelId: input.channelId ?? eligibility.channelId,
+    creatorOrUserId: actor.id,
+  }, actor);
+}
+
+export async function acceptSupportCase(
+  caseId: string,
+  actor: { id: string; role: string },
+) {
+  const admin = await prisma.user.findUnique({
+    where: { id: actor.id },
+    select: {
+      role: true,
+      status: true,
+      adminPosition: { select: { positionNumber: true, status: true } },
+    },
+  });
+  const isSuperAdmin = actor.role === 'SUPER_ADMIN' && admin?.role === 'SUPER_ADMIN' && admin.status === 'GOOD_STANDING';
+  const isPartnerAdmin = actor.role === 'ADMIN'
+    && admin?.role === 'ADMIN'
+    && admin.status === 'GOOD_STANDING'
+    && admin.adminPosition?.status === 'OCCUPIED'
+    && admin.adminPosition.positionNumber >= 1
+    && admin.adminPosition.positionNumber <= 3;
+  if (!admin || (!isSuperAdmin && !isPartnerAdmin)) {
+    throw new Error('Only an active partner ADMIN position (1-3) or the SUPER_ADMIN may accept support cases.');
+  }
+  const positionNumber = isSuperAdmin ? null : admin.adminPosition!.positionNumber;
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const accepted = await tx.supportCase.updateMany({
+      where: { id: caseId, status: 'OPEN', assignedAdminId: null },
+      data: {
+        assignedAdminId: actor.id,
+        assignedPositionNumber: positionNumber,
+        status: 'ASSIGNED',
+      },
+    });
+    if (accepted.count !== 1) {
+      throw new Error('Support case is no longer available for acceptance.');
+    }
+
+    const current = await tx.supportCase.findUnique({
+      where: { id: caseId },
+      include: {
+        assignedAdmin: { select: { id: true, email: true } },
+        creatorOrUser: { select: { id: true, email: true } },
+      },
+    });
+    if (!current) throw new Error('Support case not found.');
+
+    await tx.supportCaseActivity.create({
+      data: {
+        caseId,
+        actorId: actor.id,
+        action: 'ACCEPTED',
+        details: positionNumber === null
+          ? 'Case accepted by SUPER_ADMIN.'
+          : `Case accepted by partner ADMIN position ${positionNumber}.`,
+        previousValue: 'OPEN',
+        newValue: 'ASSIGNED',
+      },
+    });
+    return current;
+  });
+
+  await recordAuditEvent({
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: 'CASE_ACCEPTED',
+    targetResource: 'SUPPORT_CASE',
+    targetId: caseId,
+    metadata: {
+      assignedPositionNumber: positionNumber,
+    },
+  });
+  return updated;
+}
+
+export async function getSupportQueuePosition(caseId: string): Promise<number | null> {
+  const current = await prisma.supportCase.findUnique({
+    where: { id: caseId },
+    select: { id: true, status: true, priority: true, createdAt: true },
+  });
+  if (!current || current.status !== 'OPEN') return null;
+
+  const rank: Record<string, number> = { URGENT: 4, HIGH: 3, NORMAL: 2, LOW: 1 };
+  const queued = await prisma.supportCase.findMany({
+    where: { status: 'OPEN' },
+    select: { id: true, priority: true, createdAt: true },
+  });
+  queued.sort((left, right) => (
+    (rank[right.priority] ?? 0) - (rank[left.priority] ?? 0)
+    || left.createdAt.getTime() - right.createdAt.getTime()
+    || left.id.localeCompare(right.id)
+  ));
+  const position = queued.findIndex((item) => item.id === caseId);
+  return position >= 0 ? position + 1 : null;
+}
+
+export async function assertSupportMessageAccess(
+  caseId: string,
+  actor: { id: string; role: string },
+): Promise<{ creatorOrUserId: string | null; assignedAdminId: string | null; status: string; caseReference: string }> {
+  const current = await prisma.supportCase.findUnique({
+    where: { id: caseId },
+    select: {
+      creatorOrUserId: true,
+      assignedAdminId: true,
+      status: true,
+      caseReference: true,
+    },
+  });
+  if (!current) throw new Error('Support case not found.');
+
+  const isCreator = current.creatorOrUserId === actor.id;
+  const isAssignedAdmin = current.assignedAdminId === actor.id;
+  const isSuperAdmin = actor.role === 'SUPER_ADMIN';
+  if (!isCreator && !isSuperAdmin && !(isAssignedAdmin && actor.role === 'ADMIN')) {
+    throw new Error('You do not have access to this support conversation.');
+  }
+  if (current.status === 'CLOSED') throw new Error('Closed support cases must be reopened before messages can be sent.');
+  return current;
+}
+
+export async function sendSupportCaseMessage(
+  caseId: string,
+  input: { content: string; isInternal?: boolean; attachmentUrl?: string; attachmentName?: string; attachmentType?: string; attachmentSize?: number },
+  actor: { id: string; role: string },
+) {
+  if (!input.content.trim()) throw new Error('Message content cannot be empty.');
+  if (input.content.length > 4000) throw new Error('Message content is too long.');
+
+  await assertSupportMessageAccess(caseId, actor);
+
+  return prisma.$transaction(async (tx) => {
+    const note = await tx.supportCaseNote.create({
+      data: {
+        caseId,
+        authorId: actor.id,
+        content: input.content.trim(),
+        isInternal: input.isInternal === true,
+        attachmentUrl: input.attachmentUrl?.trim() || null,
+        attachmentName: input.attachmentName?.trim() || null,
+        attachmentType: input.attachmentType?.trim() || null,
+        attachmentSize: input.attachmentSize,
+      },
+      include: { author: { select: { id: true, email: true, role: true } } },
+    });
+    await tx.supportCaseActivity.create({
+      data: {
+        caseId,
+        actorId: actor.id,
+        action: 'MESSAGE_SENT',
+        details: input.attachmentUrl ? 'Public conversation message with attachment sent.' : 'Public conversation message sent.',
+      },
+    });
+    return note;
+  });
 }
 
 /**
@@ -156,58 +406,79 @@ export async function createSupportCase(input: CreateSupportCaseInput, actor: { 
     throw new Error('Title and description are required.');
   }
 
-  const caseReference = await generateCaseReference();
+  const assignedPositionNumber = input.assignedAdminId
+    ? await validateAssignee(input.assignedAdminId, input.assignedPositionNumber)
+    : null;
+  const sanitizedAiContext = sanitizeAiContext(input.aiContext) ?? undefined;
 
-  const supportCase = await prisma.$transaction(async (tx) => {
-    const created = await tx.supportCase.create({
-      data: {
-        caseReference,
-        title: input.title.trim(),
-        description: input.description.trim(),
-        category: (input.category as any) || 'OTHER',
-        priority: (input.priority as any) || 'NORMAL',
-        status: input.assignedAdminId ? 'ASSIGNED' : 'OPEN',
-        channelId: input.channelId ?? null,
-        videoId: input.videoId ?? null,
-        reporterEmail: input.reporterEmail?.trim() ?? null,
-        creatorOrUserId: input.creatorOrUserId ?? null,
-        createdById: actor.id,
-        assignedAdminId: input.assignedAdminId ?? null,
-        assignedPositionNumber: input.assignedPositionNumber ?? null,
-      },
-      include: {
-        assignedAdmin: { select: { id: true, email: true } },
-        channel: { select: { id: true, name: true, handle: true } },
-      },
-    });
+  let lastReferenceError: unknown;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const caseReference = await generateCaseReference();
+    try {
+      const supportCase = await prisma.$transaction(async (tx) => {
+        const created = await tx.supportCase.create({
+          data: {
+            caseReference,
+            title: input.title.trim(),
+            description: input.description.trim(),
+            category: (input.category as any) || 'OTHER',
+            priority: (input.priority as any) || 'NORMAL',
+            status: input.assignedAdminId ? 'ASSIGNED' : 'OPEN',
+            channelId: input.channelId ?? null,
+            videoId: input.videoId ?? null,
+            reporterEmail: input.reporterEmail?.trim() ?? null,
+            creatorOrUserId: input.creatorOrUserId ?? null,
+            createdById: actor.id,
+            assignedAdminId: input.assignedAdminId ?? null,
+            assignedPositionNumber,
+            aiContext: sanitizedAiContext
+              ? (sanitizedAiContext as unknown as Prisma.JsonObject)
+              : undefined,
+          },
+          include: {
+            assignedAdmin: { select: { id: true, email: true } },
+            channel: { select: { id: true, name: true, handle: true } },
+          },
+        });
 
-    await tx.supportCaseActivity.create({
-      data: {
-        caseId: created.id,
+        await tx.supportCaseActivity.create({
+          data: {
+            caseId: created.id,
+            actorId: actor.id,
+            action: 'CREATED',
+            details: `Case opened with priority ${created.priority} and category ${created.category}.`,
+            newValue: created.status,
+          },
+        });
+
+        return created;
+      });
+
+      await recordAuditEvent({
         actorId: actor.id,
-        action: 'CREATED',
-        details: `Case opened with priority ${created.priority} and category ${created.category}.`,
-        newValue: created.status,
-      },
-    });
+        actorRole: actor.role,
+        action: 'CASE_CREATED',
+        targetResource: 'SUPPORT_CASE',
+        targetId: supportCase.id,
+        metadata: {
+          caseReference: supportCase.caseReference,
+          category: supportCase.category,
+          priority: supportCase.priority,
+        },
+      });
 
-    return created;
-  });
-
-  await recordAuditEvent({
-    actorId: actor.id,
-    actorRole: actor.role,
-    action: 'CASE_CREATED',
-    targetResource: 'SUPPORT_CASE',
-    targetId: supportCase.id,
-    metadata: {
-      caseReference: supportCase.caseReference,
-      category: supportCase.category,
-      priority: supportCase.priority,
-    },
-  });
-
-  return supportCase;
+      return supportCase;
+    } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
+      const target = (error as { meta?: { target?: unknown } } | null)?.meta?.target;
+      const targetText = Array.isArray(target) ? target.join(',') : String(target ?? '');
+      if (code !== 'P2002' || !targetText.includes('caseReference')) throw error;
+      lastReferenceError = error;
+    }
+  }
+  throw lastReferenceError instanceof Error
+    ? lastReferenceError
+    : new Error('Could not allocate a unique support case reference.');
 }
 
 export async function assignSupportCase(
@@ -266,7 +537,8 @@ export async function assignSupportCase(
       where: { id: caseId },
       data: {
         assignedAdminId: input.assignedAdminId,
-        assignedPositionNumber: input.assignedPositionNumber ?? null,
+        assignedPositionNumber: input.assignedPositionNumber
+          ?? (newAdmin.role === 'ADMIN' ? newAdmin.adminPosition?.positionNumber ?? null : null),
         status: newStatus,
       },
       include: {
@@ -460,6 +732,15 @@ export async function addCaseNote(
 ) {
   if (!input.content?.trim()) {
     throw new Error('Note content cannot be empty.');
+  }
+
+  const current = await prisma.supportCase.findUnique({
+    where: { id: caseId },
+    select: { status: true },
+  });
+  if (!current) throw new Error('Support case not found.');
+  if (isCaseLockedForActor(current.status, actor.role)) {
+    throw new Error('Only the SUPER_ADMIN can add notes to an escalated, resolved, or closed case.');
   }
 
   const note = await prisma.$transaction(async (tx) => {

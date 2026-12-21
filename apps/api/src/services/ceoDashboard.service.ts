@@ -11,27 +11,15 @@ import {
   LEGACY_WALLET_TX_SELECT,
 } from './finance/schemaCapabilities';
 
-async function safeCount(query: Promise<number>): Promise<number> {
-  try {
-    return await query;
-  } catch {
-    return 0;
-  }
-}
-
-async function safeViewsAggregate(
-  query: Promise<{ _sum: { viewsCount: number | null } }>,
-): Promise<{ _sum: { viewsCount: number | null } }> {
-  try {
-    return await query;
-  } catch {
-    return { _sum: { viewsCount: 0 } };
-  }
-}
-
 export interface PlatformHealthOptions {
   redisConnected?: boolean;
   probeDatabase?: () => Promise<boolean>;
+  getQueueStats?: () => Promise<{
+    active: number;
+    waiting: number;
+    delayed: number;
+    failed: number;
+  }>;
   getVideoBacklog?: () => Promise<{
     uploaded: number;
     processing: number;
@@ -177,12 +165,18 @@ export async function getAdminOversight() {
  * Real, truthful indicators reflecting live database, queue, storage, email, and provider status.
  */
 export async function getPlatformHealthOverview(
-  redisConnected: boolean = true,
+  redisConnected: boolean = false,
   options: PlatformHealthOptions = {},
 ) {
-  let dbConnected = options.probeDatabase ? await options.probeDatabase() : true;
+  let dbConnected = true;
   let dbLatencyMs: number | null = null;
-  if (!options.probeDatabase) {
+  if (options.probeDatabase) {
+    try {
+      dbConnected = await options.probeDatabase();
+    } catch {
+      dbConnected = false;
+    }
+  } else {
     try {
       const t0 = Date.now();
       await prisma.$queryRaw`SELECT 1`;
@@ -193,77 +187,60 @@ export async function getPlatformHealthOverview(
   }
 
   const storageStatus = getStorageConfigurationStatus();
-
-  let videoBacklog: {
-    uploaded: number;
-    processing: number;
-    failed: number;
-    ready: number;
-  } | null = null;
-  let outboxStats: {
-    pending: number;
-    processing: number;
-    sent: number;
-    failed: number;
-    staleProcessing: number;
-  } | null = null;
-
-  if (dbConnected) {
-    if (options.getVideoBacklog) {
-      try {
-        videoBacklog = await options.getVideoBacklog();
-      } catch {
-        dbConnected = false;
-      }
-    } else {
-      const [processingVideos, uploadedVideos, failedVideos, readyVideos] = await Promise.all([
-        safeCount(prisma.video.count({ where: { status: 'PROCESSING' } })),
-        safeCount(prisma.video.count({ where: { status: 'UPLOADED' } })),
-        safeCount(prisma.video.count({ where: { status: 'FAILED' } })),
-        safeCount(prisma.video.count({ where: { status: 'READY' } })),
-      ]);
-      videoBacklog = {
-        uploaded: uploadedVideos,
-        processing: processingVideos,
-        failed: failedVideos,
-        ready: readyVideos,
-      };
-    }
-
-    if (options.getOutboxStats) {
-      try {
-        outboxStats = await options.getOutboxStats();
-      } catch {
-        outboxStats = null;
-      }
-    } else {
-      try {
-        const outboxCounts = await prisma.emailOutbox.groupBy({
-          by: ['status'],
-          _count: true,
-        });
-        const countsMap: Record<string, number> = {};
-        for (const row of outboxCounts) {
-          countsMap[row.status] = row._count;
-        }
-        const staleProcessing = await prisma.emailOutbox.count({
-          where: {
-            status: 'PROCESSING',
-            lastAttemptAt: { lt: new Date(Date.now() - 60000) },
-          },
-        });
-        outboxStats = {
-          pending: countsMap['PENDING'] || 0,
-          processing: countsMap['PROCESSING'] || 0,
-          sent: countsMap['SENT'] || 0,
-          failed: (countsMap['FAILED_RETRYABLE'] || 0) + (countsMap['PERMANENT_FAILURE'] || 0),
-          staleProcessing,
-        };
-      } catch {
-        outboxStats = null;
-      }
-    }
-  }
+  const [videoBacklog, outboxStats, appliedMigrationsCount, queueStats] = await Promise.all([
+    dbConnected
+      ? (options.getVideoBacklog
+        ? options.getVideoBacklog()
+        : Promise.all([
+          prisma.video.count({ where: { status: 'PROCESSING' } }),
+          prisma.video.count({ where: { status: 'UPLOADED' } }),
+          prisma.video.count({ where: { status: 'FAILED' } }),
+          prisma.video.count({ where: { status: 'READY' } }),
+        ]).then(([processing, uploaded, failed, ready]) => ({ uploaded, processing, failed, ready })))
+        .then((value) => ({ status: 'AVAILABLE' as const, value }))
+        .catch(() => ({ status: 'UNAVAILABLE' as const, value: null }))
+      : Promise.resolve({ status: 'UNAVAILABLE' as const, value: null }),
+    dbConnected
+      ? (options.getOutboxStats
+        ? options.getOutboxStats()
+        : (async () => {
+          const outboxCounts = await prisma.emailOutbox.groupBy({
+            by: ['status'],
+            _count: true,
+          });
+          const countsMap: Record<string, number> = {};
+          for (const row of outboxCounts) countsMap[row.status] = row._count;
+          const staleProcessing = await prisma.emailOutbox.count({
+            where: {
+              status: 'PROCESSING',
+              lastAttemptAt: { lt: new Date(Date.now() - 60000) },
+            },
+          });
+          return {
+            pending: countsMap['PENDING'] || 0,
+            processing: countsMap['PROCESSING'] || 0,
+            sent: countsMap['SENT'] || 0,
+            failed: (countsMap['FAILED_RETRYABLE'] || 0) + (countsMap['PERMANENT_FAILURE'] || 0),
+            staleProcessing,
+          };
+        })())
+        .then((value) => ({ status: 'AVAILABLE' as const, value }))
+        .catch(() => ({ status: 'UNAVAILABLE' as const, value: null }))
+      : Promise.resolve({ status: 'UNAVAILABLE' as const, value: null }),
+    dbConnected
+      ? prisma.$queryRaw<Array<{ count: bigint }>>`
+        SELECT COUNT(*)::bigint AS count
+        FROM "_prisma_migrations"
+        WHERE "finished_at" IS NOT NULL AND "rolled_back_at" IS NULL
+      `.then((rows) => ({ status: 'AVAILABLE' as const, value: Number(rows[0]?.count ?? 0) }))
+        .catch(() => ({ status: 'UNAVAILABLE' as const, value: null }))
+      : Promise.resolve({ status: 'UNAVAILABLE' as const, value: null }),
+    redisConnected && options.getQueueStats
+      ? options.getQueueStats()
+          .then((value) => ({ status: 'AVAILABLE' as const, value }))
+          .catch(() => ({ status: 'UNAVAILABLE' as const, value: null }))
+      : Promise.resolve({ status: 'UNAVAILABLE' as const, value: null }),
+  ]);
 
   const paymentProviders = {
     mtnMoMo: {
@@ -279,8 +256,8 @@ export async function getPlatformHealthOverview(
   };
 
   const advertising = {
-    telemetryNonceStore: 'ACTIVE',
-    adServerConfigured: true,
+    telemetryNonceStore: redisConnected ? 'CONNECTED' : 'UNAVAILABLE',
+    adServerConfigured: Boolean(process.env.ADS_TRACKING_SECRET?.trim()),
   };
 
   return {
@@ -301,18 +278,24 @@ export async function getPlatformHealthOverview(
     databaseDetails: {
       status: dbConnected ? 'CONNECTED' : 'DISCONNECTED',
       latencyMs: dbLatencyMs,
-      appliedMigrationsCount: 10,
+      appliedMigrations: {
+        status: appliedMigrationsCount.status,
+        count: appliedMigrationsCount.value,
+      },
     },
     videoQueue: {
       redisStatus: redisConnected ? 'CONNECTED' : 'UNAVAILABLE',
-      dataStatus: dbConnected ? 'AVAILABLE' : 'UNAVAILABLE',
-      backlog: videoBacklog,
+      dataStatus: videoBacklog.status,
+      backlog: videoBacklog.value,
+      queueStatus: queueStats.status,
+      queueCounts: queueStats.value,
     },
     emailOutbox: {
-      status: outboxStats
-        ? outboxStats.failed > 5 ? 'DEGRADED' : 'HEALTHY'
-        : dbConnected ? 'UNAVAILABLE' : 'UNAVAILABLE',
-      stats: outboxStats,
+      status: outboxStats.status === 'AVAILABLE'
+        ? outboxStats.value.failed > 5 ? 'DEGRADED' : 'HEALTHY'
+        : 'UNAVAILABLE',
+      dataStatus: outboxStats.status,
+      stats: outboxStats.value,
     },
     payments: paymentProviders,
     advertising,
@@ -327,7 +310,12 @@ export async function getPlatformHealthOverview(
  */
 export async function getOperationalOverview(options: OperationalOverviewOptions = {}) {
   if (options.probeDatabase) {
-    const dbConnected = await options.probeDatabase();
+    let dbConnected = false;
+    try {
+      dbConnected = await options.probeDatabase();
+    } catch {
+      dbConnected = false;
+    }
     if (!dbConnected) {
       return {
         dataStatus: 'UNAVAILABLE' as const,
@@ -376,87 +364,98 @@ export async function getOperationalOverview(options: OperationalOverviewOptions
     };
   }
 
-  const [
-    totalUsers,
-    goodStandingUsers,
-    warningUsers,
-    restrictedUsers,
-    suspendedUsers,
-    totalChannels,
-    verifiedChannels,
-    monetizedChannels,
-    totalVideos,
-    publishedVideos,
-    processingVideos,
-    failedVideos,
-    shortsCount,
-    standardVideosCount,
-    totalViewsAggregate,
-    openCases,
-    urgentCases,
-    openReports,
-    pendingWtpp,
-    openClaims,
-    pendingApprovals,
-  ] = await Promise.all([
-    safeCount(prisma.user.count()),
-    safeCount(prisma.user.count({ where: { status: 'GOOD_STANDING' } })),
-    safeCount(prisma.user.count({ where: { status: 'WARNING' } })),
-    safeCount(prisma.user.count({ where: { status: 'RESTRICTED' } })),
-    safeCount(prisma.user.count({ where: { status: 'SUSPENDED' } })),
-    safeCount(prisma.channel.count()),
-    safeCount(prisma.channel.count({ where: { isVerified: true } })),
-    safeCount(prisma.channel.count({ where: { isMonetized: true } })),
-    safeCount(prisma.video.count()),
-    safeCount(prisma.video.count({ where: { status: { in: ['READY', 'PUBLISHED'] } } })),
-    safeCount(prisma.video.count({ where: { status: 'PROCESSING' } })),
-    safeCount(prisma.video.count({ where: { status: 'FAILED' } })),
-    safeCount(prisma.video.count({ where: { isShort: true, status: { in: ['READY', 'PUBLISHED'] } } })),
-    safeCount(prisma.video.count({ where: { isShort: false, status: { in: ['READY', 'PUBLISHED'] } } })),
-    safeViewsAggregate(prisma.video.aggregate({ _sum: { viewsCount: true } })),
-    safeCount(prisma.supportCase.count({ where: { status: { in: ['OPEN', 'ASSIGNED', 'IN_PROGRESS'] } } })),
-    safeCount(prisma.supportCase.count({ where: { priority: 'URGENT', status: { notIn: ['RESOLVED', 'CLOSED'] } } })),
-    safeCount(prisma.report.count({ where: { status: 'OPEN' } })),
-    safeCount(prisma.wtppApplication.count({ where: { status: 'PENDING' } })),
-    safeCount(prisma.copyrightClaim.count({ where: { status: { in: ['OPEN', 'UNDER_REVIEW'] } } })),
-    safeCount(prisma.approvalRequest.count({ where: { status: 'PENDING' } })),
-  ]);
-
-  return {
-    dataStatus: 'AVAILABLE' as const,
-    users: {
-      total: totalUsers,
-      byStatus: {
-        goodStanding: goodStandingUsers,
-        warning: warningUsers,
-        restricted: restrictedUsers,
-        suspended: suspendedUsers,
-      },
-    },
-    creators: {
+  try {
+    const [
+      totalUsers,
+      goodStandingUsers,
+      warningUsers,
+      restrictedUsers,
+      suspendedUsers,
       totalChannels,
       verifiedChannels,
       monetizedChannels,
-    },
-    content: {
       totalVideos,
       publishedVideos,
       processingVideos,
       failedVideos,
       shortsCount,
       standardVideosCount,
-      totalViews: totalViewsAggregate._sum.viewsCount || 0,
-    },
-    queues: {
+      totalViewsAggregate,
       openCases,
       urgentCases,
       openReports,
       pendingWtpp,
       openClaims,
       pendingApprovals,
-    },
-    timestamp: new Date().toISOString(),
-  };
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.user.count({ where: { status: 'GOOD_STANDING' } }),
+      prisma.user.count({ where: { status: 'WARNING' } }),
+      prisma.user.count({ where: { status: 'RESTRICTED' } }),
+      prisma.user.count({ where: { status: 'SUSPENDED' } }),
+      prisma.channel.count(),
+      prisma.channel.count({ where: { isVerified: true } }),
+      prisma.channel.count({ where: { isMonetized: true } }),
+      prisma.video.count(),
+      prisma.video.count({ where: { status: { in: ['READY', 'PUBLISHED'] } } }),
+      prisma.video.count({ where: { status: 'PROCESSING' } }),
+      prisma.video.count({ where: { status: 'FAILED' } }),
+      prisma.video.count({ where: { isShort: true, status: { in: ['READY', 'PUBLISHED'] } } }),
+      prisma.video.count({ where: { isShort: false, status: { in: ['READY', 'PUBLISHED'] } } }),
+      prisma.video.aggregate({ _sum: { viewsCount: true } }),
+      prisma.supportCase.count({ where: { status: { in: ['OPEN', 'ASSIGNED', 'IN_PROGRESS'] } } }),
+      prisma.supportCase.count({ where: { priority: 'URGENT', status: { notIn: ['RESOLVED', 'CLOSED'] } } }),
+      prisma.report.count({ where: { status: 'OPEN' } }),
+      prisma.wtppApplication.count({ where: { status: 'PENDING' } }),
+      prisma.copyrightClaim.count({ where: { status: { in: ['OPEN', 'UNDER_REVIEW'] } } }),
+      prisma.approvalRequest.count({ where: { status: 'PENDING' } }),
+    ]);
+
+    return {
+      dataStatus: 'AVAILABLE' as const,
+      users: {
+        total: totalUsers,
+        byStatus: {
+          goodStanding: goodStandingUsers,
+          warning: warningUsers,
+          restricted: restrictedUsers,
+          suspended: suspendedUsers,
+        },
+      },
+      creators: {
+        totalChannels,
+        verifiedChannels,
+        monetizedChannels,
+      },
+      content: {
+        totalVideos,
+        publishedVideos,
+        processingVideos,
+        failedVideos,
+        shortsCount,
+        standardVideosCount,
+        totalViews: totalViewsAggregate._sum.viewsCount ?? 0,
+      },
+      queues: {
+        openCases,
+        urgentCases,
+        openReports,
+        pendingWtpp,
+        openClaims,
+        pendingApprovals,
+      },
+      timestamp: new Date().toISOString(),
+    };
+  } catch {
+    return {
+      dataStatus: 'UNAVAILABLE' as const,
+      users: null,
+      creators: null,
+      content: null,
+      queues: null,
+      timestamp: new Date().toISOString(),
+    };
+  }
 }
 
 /**

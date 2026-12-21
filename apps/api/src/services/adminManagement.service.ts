@@ -478,20 +478,27 @@ export async function suspendAdmin(positionNumber: number, actorId: string, reas
     throw new Error('The SUPER_ADMIN account cannot be suspended.');
   }
 
-  await prisma.$transaction([
-    prisma.adminPosition.update({
+  const suspendedUserId = position.userId;
+  let unassignedCaseCount = 0;
+  await prisma.$transaction(async (tx) => {
+    await tx.adminPosition.update({
       where: { positionNumber },
       data: { status: 'SUSPENDED' },
-    }),
-    prisma.user.update({
-      where: { id: position.userId },
+    });
+    await tx.user.update({
+      where: { id: suspendedUserId },
       data: { status: 'SUSPENDED' },
-    }),
-    prisma.authSession.updateMany({
-      where: { userId: position.userId, revokedAt: null },
+    });
+    await tx.authSession.updateMany({
+      where: { userId: suspendedUserId, revokedAt: null },
       data: { revokedAt: new Date() },
-    }),
-  ]);
+    });
+    unassignedCaseCount = await unassignOpenSupportCases(tx, {
+      adminUserId: suspendedUserId,
+      actorId,
+      details: 'Assigned partner ADMIN was suspended; case returned to the available queue.',
+    });
+  });
 
   await recordAuditEvent({
     actorId,
@@ -503,10 +510,57 @@ export async function suspendAdmin(positionNumber: number, actorId: string, reas
       targetUserId: position.userId,
       targetEmail: position.user.email,
       reason: reason || 'Suspended by SUPER_ADMIN',
+      unassignedCaseCount,
     },
   });
 
-  return { success: true, positionNumber, status: 'SUSPENDED' };
+  return { success: true, positionNumber, status: 'SUSPENDED', unassignedCaseCount };
+}
+
+export const OPEN_SUPPORT_CASE_STATUSES = ['ASSIGNED', 'IN_PROGRESS', 'WAITING_FOR_USER'] as const;
+
+type SupportCaseUnassignClient = {
+  supportCase: {
+    findMany(args: unknown): Promise<Array<{ id: string; status: string }>>;
+    updateMany(args: unknown): Promise<unknown>;
+  };
+  supportCaseActivity: {
+    createMany(args: unknown): Promise<unknown>;
+  };
+};
+
+/**
+ * Returns a departed/suspended partner's open cases to the available queue so
+ * another occupied ADMIN position can accept them. Resolved/closed/escalated
+ * history is never rewritten.
+ */
+export async function unassignOpenSupportCases(
+  tx: SupportCaseUnassignClient,
+  input: { adminUserId: string; actorId: string; details: string },
+): Promise<number> {
+  const cases = await tx.supportCase.findMany({
+    where: {
+      assignedAdminId: input.adminUserId,
+      status: { in: [...OPEN_SUPPORT_CASE_STATUSES] },
+    },
+    select: { id: true, status: true },
+  });
+  if (!cases.length) return 0;
+  await tx.supportCase.updateMany({
+    where: { id: { in: cases.map((entry) => entry.id) } },
+    data: { assignedAdminId: null, assignedPositionNumber: null, status: 'OPEN' },
+  });
+  await tx.supportCaseActivity.createMany({
+    data: cases.map((entry) => ({
+      caseId: entry.id,
+      actorId: input.actorId,
+      action: 'UNASSIGNED',
+      details: input.details,
+      previousValue: entry.status,
+      newValue: 'OPEN',
+    })),
+  });
+  return cases.length;
 }
 
 /**
@@ -569,8 +623,10 @@ export async function revokeAdminPosition(positionNumber: number, actorId: strin
 
   const previousUser = position.user;
 
-  await prisma.$transaction([
-    prisma.adminPosition.update({
+  let unassignedCaseCount = 0;
+  const replacementPasswordHash = await bcrypt.hash(crypto.randomBytes(32).toString('base64url'), 12);
+  await prisma.$transaction(async (tx) => {
+    await tx.adminPosition.update({
       where: { positionNumber },
       data: {
         status: 'VACANT',
@@ -579,18 +635,32 @@ export async function revokeAdminPosition(positionNumber: number, actorId: strin
         permissions: [],
         assignedAt: null,
       },
-    }),
-    prisma.user.update({
+    });
+    await tx.user.update({
       where: { id: previousUser.id },
       data: {
         role: 'USER',
+        passwordHash: replacementPasswordHash,
       },
-    }),
-    prisma.authSession.updateMany({
+    });
+    await tx.authSession.updateMany({
       where: { userId: previousUser.id, revokedAt: null },
       data: { revokedAt: new Date() },
-    }),
-  ]);
+    });
+    await tx.passwordResetToken.updateMany({
+      where: { userId: previousUser.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    await tx.emailVerificationToken.updateMany({
+      where: { userId: previousUser.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    unassignedCaseCount = await unassignOpenSupportCases(tx, {
+      adminUserId: previousUser.id,
+      actorId,
+      details: 'Assigned partner ADMIN position was revoked; case returned to the available queue.',
+    });
+  });
 
   await recordAuditEvent({
     actorId,
@@ -602,6 +672,7 @@ export async function revokeAdminPosition(positionNumber: number, actorId: strin
       revokedUserId: previousUser.id,
       revokedEmail: previousUser.email,
       reason: reason || 'Revoked by SUPER_ADMIN',
+      unassignedCaseCount,
     },
   });
 
@@ -615,7 +686,7 @@ export async function revokeAdminPosition(positionNumber: number, actorId: strin
     timestamp: new Date(),
   });
 
-  return { success: true, positionNumber, status: 'VACANT' };
+  return { success: true, positionNumber, status: 'VACANT', unassignedCaseCount };
 }
 
 export async function revokeAdminSessions(positionNumber: number, actorId: string) {

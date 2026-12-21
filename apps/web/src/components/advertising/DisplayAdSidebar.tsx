@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { apiClient } from '../../api/apiClient';
 import { AdTelemetryTracker } from '../player/adTelemetry';
 import type { AdDecisionPayload, AdDecisionResponse } from '../player/adTypes';
-import { isValidSafeUrl } from '../player/vastParser';
+import { isSafeNavigationUrl, isValidSafeUrl } from '../player/vastParser';
 
 export interface DisplayAdSidebarProps {
   videoId?: string;
@@ -81,7 +81,7 @@ export function DisplayAdSidebar({
         const targetUrl = payload.targetUrl;
 
         // Security: validate image and target URLs
-        if (!isValidSafeUrl(imageUrl) || !isValidSafeUrl(targetUrl)) {
+        if (!isValidSafeUrl(imageUrl) || !isSafeNavigationUrl(targetUrl)) {
           return;
         }
 

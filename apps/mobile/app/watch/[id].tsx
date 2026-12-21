@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -35,6 +35,7 @@ import {
   type ReactionState,
 } from '@/api/reactionState';
 import { ActionButton, EmptyState, ErrorState, LoadingState } from '@/components/ViewerStates';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 import { formatChannelHandle, formatPublishedDate, formatViewCount } from '@/utils/format';
 import { goBackOrHome } from '@/utils/navigation';
@@ -72,12 +73,15 @@ function NativePlayer({
   playerHeight,
   isFocused,
   appIsActive,
+  videoId,
 }: {
   variants: PlayableVideoVariant[];
   playerHeight: number;
   isFocused: boolean;
   appIsActive: boolean;
+  videoId: string;
 }) {
+  const { t } = useI18n();
   const [selectedUrl, setSelectedUrl] = useState(variants[0].playlistUrl);
   const activeUrl = variants.some((v) => v.playlistUrl === selectedUrl)
     ? selectedUrl
@@ -87,12 +91,36 @@ function NativePlayer({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(player.muted);
   const [isPlaying, setIsPlaying] = useState(player.playing);
+  const heartbeatSessionId = useRef(
+    `mobile-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+  );
+  const durationWatchedRef = useRef(0);
+
+  useEffect(() => {
+    if (!isFocused || !appIsActive) return;
+    const sendHeartbeat = () => {
+      const currentPosition = Number.isFinite(player.currentTime) && player.currentTime > 0
+        ? player.currentTime
+        : 0;
+      durationWatchedRef.current = Math.max(durationWatchedRef.current, currentPosition);
+      const duration = Number.isFinite(player.duration) ? player.duration : 0;
+      void apiPost('/analytics/telemetry', {
+        videoId,
+        sessionId: heartbeatSessionId.current,
+        currentPosition,
+        durationWatched: durationWatchedRef.current,
+        completed: duration > 0 && currentPosition >= duration,
+      }).catch(() => undefined);
+    };
+    const interval = setInterval(sendHeartbeat, 15000);
+    return () => clearInterval(interval);
+  }, [appIsActive, isFocused, player, videoId]);
 
   useEffect(() => {
     const statusSub = player.addListener('statusChange', (event) => {
       setStatus(event.status);
       if (event.status === 'error') {
-        setErrorMessage(event.error?.message || 'This video could not be played.');
+        setErrorMessage(event.error?.message || t('watch.playbackFailed'));
       } else {
         setErrorMessage(null);
       }
@@ -109,7 +137,7 @@ function NativePlayer({
       mutedSub.remove();
       playingSub.remove();
     };
-  }, [player]);
+  }, [player, t]);
 
   useEffect(() => {
     if (!isFocused || !appIsActive) {
@@ -125,7 +153,7 @@ function NativePlayer({
       await player.replaceAsync(toVideoSource(nextUrl));
     } catch {
       setStatus('error');
-      setErrorMessage('Failed to switch video quality.');
+      setErrorMessage(t('watch.qualityFailed'));
     }
   };
 
@@ -134,7 +162,7 @@ function NativePlayer({
     setErrorMessage(null);
     void player.replaceAsync(toVideoSource(activeUrl)).catch(() => {
       setStatus('error');
-      setErrorMessage('This video could not be played.');
+      setErrorMessage(t('watch.playbackFailed'));
     });
   };
 
@@ -169,14 +197,14 @@ function NativePlayer({
           </View>
         ) : status === 'error' ? (
           <View style={styles.playerOverlay}>
-            <Text style={styles.playerError}>{errorMessage ?? 'This video could not be played.'}</Text>
+            <Text style={styles.playerError}>{errorMessage ?? t('watch.playbackFailed')}</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Retry video playback"
+              accessibilityLabel={t('shorts.retryPlayback')}
               onPress={retryPlayback}
               style={styles.playerRetry}
             >
-              <Text style={styles.playerRetryText}>Retry playback</Text>
+              <Text style={styles.playerRetryText}>{t('shorts.retryPlayback')}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -185,19 +213,19 @@ function NativePlayer({
       <View style={styles.playerControlsBar}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isPlaying ? 'Pause video' : 'Play video'}
+          accessibilityLabel={isPlaying ? t('watch.pauseVideo') : t('watch.playVideo')}
           onPress={togglePlay}
           style={styles.controlChip}
         >
-          <Text style={styles.controlChipText}>{isPlaying ? 'Pause' : 'Play'}</Text>
+          <Text style={styles.controlChipText}>{isPlaying ? t('watch.pause') : t('watch.play')}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isMuted ? 'Unmute audio' : 'Mute audio'}
+          accessibilityLabel={isMuted ? t('watch.unmuteAudio') : t('watch.muteAudio')}
           onPress={toggleMute}
           style={[styles.controlChip, isMuted && styles.controlChipActive]}
         >
-          <Text style={styles.controlChipText}>{isMuted ? 'Muted' : 'Sound On'}</Text>
+          <Text style={styles.controlChipText}>{isMuted ? t('watch.muted') : t('watch.soundOn')}</Text>
         </Pressable>
         {variants.length > 1 ? (
           <View style={styles.qualityGroup}>
@@ -206,7 +234,7 @@ function NativePlayer({
                 key={variant.resolution}
                 accessibilityRole="button"
                 accessibilityState={{ selected: activeUrl === variant.playlistUrl }}
-                accessibilityLabel={`Switch video quality to ${variant.resolution}`}
+                accessibilityLabel={t('watch.switchQuality', { resolution: variant.resolution })}
                 onPress={() => void switchVariant(variant.playlistUrl)}
                 style={[
                   styles.controlChip,
@@ -227,6 +255,7 @@ export default function WatchScreen() {
   const { id: routeId } = useLocalSearchParams<{ id: string | string[] }>();
   const id = Array.isArray(routeId) ? routeId[0] : routeId;
   const router = useRouter();
+  const { t, locale } = useI18n();
   const isFocused = useIsFocused();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -257,7 +286,7 @@ export default function WatchScreen() {
   const videoResultIsCurrent = videoResult?.key === videoRequestKey;
   const video = videoResultIsCurrent ? videoResult.video ?? null : null;
   const isLoadingVideo = Boolean(id) && !videoResultIsCurrent;
-  const videoError = videoResultIsCurrent ? videoResult.error ?? null : id ? null : 'This video link is invalid.';
+  const videoError = videoResultIsCurrent ? videoResult.error ?? null : id ? null : t('watch.invalidLink');
   const commentsKey = `${id ?? ''}:${refreshComments}`;
   const commentsResultIsCurrent = commentsResult?.key === commentsKey;
   const comments = commentsResultIsCurrent ? commentsResult.comments : [];
@@ -297,13 +326,13 @@ export default function WatchScreen() {
         if (!controller.signal.aborted) {
           setVideoResult({
             key: videoRequestKey,
-            error: getApiErrorMessage(error, 'This video is unavailable.'),
+            error: getApiErrorMessage(error, t('watch.unavailable')),
           });
         }
       });
 
     return () => controller.abort();
-  }, [id, videoRequestKey]);
+  }, [id, t, videoRequestKey]);
 
   useEffect(() => {
     if (!id) return;
@@ -322,12 +351,12 @@ export default function WatchScreen() {
           setCommentsResult({
             key: commentsKey,
             comments: [],
-            error: getApiErrorMessage(error, 'Comments are temporarily unavailable.'),
+            error: getApiErrorMessage(error, t('watch.commentsUnavailable')),
           });
         }
       });
     return () => controller.abort();
-  }, [commentsKey, id]);
+  }, [commentsKey, id, t]);
 
   useEffect(() => {
     if (!user || !id) return;
@@ -346,13 +375,13 @@ export default function WatchScreen() {
           dispatchReaction({
             type: 'failed',
             key: reactionKey,
-            error: getApiErrorMessage(error, 'Your reaction status could not be loaded.'),
+            error: getApiErrorMessage(error, t('watch.reactionLoadFailed')),
           });
           if (isUnauthorizedError(error)) void refreshSession();
         }
       });
     return () => controller.abort();
-  }, [id, reactionKey, refreshSession, user]);
+  }, [id, reactionKey, refreshSession, t, user]);
 
   useEffect(() => {
     if (!user || !channelId) return;
@@ -371,19 +400,19 @@ export default function WatchScreen() {
           if (isUnauthorizedError(error)) {
             void refreshSession();
           } else {
-            setActionError(getApiErrorMessage(error, 'Subscription status could not be loaded.'));
+            setActionError(getApiErrorMessage(error, t('watch.subscriptionLoadFailed')));
             setSubscriptionResult({ key: subscriptionKey, isSubscribed: null });
           }
         }
       });
     return () => controller.abort();
-  }, [channelId, refreshSession, subscriptionKey, user]);
+  }, [channelId, refreshSession, subscriptionKey, t, user]);
 
   const playableVariants = useMemo(
     () => getPlayableVariants(video?.variants),
     [video?.variants],
   );
-  const videoDate = formatPublishedDate(video?.publishedAt, video?.createdAt);
+  const videoDate = formatPublishedDate(video?.publishedAt, video?.createdAt, locale);
   const availableWidth = Math.max(240, width - insets.left - insets.right);
   const playerHeight = Math.min(availableWidth * (9 / 16), Math.max(200, height * 0.62), 540);
 
@@ -410,7 +439,7 @@ export default function WatchScreen() {
         await refreshSession();
         router.push('/account');
       } else {
-        setActionError(getApiErrorMessage(error, 'Your reaction could not be saved.'));
+        setActionError(getApiErrorMessage(error, t('watch.reactionFailed')));
       }
     } finally {
       setIsUpdatingReaction(false);
@@ -423,7 +452,7 @@ export default function WatchScreen() {
       return;
     }
     if (!channelId) {
-      setActionError('This channel cannot be subscribed to from this video.');
+      setActionError(t('watch.subscribeFailed'));
       return;
     }
     setActionError(null);
@@ -438,7 +467,7 @@ export default function WatchScreen() {
         await refreshSession();
         router.push('/account');
       } else {
-        setActionError(getApiErrorMessage(error, 'Your subscription could not be updated.'));
+        setActionError(getApiErrorMessage(error, t('watch.subscriptionFailed')));
       }
     } finally {
       setIsUpdatingSubscription(false);
@@ -463,7 +492,7 @@ export default function WatchScreen() {
         await refreshSession();
         router.push('/account');
       } else {
-        setCommentError(getApiErrorMessage(error, 'Your comment could not be posted.'));
+        setCommentError(getApiErrorMessage(error, t('watch.commentFailed')));
       }
     } finally {
       setIsPostingComment(false);
@@ -489,7 +518,7 @@ export default function WatchScreen() {
     } catch (error) {
       setMoreCommentsError({
         key: commentsKey,
-        message: getApiErrorMessage(error, 'More comments could not be loaded.'),
+        message: getApiErrorMessage(error, t('watch.moreCommentsFailed')),
       });
     } finally {
       setLoadingMoreCommentsKey((current) => current === commentsKey ? null : current);
@@ -506,9 +535,9 @@ export default function WatchScreen() {
     return (
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         <Pressable accessibilityRole="button" onPress={() => goBackOrHome(router)} style={styles.back}>
-          <Text style={styles.backText}>‹  Back</Text>
+          <Text style={styles.backText}>‹  {t('common.back')}</Text>
         </Pressable>
-        <LoadingState label="Loading video…" />
+        <LoadingState label={t('watch.loading')} />
       </SafeAreaView>
     );
   }
@@ -517,10 +546,10 @@ export default function WatchScreen() {
     return (
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         <Pressable accessibilityRole="button" onPress={() => goBackOrHome(router)} style={styles.back}>
-          <Text style={styles.backText}>‹  Back</Text>
+          <Text style={styles.backText}>‹  {t('common.back')}</Text>
         </Pressable>
         <ErrorState
-          message={videoError ?? 'This video is unavailable.'}
+          message={videoError ?? t('watch.unavailable')}
           onRetry={id ? () => setRetryVideo((current) => current + 1) : undefined}
         />
       </SafeAreaView>
@@ -549,11 +578,11 @@ export default function WatchScreen() {
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common.back')}
             onPress={() => goBackOrHome(router)}
             style={styles.back}
           >
-            <Text style={styles.backText}>‹  Back</Text>
+            <Text style={styles.backText}>‹  {t('common.back')}</Text>
           </Pressable>
 
           {playableVariants.length > 0 ? (
@@ -563,23 +592,24 @@ export default function WatchScreen() {
               playerHeight={playerHeight}
               isFocused={isFocused}
               appIsActive={appIsActive}
+              videoId={video.id}
             />
           ) : (
             <View style={[styles.player, styles.playerUnavailable, { height: playerHeight }]}>
-              <EmptyState title="Video is not ready to play" message="This video has no published playback stream yet." />
+              <EmptyState title={t('watch.notReady')} message={t('watch.notReadyMessage')} />
             </View>
           )}
 
           <View style={styles.details}>
             <Text style={styles.title}>{video.title}</Text>
             <Text style={styles.meta}>
-              {formatViewCount(video.viewsCount)}{videoDate ? ` · ${videoDate}` : ''}
+              {formatViewCount(video.viewsCount, locale)}{videoDate ? ` · ${videoDate}` : ''}
             </Text>
 
             <View style={styles.channelRow}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`View channel ${video.channel.name}`}
+                accessibilityLabel={t('common.viewChannel', { name: video.channel.name })}
                 onPress={() => router.push({
                   pathname: '/channel/[handle]',
                   params: { handle: displayHandle },
@@ -604,9 +634,9 @@ export default function WatchScreen() {
               </Pressable>
               <ActionButton
                 title={
-                  isUpdatingSubscription ? 'Please wait…'
-                    : isLoadingSubscriptionStatus ? 'Checking…'
-                      : isSubscribed ? 'Subscribed' : 'Subscribe'
+                  isUpdatingSubscription ? t('common.pleaseWait')
+                    : isLoadingSubscriptionStatus ? t('common.checking')
+                      : isSubscribed ? t('common.subscribed') : t('common.subscribe')
                 }
                 onPress={() => void toggleSubscription()}
                 disabled={isUpdatingSubscription || isLoadingSubscriptionStatus}
@@ -616,13 +646,13 @@ export default function WatchScreen() {
 
             <View style={styles.reactions}>
               <ActionButton
-                title={reaction === 'liked' ? 'Liked' : 'Like'}
+                title={reaction === 'liked' ? t('common.liked') : t('common.like')}
                 onPress={() => void updateReaction(false)}
                 disabled={isUpdatingReaction || isLoadingReactionStatus}
                 secondary={reaction !== 'liked'}
               />
               <ActionButton
-                title={reaction === 'disliked' ? 'Disliked' : 'Dislike'}
+                title={reaction === 'disliked' ? t('common.disliked') : t('common.dislike')}
                 onPress={() => void updateReaction(true)}
                 disabled={isUpdatingReaction || isLoadingReactionStatus}
                 secondary={reaction !== 'disliked'}
@@ -630,13 +660,13 @@ export default function WatchScreen() {
             </View>
             {!user ? (
               <Pressable onPress={() => router.push('/account')} style={styles.reactionPrompt}>
-                <Text style={styles.signInText}>Sign in to like or dislike this video</Text>
+                <Text style={styles.signInText}>{t('watch.signInToReact')}</Text>
               </Pressable>
             ) : null}
             {isLoadingReactionStatus ? (
               <View style={styles.reactionStatus}>
                 <ActivityIndicator color={colors.accent} />
-                <Text style={styles.statusText}>Loading your reaction…</Text>
+                <Text style={styles.statusText}>{t('watch.loadingReaction')}</Text>
               </View>
             ) : null}
             {reactionError ? (
@@ -647,7 +677,7 @@ export default function WatchScreen() {
                   onPress={() => setReactionRetry((current) => current + 1)}
                   style={styles.retry}
                 >
-                  <Text style={styles.signInText}>Retry</Text>
+                  <Text style={styles.signInText}>{t('common.retry')}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -660,45 +690,45 @@ export default function WatchScreen() {
             ) : null}
 
             <View style={styles.commentsSection}>
-              <Text style={styles.sectionTitle}>Comments</Text>
+              <Text style={styles.sectionTitle}>{t('watch.comments')}</Text>
               {user ? (
                 <View style={styles.commentForm}>
                   <TextInput
-                    accessibilityLabel="Write a comment"
+                    accessibilityLabel={t('watch.writeComment')}
                     value={commentText}
                     onChangeText={setCommentText}
-                    placeholder="Add a comment…"
+                    placeholder={t('watch.addComment')}
                     placeholderTextColor={colors.muted}
                     multiline
                     maxLength={1000}
                     style={styles.commentInput}
                   />
                   <ActionButton
-                    title={isPostingComment ? 'Posting…' : 'Comment'}
+                    title={isPostingComment ? t('watch.posting') : t('watch.comment')}
                     onPress={() => void postComment()}
                     disabled={isPostingComment || !commentText.trim()}
                   />
                 </View>
               ) : (
                 <Pressable onPress={() => router.push('/account')} style={styles.signInPrompt}>
-                  <Text style={styles.signInText}>Sign in to leave a comment</Text>
+                  <Text style={styles.signInText}>{t('watch.signInToComment')}</Text>
                 </Pressable>
               )}
               {commentError ? <Text style={styles.error}>{commentError}</Text> : null}
 
               {isLoadingComments ? (
-                <LoadingState label="Loading comments…" />
+                <LoadingState label={t('watch.loadingComments')} />
               ) : commentsError && comments.length === 0 ? (
                 <ErrorState message={commentsError} onRetry={() => setRefreshComments((current) => current + 1)} />
               ) : comments.length === 0 ? (
-                <EmptyState title="No comments yet" message="Be the first to join the conversation." />
+                <EmptyState title={t('watch.noComments')} message={t('watch.noCommentsMessage')} />
               ) : (
                 <View style={styles.commentList}>
                   {comments.map((comment) => {
                     const author = comment.user?.channels?.[0];
                     return (
                       <View key={comment.id} style={styles.comment}>
-                        <Text style={styles.commentAuthor}>{author?.name ?? 'WatchTube viewer'}</Text>
+                        <Text style={styles.commentAuthor}>{author?.name ?? t('watch.viewer')}</Text>
                         <Text style={styles.commentText}>{comment.content}</Text>
                       </View>
                     );
@@ -706,7 +736,7 @@ export default function WatchScreen() {
                   {currentMoreCommentsError ? <Text style={styles.error}>{currentMoreCommentsError}</Text> : null}
                   {commentsCursor ? (
                     <ActionButton
-                      title={isLoadingMoreComments ? 'Loading…' : 'Load more comments'}
+                      title={isLoadingMoreComments ? t('common.loading') : t('watch.loadMoreComments')}
                       onPress={() => void loadMoreComments()}
                       disabled={isLoadingMoreComments}
                       secondary

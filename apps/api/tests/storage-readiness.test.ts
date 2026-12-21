@@ -93,6 +93,33 @@ test('storage readiness reports configured when all required variables are valid
   });
 });
 
+test('storage readiness falls back to R2_BUCKET_PUBLIC_URL when R2_PUBLIC_DOMAIN is a placeholder', async () => {
+  await withoutStorageConfiguration(() => {
+    process.env.CLOUDFLARE_ACCOUNT_ID = '0123456789abcdef0123456789abcdef';
+    process.env.R2_ACCESS_KEY_ID = 'test-key-id-valid';
+    process.env.R2_SECRET_ACCESS_KEY = 'test-secret-key-valid';
+    process.env.R2_BUCKET_RAW = 'watchtube-raw-uploads';
+    process.env.R2_BUCKET_PUBLIC = 'watchtube-media-public';
+    process.env.R2_PUBLIC_DOMAIN = 'https://your-public-domain.example';
+    process.env.R2_BUCKET_PUBLIC_URL = 'media-fallback.example.test';
+    const status = getStorageConfigurationStatus();
+    assert.equal(status.status, 'configured');
+    assert.deepEqual(status.missing, []);
+  });
+});
+
+test('storage readiness accepts a valid token from a whitespace-separated public domain list', async () => {
+  await withoutStorageConfiguration(() => {
+    process.env.CLOUDFLARE_ACCOUNT_ID = '0123456789abcdef0123456789abcdef';
+    process.env.R2_ACCESS_KEY_ID = 'test-key-id-valid';
+    process.env.R2_SECRET_ACCESS_KEY = 'test-secret-key-valid';
+    process.env.R2_PUBLIC_DOMAIN = 'https://your-public-domain.example https://media.example.test';
+    const status = getStorageConfigurationStatus();
+    assert.equal(status.status, 'configured');
+    assert.deepEqual(status.missing, []);
+  });
+});
+
 test('presigned storage operations fail before contacting R2 when credentials are absent', async () => {
   await withoutStorageConfiguration(async () => {
     await assert.rejects(

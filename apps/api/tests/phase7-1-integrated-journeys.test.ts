@@ -69,6 +69,27 @@ function resolveLocalBaseDatabaseUrl(): string {
   throw new Error('No loopback PostgreSQL connection URL found for isolated test DB creation.');
 }
 
+function resolveTestRedisUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error('WATCHTUBE_TEST_REDIS_URL must be a valid loopback redis:// URL.');
+  }
+  if (
+    url.protocol !== 'redis:'
+    || !isLoopbackHost(url.hostname)
+    || url.username
+    || url.password
+  ) {
+    throw new Error('WATCHTUBE_TEST_REDIS_URL must target loopback Redis without credentials.');
+  }
+  url.pathname = '/15';
+  url.search = '';
+  url.hash = '';
+  return url.toString();
+}
+
 async function getFreePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
@@ -379,6 +400,11 @@ function generateFfmpegFixture(outPath: string, width: number, height: number, d
 }
 
 test('Phase 7.1 Integrated Stack (Isolated PostgreSQL + Loopback S3 + API + Real Worker)', async (t) => {
+  if (!process.env.WATCHTUBE_TEST_REDIS_URL) {
+    t.skip('Set WATCHTUBE_TEST_REDIS_URL to an isolated loopback Redis instance; the test flushes database 15.');
+    return;
+  }
+  const redisUrl = resolveTestRedisUrl(process.env.WATCHTUBE_TEST_REDIS_URL);
   const dbName = `watchtube_phase7_1_api_${Date.now()}_${randomBytes(3).toString('hex')}`;
   const baseUrlStr = resolveLocalBaseDatabaseUrl();
   const baseUrl = new URL(baseUrlStr);
@@ -392,7 +418,7 @@ test('Phase 7.1 Integrated Stack (Isolated PostgreSQL + Loopback S3 + API + Real
 
   const adminPrisma = new PrismaClient({ datasources: { db: { url: adminUrl.toString() } } });
   const isoPrisma = new PrismaClient({ datasources: { db: { url: isoDbUrl.toString() } } });
-  const redis = new IORedis('redis://127.0.0.1:6379/15');
+  const redis = new IORedis(redisUrl);
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wt-p71-api-'));
 
   let s3: LoopbackS3Server | null = null;
@@ -451,7 +477,7 @@ test('Phase 7.1 Integrated Stack (Isolated PostgreSQL + Loopback S3 + API + Real
       WATCHTUBE_DIRECT_URL: isoDbUrl.toString(),
       DATABASE_URL: isoDbUrl.toString(),
       DATABASE_URL_UNPOOLED: isoDbUrl.toString(),
-      REDIS_URL: 'redis://127.0.0.1:6379/15',
+      REDIS_URL: redisUrl,
       JWT_SECRET: 'phase7-1-isolated-api-test-secret-0123456789abcdef',
       WT_DATA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
       CLOUDFLARE_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',

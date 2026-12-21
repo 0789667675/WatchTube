@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const test = require('node:test');
@@ -142,5 +143,46 @@ test('rejects malformed or non-PostgreSQL URLs with a sanitized configuration er
     assert.equal(result.status, 'invalid');
     assert.equal(result.code, 'DATABASE_URL_INVALID');
     assert.doesNotMatch(result.message, /db\.example|not-a-url|mysql:|postgresql:\/\//);
+  }
+});
+
+test('example environment files contain no non-placeholder secrets or credential-bearing URLs', () => {
+  const repositoryRoot = path.resolve(__dirname, '../../..');
+  const exampleFiles = [
+    '.env.example',
+    'apps/api/.env.example',
+    'apps/app/.env.example',
+    'apps/mobile/.env.example',
+    'apps/web/.env.example',
+    'apps/worker/.env.example',
+    'packages/database/.env.example',
+  ];
+  const secretName = /(secret|token|password|passwd|private.?key|access.?key|api.?key|credential)/i;
+  const nonSecretName = /(?:^|_)max_output_tokens$/i;
+  const safePlaceholder = /^(?:<[^>]+>|(?:your|example|replace|placeholder|change[_ -]?me|set[_ -]?in)[a-z0-9._ -]*)$/i;
+  const urlName = /(url|uri|dsn|endpoint)$/i;
+
+  for (const relativePath of exampleFiles) {
+    const contents = fs.readFileSync(path.join(repositoryRoot, relativePath), 'utf8');
+    for (const line of contents.split(/\r?\n/u)) {
+      const assignment = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/u.exec(line);
+      if (!assignment) continue;
+
+      const [, name, rawValue] = assignment;
+      const value = rawValue.trim().replace(/^(['"])(.*)\1$/u, '$2').trim();
+      if (secretName.test(name) && !nonSecretName.test(name) && value && !safePlaceholder.test(value)) {
+        assert.fail(`Non-placeholder sensitive value in ${relativePath}: ${name}`);
+      }
+
+      if (urlName.test(name) && value) {
+        let parsed;
+        try {
+          parsed = new URL(value);
+        } catch {
+          continue;
+        }
+        assert.equal(parsed.username || parsed.password, '', `Credential-bearing URL in ${relativePath}: ${name}`);
+      }
+    }
   }
 });

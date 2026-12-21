@@ -6,6 +6,7 @@
   "scripts": {
     "build": "pnpm --filter @watchtube/database db:generate && pnpm --filter @watchtube/database build && pnpm --filter @watchtube/ai build && pnpm --filter @watchtube/api build && pnpm --filter @watchtube/app build && pnpm --filter @watchtube/worker build",
     "build:api": "pnpm --filter @watchtube/database db:generate && pnpm --filter @watchtube/database build && pnpm --filter @watchtube/ai build && pnpm --filter @watchtube/api build",
+    "founder:bootstrap:local": "node apps/api/scripts/founder-bootstrap-local.cjs",
     "dev": "pnpm --filter @watchtube/app dev",
     "dev:app": "pnpm --filter @watchtube/app dev",
     "lint": "turbo run lint",

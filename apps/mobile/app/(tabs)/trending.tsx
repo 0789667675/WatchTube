@@ -3,13 +3,27 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorState, EmptyState, LoadingState } from '@/components/ViewerStates';
 import { VideoFeedList } from '@/components/VideoFeedList';
 import { useVideoFeed } from '@/hooks/useVideoFeed';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
 export default function TrendingScreen() {
   const feed = useVideoFeed('/feed/trending');
+  const { t } = useI18n();
 
-  if (feed.isLoading) return <SafeAreaView style={styles.fill} edges={['top']}><LoadingState label="Loading trending videos…" /></SafeAreaView>;
-  if (feed.error) return <SafeAreaView style={styles.fill} edges={['top']}><ErrorState message={feed.error} onRetry={feed.retry} /></SafeAreaView>;
+  if (feed.isLoading) {
+    return (
+      <SafeAreaView style={styles.fill} edges={['top']}>
+        <LoadingState label={t('trending.loading')} />
+      </SafeAreaView>
+    );
+  }
+  if (feed.error) {
+    return (
+      <SafeAreaView style={styles.fill} edges={['top']}>
+        <ErrorState message={feed.error} onRetry={feed.retry} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.fill} edges={['top']}>
@@ -17,10 +31,10 @@ export default function TrendingScreen() {
         videos={feed.videos}
         header={(
           <>
-            <Text style={styles.heading}>Trending</Text>
+            <Text style={styles.heading}>{t('trending.heading')}</Text>
           </>
         )}
-        empty={<EmptyState title="Nothing trending yet" />}
+        empty={<EmptyState title={t('trending.empty')} />}
         refreshing={feed.isLoading}
         onRefresh={feed.retry}
         hasMore={feed.hasMore}

@@ -1,7 +1,5 @@
 import express, { Request, Response } from 'express';
-import { z } from 'zod';
-import { AuthRequest } from '../middleware/auth';
-import { formatRateBasisPoints, ratePercentToBasisPoints } from '../services/shortsMonetization';
+import { formatRateBasisPoints } from '../services/shortsMonetization';
 
 export interface ShortsMonetizationSettingRecord {
   rateBasisPoints: number;
@@ -35,10 +33,6 @@ export interface ShortsMonetizationAdminRepository {
   }) => Promise<void> | void;
 }
 
-const updateRateSchema = z.object({
-  ratePercent: z.string(),
-});
-
 function serializeRateChange(change: ShortsMonetizationRateChangeRecord) {
   return {
     id: change.id,
@@ -46,14 +40,6 @@ function serializeRateChange(change: ShortsMonetizationRateChangeRecord) {
     previousRatePercent: formatRateBasisPoints(change.previousRateBasisPoints),
     newRatePercent: formatRateBasisPoints(change.newRateBasisPoints),
     changedAt: change.changedAt.toISOString(),
-  };
-}
-
-function serializeSetting(setting: ShortsMonetizationSettingRecord) {
-  return {
-    ratePercent: formatRateBasisPoints(setting.rateBasisPoints),
-    updatedAt: setting.updatedAt.toISOString(),
-    updatedById: setting.updatedById,
   };
 }
 
@@ -75,7 +61,10 @@ export function createShortsMonetizationAdminRouter(
       }
 
       return res.status(200).json({
-        ...serializeSetting(setting),
+        ratePercent: '30.00',
+        fixedOwnerPolicy: true,
+        updatedAt: setting.updatedAt.toISOString(),
+        updatedById: setting.updatedById,
         history: history.map(serializeRateChange),
       });
     } catch (error) {
@@ -84,45 +73,11 @@ export function createShortsMonetizationAdminRouter(
     }
   });
 
-  router.put('/shorts-rate', async (req: Request, res: Response) => {
-    const parsedBody = updateRateSchema.safeParse(req.body);
-    if (!parsedBody.success) {
-      return res.status(400).json({ error: 'Enter a percentage with up to two decimal places.' });
-    }
-
-    const rateBasisPoints = ratePercentToBasisPoints(parsedBody.data.ratePercent);
-    if (rateBasisPoints === null) {
-      return res.status(400).json({ error: 'Rate must be between 0.00% and 100.00%.' });
-    }
-
-    const actor = (req as AuthRequest).user;
-    if (!actor?.id) {
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
-
-    try {
-      const result = await repository.updateRate({ actorId: actor.id, newRateBasisPoints: rateBasisPoints });
-      if (!result) {
-        return res.status(409).json({ error: 'The rate changed concurrently. Reload and try again.' });
-      }
-
-      if (result.change && repository.onRateChanged) {
-        await repository.onRateChanged({
-          actorId: actor.id,
-          actorRole: actor.role || 'SUPER_ADMIN',
-          change: result.change,
-          req,
-        });
-      }
-
-      return res.status(200).json({
-        ...serializeSetting(result.setting),
-        change: result.change ? serializeRateChange(result.change) : null,
-      });
-    } catch (error) {
-      console.error('Failed to update Shorts monetization rate:', error);
-      return res.status(503).json({ error: 'Shorts monetization rate could not be saved.' });
-    }
+  router.put('/shorts-rate', async (_req: Request, res: Response) => {
+    return res.status(409).json({
+      error: 'The Shorts creator pool is fixed at 30.00%.',
+      code: 'FIXED_SHORTS_REVENUE_POLICY',
+    });
   });
 
   return router;

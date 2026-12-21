@@ -9,6 +9,7 @@ import { sendDatabaseErrorResponse } from '../config/databaseErrors';
 import { JWT_SECRET } from '../config/jwt';
 import { LoginThrottle } from '../services/authSecurity.service';
 import { recordAuditEvent } from '../services/audit.service';
+import { getConfiguredPortalPathForRole } from '../config/adminUrls';
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -48,12 +49,8 @@ export function createAuthRouter(options: AuthRouterOptions = {}): express.Route
   };
 
   router.get('/portal-link', authMiddleware, (req: AuthRequest, res: Response) => {
-    const name = req.user?.role === 'SUPER_ADMIN' ? 'WATCHTUBE_FOUNDER_PORTAL_PATH'
-      : req.user?.role === 'ADMIN' ? 'WATCHTUBE_ADMIN_PORTAL_PATH'
-      : req.user?.role === 'MODERATOR' ? 'WATCHTUBE_MODERATOR_PORTAL_PATH' : null;
-    const path = name ? (process.env[name] || process.env[name.replace('WATCHTUBE_', '')]) : undefined;
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ path: path && /^\/[A-Za-z0-9_-]{24,128}$/.test(path) ? path : null });
+    res.json({ path: getConfiguredPortalPathForRole(req.user?.role) });
   });
 
   router.post('/register', async (req: Request, res: Response) => {

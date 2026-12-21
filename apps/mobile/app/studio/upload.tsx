@@ -42,6 +42,7 @@ import {
 } from '@/api/uploadWorkflow';
 import { useAuthSession } from '@/auth/AuthProvider';
 import { ActionButton, EmptyState, ErrorState, LoadingState } from '@/components/ViewerStates';
+import { useI18n } from '@/i18n';
 import { pickVideoForUpload, transferVideoBinary } from '@/studio/mediaUpload';
 import { colors } from '@/theme';
 import { formatChannelHandle, formatDuration, formatFileSize } from '@/utils/format';
@@ -83,6 +84,7 @@ export default function StudioUploadScreen() {
   const { videoId: routeVideoId } = useLocalSearchParams<{ videoId?: string | string[] }>();
   const initialVideoId = Array.isArray(routeVideoId) ? routeVideoId[0] : routeVideoId;
   const { user, refreshSession } = useAuthSession();
+  const { t, locale } = useI18n();
   const channel = user?.channels?.[0];
 
   const [detailRetry, setDetailRetry] = useState(0);
@@ -137,11 +139,11 @@ export default function StudioUploadScreen() {
         setCopyrightReviewStatus(detail.copyrightReviewStatus);
         setStage(statusToUiStage(detail.status));
         if (detail.status === 'FAILED') {
-          setErrorMessage('Processing failed. Retry verification/processing or re-upload the video file.');
+          setErrorMessage(t('upload.processingFailedRetry'));
         } else if (detail.status === 'BLOCKED') {
-          setErrorMessage('Publication is blocked by a verified copyright claim.');
+          setErrorMessage(t('upload.blockedClaimMessage'));
         } else if (detail.status === 'REJECTED') {
-          setErrorMessage('This video was rejected and cannot be published.');
+          setErrorMessage(t('upload.rejectedMessage'));
         }
         setLoadedDetailKey(detailKey);
       })
@@ -150,13 +152,13 @@ export default function StudioUploadScreen() {
           if (isUnauthorizedError(err)) {
             void refreshSession();
           }
-          setLoadError(getApiErrorMessage(err, 'Could not load video upload details.'));
+          setLoadError(getApiErrorMessage(err, t('upload.loadFailed')));
           setLoadedDetailKey(detailKey);
         }
       });
 
     return () => controller.abort();
-  }, [detailKey, initialVideoId, refreshSession]);
+  }, [detailKey, initialVideoId, refreshSession, t]);
 
   const refreshUploadStatus = useCallback(async (id: string): Promise<VideoStatus | null> => {
     try {
@@ -166,33 +168,33 @@ export default function StudioUploadScreen() {
       setCopyrightReviewStatus(parsed.copyrightReviewStatus);
       if (parsed.status === 'READY_FOR_REVIEW') {
         setStage('ready-to-publish');
-        setStatusMessage('Processing complete. Review details and confirm publication.');
+        setStatusMessage(t('upload.processingCompleteReview'));
       } else if (parsed.status === 'PUBLISHED' || parsed.status === 'READY') {
         setStage('published');
-        setStatusMessage('Video published.');
+        setStatusMessage(t('upload.videoPublished'));
       } else if (parsed.status === 'BLOCKED' || parsed.status === 'REJECTED') {
         setStage('blocked');
         setErrorMessage(
           parsed.status === 'BLOCKED'
-            ? 'Publication is blocked by a verified copyright claim.'
-            : 'Processing rejected this video.',
+            ? t('upload.blockedClaimMessage')
+            : t('upload.processingRejected'),
         );
       } else if (parsed.status === 'FAILED') {
         setStage('verify-error');
-        setErrorMessage('Video processing failed. Retry verification or upload a new file.');
+        setErrorMessage(t('upload.processingFailed'));
       } else if (parsed.status === 'UPLOADED') {
         setStage('verify-error');
-        setStatusMessage('Raw object uploaded; verification/queuing still pending.');
+        setStatusMessage(t('upload.uploadedPending'));
       }
       return parsed.status;
     } catch (err: unknown) {
       if (isUnauthorizedError(err)) {
         await refreshSession();
       }
-      setErrorMessage(getApiErrorMessage(err, 'Could not refresh processing status.'));
+      setErrorMessage(getApiErrorMessage(err, t('upload.refreshFailed')));
       return null;
     }
-  }, [refreshSession]);
+  }, [refreshSession, t]);
 
   useEffect(() => {
     if (stage !== 'processing' || !videoId) return;
@@ -289,7 +291,7 @@ export default function StudioUploadScreen() {
         if (derivedTitle) setTitle(derivedTitle.slice(0, 255));
       }
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Could not open video file picker.');
+      setErrorMessage(err instanceof Error ? err.message : t('upload.pickerFailed'));
     } finally {
       setIsPickingFile(false);
     }
@@ -305,23 +307,23 @@ export default function StudioUploadScreen() {
     }
 
     setErrorMessage(null);
-    setStatusMessage('Saving video draft…');
+    setStatusMessage(t('upload.savingDraft'));
     setIsBusy(true);
     try {
       if (videoId) {
         const { channelId: _channelId, ...patchBody } = metadata;
         await workflowClient.updateMetadata(videoId, patchBody);
-        setStatusMessage('Draft metadata updated.');
+        setStatusMessage(t('upload.draftUpdated'));
       } else {
         const draft = await workflowClient.createDraft(metadata);
         setVideoId(draft.videoId);
         setServerStatus(draft.status as VideoStatus);
         setServerCopyrightDeclared(metadata.copyrightDeclared);
-        setStatusMessage('Draft saved. Select a video file whenever you are ready to upload.');
+        setStatusMessage(t('upload.draftSaved'));
       }
     } catch (err: unknown) {
       if (isUnauthorizedError(err)) await refreshSession();
-      setErrorMessage(getApiErrorMessage(err, 'Could not save draft.'));
+      setErrorMessage(getApiErrorMessage(err, t('upload.saveDraftFailed')));
     } finally {
       setIsBusy(false);
     }
@@ -343,12 +345,12 @@ export default function StudioUploadScreen() {
         setStage('transfer-error');
         setStatusMessage(
           err.canceled
-            ? 'Binary transfer canceled. No object verification was triggered.'
-            : 'Upload intent was granted, but binary file transfer did not complete.',
+            ? t('upload.binaryCanceled')
+            : t('upload.binaryIncomplete'),
         );
       } else if (err.stage === 'verification') {
         setStage('verify-error');
-        setStatusMessage('Binary upload completed, but server verification failed.');
+        setStatusMessage(t('upload.verificationFailedShort'));
       } else {
         setStage('form');
         setStatusMessage(null);
@@ -356,16 +358,16 @@ export default function StudioUploadScreen() {
       return;
     }
     setStage('form');
-    setErrorMessage(getApiErrorMessage(err, 'Upload failed.'));
+    setErrorMessage(getApiErrorMessage(err, t('upload.uploadFailed')));
   };
 
   const handleStartUpload = async () => {
     if (!channel) {
-      setErrorMessage('You must have a channel before uploading.');
+      setErrorMessage(t('upload.noChannelBeforeUpload'));
       return;
     }
     if (!selectedFile) {
-      setErrorMessage('Select a video file before starting the upload.');
+      setErrorMessage(t('upload.selectFileBeforeUpload'));
       return;
     }
 
@@ -408,10 +410,10 @@ export default function StudioUploadScreen() {
         },
         {
           onStage: (pipelineStage) => {
-            if (pipelineStage === 'draft') setStatusMessage('Creating video draft…');
-            else if (pipelineStage === 'intent') setStatusMessage('Requesting presigned R2 upload URL…');
-            else if (pipelineStage === 'transfer') setStatusMessage('Uploading video binary to cloud storage…');
-            else if (pipelineStage === 'verification') setStatusMessage('Verifying uploaded object & queuing transcode…');
+            if (pipelineStage === 'draft') setStatusMessage(t('upload.creatingDraft'));
+            else if (pipelineStage === 'intent') setStatusMessage(t('upload.requestingUrl'));
+            else if (pipelineStage === 'transfer') setStatusMessage(t('upload.uploadingBinary'));
+            else if (pipelineStage === 'verification') setStatusMessage(t('upload.verifyingQueuing'));
           },
           onDraftCreated: (id, status) => {
             setVideoId(id);
@@ -429,13 +431,13 @@ export default function StudioUploadScreen() {
       setServerStatus(result.status as VideoStatus);
       if (result.status === 'READY_FOR_REVIEW') {
         setStage('ready-to-publish');
-        setStatusMessage('Processing complete. Confirm publication when ready.');
+        setStatusMessage(t('upload.processingComplete'));
       } else if (result.status === 'PUBLISHED' || result.status === 'READY') {
         setStage('published');
-        setStatusMessage('Video published.');
+        setStatusMessage(t('upload.videoPublished'));
       } else {
         setStage('processing');
-        setStatusMessage('Binary uploaded and verified. Transcoding in progress…');
+        setStatusMessage(t('upload.transcoding'));
       }
     } catch (err: unknown) {
       await handleUploadFailure(err);
@@ -447,7 +449,7 @@ export default function StudioUploadScreen() {
   const handleRetryTransfer = async () => {
     if (!videoId || !selectedFile) {
       setStage('form');
-      setErrorMessage('Select the video file to transfer.');
+      setErrorMessage(t('upload.selectFileToTransfer'));
       return;
     }
     setErrorMessage(null);
@@ -461,16 +463,16 @@ export default function StudioUploadScreen() {
         selectedFile,
         {
           onStage: (pipelineStage) => {
-            if (pipelineStage === 'intent') setStatusMessage('Refreshing presigned upload URL…');
-            else if (pipelineStage === 'transfer') setStatusMessage('Uploading video binary to cloud storage…');
-            else if (pipelineStage === 'verification') setStatusMessage('Verifying uploaded object & queuing transcode…');
+            if (pipelineStage === 'intent') setStatusMessage(t('upload.refreshingUrl'));
+            else if (pipelineStage === 'transfer') setStatusMessage(t('upload.uploadingBinary'));
+            else if (pipelineStage === 'verification') setStatusMessage(t('upload.verifyingQueuing'));
           },
           onProgress: (percent) => setUploadProgress(percent),
         },
       );
       setServerStatus(result.status as VideoStatus);
       setStage(statusToUiStage(result.status as VideoStatus));
-      setStatusMessage('Binary uploaded and verified. Transcoding in progress…');
+      setStatusMessage(t('upload.transcoding'));
     } catch (err: unknown) {
       await handleUploadFailure(err);
     } finally {
@@ -482,15 +484,15 @@ export default function StudioUploadScreen() {
     if (!videoId) return;
     setErrorMessage(null);
     setIsBusy(true);
-    setStatusMessage('Verifying uploaded object with WatchTube API…');
+    setStatusMessage(t('upload.verifyingApi'));
     try {
       const result = await workflowClient.verifyUpload(videoId);
       setServerStatus(result.status as VideoStatus);
       setStage(statusToUiStage(result.status as VideoStatus));
-      setStatusMessage('Upload verified! Transcoding has been queued.');
+      setStatusMessage(t('upload.uploadVerified'));
     } catch (err: unknown) {
       if (isUnauthorizedError(err)) await refreshSession();
-      setErrorMessage(getApiErrorMessage(err, 'Upload verification failed.'));
+      setErrorMessage(getApiErrorMessage(err, t('upload.verificationFailed')));
       setStage('verify-error');
     } finally {
       setIsBusy(false);
@@ -508,7 +510,7 @@ export default function StudioUploadScreen() {
 
     setErrorMessage(null);
     setIsBusy(true);
-    setStatusMessage('Saving metadata & publishing video…');
+    setStatusMessage(t('upload.savingPublishing'));
     try {
       const { channelId: _channelId, ...patchBody } = metadata;
       await workflowClient.updateMetadata(videoId, patchBody);
@@ -517,10 +519,10 @@ export default function StudioUploadScreen() {
       setServerStatus(published.status);
       setCopyrightReviewStatus(published.copyrightReviewStatus);
       setStage('published');
-      setStatusMessage('Video published and ready for viewers.');
+      setStatusMessage(t('upload.publishMessage'));
     } catch (err: unknown) {
       if (isUnauthorizedError(err)) await refreshSession();
-      setErrorMessage(getApiErrorMessage(err, 'Video could not be published.'));
+      setErrorMessage(getApiErrorMessage(err, t('upload.publishFailed')));
     } finally {
       setIsBusy(false);
     }
@@ -530,14 +532,14 @@ export default function StudioUploadScreen() {
     return (
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         <Pressable accessibilityRole="button" onPress={() => goBackOrHome(router)} style={styles.back}>
-          <Text style={styles.backText}>‹ Back</Text>
+          <Text style={styles.backText}>‹ {t('common.back')}</Text>
         </Pressable>
         <EmptyState
-          title="Channel required"
-          message="Create a channel in your Account tab before uploading videos or Shorts."
+          title={t('upload.channelRequired')}
+          message={t('upload.channelRequiredMessage')}
         />
         <View style={styles.centerBtn}>
-          <ActionButton title="Go to Account" onPress={() => router.push('/account')} />
+          <ActionButton title={t('studio.goToAccount')} onPress={() => router.push('/account')} />
         </View>
       </SafeAreaView>
     );
@@ -548,12 +550,12 @@ export default function StudioUploadScreen() {
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         <View style={styles.topNav}>
           <Pressable accessibilityRole="button" onPress={() => goBackOrHome(router)} style={styles.back}>
-            <Text style={styles.backText}>‹ Back</Text>
+            <Text style={styles.backText}>‹ {t('common.back')}</Text>
           </Pressable>
-          <Text style={styles.navTitle}>Creator Upload</Text>
+          <Text style={styles.navTitle}>{t('upload.creatorUpload')}</Text>
           <View style={styles.navPlaceholder} />
         </View>
-        <LoadingState label="Loading video details…" />
+        <LoadingState label={t('upload.loadingDetails')} />
       </SafeAreaView>
     );
   }
@@ -563,9 +565,9 @@ export default function StudioUploadScreen() {
       <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
         <View style={styles.topNav}>
           <Pressable accessibilityRole="button" onPress={() => goBackOrHome(router)} style={styles.back}>
-            <Text style={styles.backText}>‹ Back</Text>
+            <Text style={styles.backText}>‹ {t('common.back')}</Text>
           </Pressable>
-          <Text style={styles.navTitle}>Creator Upload</Text>
+          <Text style={styles.navTitle}>{t('upload.creatorUpload')}</Text>
           <View style={styles.navPlaceholder} />
         </View>
         <ErrorState
@@ -590,14 +592,16 @@ export default function StudioUploadScreen() {
         <View style={styles.topNav}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common.back')}
             onPress={() => goBackOrHome(router)}
             disabled={stage === 'uploading'}
             style={styles.back}
           >
-            <Text style={styles.backText}>‹ Back</Text>
+            <Text style={styles.backText}>‹ {t('common.back')}</Text>
           </Pressable>
-          <Text style={styles.navTitle}>{videoId ? 'Manage Upload' : 'Upload Video'}</Text>
+          <Text style={styles.navTitle}>
+            {videoId ? t('upload.manageUpload') : t('upload.uploadVideo')}
+          </Text>
           <View style={styles.navPlaceholder} />
         </View>
 
@@ -605,22 +609,26 @@ export default function StudioUploadScreen() {
           <View style={styles.inner}>
             {videoId ? (
               <View style={styles.statusBanner}>
-                <Text style={styles.infoLabel}>Video ID: {videoId}</Text>
-                <Text style={styles.statusTag}>Status: {serverStatus.replaceAll('_', ' ')}</Text>
+                <Text style={styles.infoLabel}>{t('upload.videoId', { id: videoId })}</Text>
+                <Text style={styles.statusTag}>
+                  {t('upload.status', { status: serverStatus.replaceAll('_', ' ') })}
+                </Text>
               </View>
             ) : null}
 
             {stage === 'uploading' ? (
               <View style={styles.card}>
-                <Text style={styles.heading}>Uploading Video</Text>
-                <Text style={styles.statusSuccess}>{statusMessage ?? 'Preparing upload…'}</Text>
+                <Text style={styles.heading}>{t('upload.uploadingTitle')}</Text>
+                <Text style={styles.statusSuccess}>{statusMessage ?? t('upload.preparing')}</Text>
                 <View style={styles.progressTrack}>
                   <View style={[styles.progressFill, { width: `${uploadProgress}%` }]} />
                 </View>
-                <Text style={styles.infoValue}>{uploadProgress}% transferred</Text>
+                <Text style={styles.infoValue}>
+                  {t('upload.transferred', { percent: uploadProgress })}
+                </Text>
                 {isTransferring ? (
                   <ActionButton
-                    title="Cancel Binary Upload"
+                    title={t('upload.cancelBinary')}
                     onPress={() => transferAbortRef.current?.abort()}
                     secondary
                   />
@@ -632,17 +640,17 @@ export default function StudioUploadScreen() {
 
             {stage === 'transfer-error' ? (
               <View style={styles.card}>
-                <Text style={styles.heading}>Binary Transfer Incomplete</Text>
+                <Text style={styles.heading}>{t('upload.transferIncomplete')}</Text>
                 {statusMessage ? <Text style={styles.hint}>{statusMessage}</Text> : null}
                 {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
                 <View style={styles.actionBlock}>
                   <ActionButton
-                    title={isBusy ? 'Retrying…' : 'Retry Binary Transfer'}
+                    title={isBusy ? t('upload.retrying') : t('upload.retryTransfer')}
                     onPress={() => void handleRetryTransfer()}
                     disabled={isBusy}
                   />
                   <ActionButton
-                    title="Choose Another Video File"
+                    title={t('upload.chooseAnother')}
                     onPress={() => {
                       setStage('form');
                       setErrorMessage(null);
@@ -656,25 +664,25 @@ export default function StudioUploadScreen() {
 
             {stage === 'verify-error' ? (
               <View style={styles.card}>
-                <Text style={styles.heading}>Verification & Processing</Text>
+                <Text style={styles.heading}>{t('upload.verificationTitle')}</Text>
                 {statusMessage ? <Text style={styles.hint}>{statusMessage}</Text> : null}
                 {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
                 <View style={styles.actionBlock}>
                   <ActionButton
-                    title={isBusy ? 'Verifying…' : 'Verify & Trigger Processing'}
+                    title={isBusy ? t('upload.verifying') : t('upload.verifyAndProcess')}
                     onPress={() => void handleRetryVerify()}
                     disabled={isBusy}
                   />
                   {selectedFile ? (
                     <ActionButton
-                      title="Re-upload Binary File"
+                      title={t('upload.reuploadBinary')}
                       onPress={() => void handleRetryTransfer()}
                       disabled={isBusy}
                       secondary
                     />
                   ) : (
                     <ActionButton
-                      title="Select Video File to Re-upload"
+                      title={t('upload.selectToReupload')}
                       onPress={() => {
                         setStage('form');
                         setErrorMessage(null);
@@ -689,22 +697,20 @@ export default function StudioUploadScreen() {
 
             {stage === 'processing' ? (
               <View style={styles.card}>
-                <Text style={styles.heading}>Processing Video</Text>
+                <Text style={styles.heading}>{t('upload.processingTitle')}</Text>
                 <ActivityIndicator size="large" color={colors.accent} />
-                <Text style={styles.hint}>
-                  WatchTube is validating and transcoding your video. It remains private until you confirm publication.
-                </Text>
+                <Text style={styles.hint}>{t('upload.processingMessage')}</Text>
                 {statusMessage ? <Text style={styles.statusSuccess}>{statusMessage}</Text> : null}
                 {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
                 <ActionButton
-                  title="Refresh Processing Status"
+                  title={t('upload.refreshStatus')}
                   onPress={() => {
                     if (videoId) void refreshUploadStatus(videoId);
                   }}
                   secondary
                 />
                 <ActionButton
-                  title="Return to Studio"
+                  title={t('upload.returnToStudio')}
                   onPress={() => router.replace('/studio')}
                   secondary
                 />
@@ -713,10 +719,10 @@ export default function StudioUploadScreen() {
 
             {stage === 'blocked' ? (
               <View style={styles.card}>
-                <Text style={styles.heading}>Upload Restricted</Text>
+                <Text style={styles.heading}>{t('upload.restricted')}</Text>
                 {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
                 <ActionButton
-                  title="Return to Studio"
+                  title={t('upload.returnToStudio')}
                   onPress={() => router.replace('/studio')}
                   secondary
                 />
@@ -727,15 +733,15 @@ export default function StudioUploadScreen() {
               <View style={styles.form}>
                 <Text style={styles.heading}>
                   {stage === 'published'
-                    ? 'Published Video'
+                    ? t('upload.publishedTitle')
                     : stage === 'ready-to-publish'
-                      ? 'Ready to Publish'
+                      ? t('upload.readyTitle')
                       : videoId
-                        ? 'Resume Draft Upload'
-                        : 'New Upload'}
+                        ? t('upload.resumeDraft')
+                        : t('upload.newUpload')}
                 </Text>
                 <Text style={styles.subtitle}>
-                  Channel:{' '}
+                  {t('upload.channelLabel')}{' '}
                   <Text style={styles.highlight}>
                     {channel.name} ({formatChannelHandle(channel.handle)})
                   </Text>
@@ -746,14 +752,19 @@ export default function StudioUploadScreen() {
                 {stage === 'published' ? (
                   <View style={styles.infoBox}>
                     <Text style={styles.infoValue}>
-                      Your video is published ({visibility}).
+                      {t('upload.publishedMessage', { visibility })}
                     </Text>
                     <Text style={styles.hint}>
-                      Copyright review status: {copyrightReviewStatus === 'BLOCKED' ? 'Blocked by claim' : 'Not automatically scanned'}.
+                      {t('upload.copyrightStatus', {
+                        status:
+                          copyrightReviewStatus === 'BLOCKED'
+                            ? t('upload.blockedByClaim')
+                            : t('upload.notScanned'),
+                      })}
                     </Text>
                     {visibility !== 'PRIVATE' && videoId ? (
                       <ActionButton
-                        title="Watch Published Video"
+                        title={t('upload.watchPublished')}
                         onPress={() => router.push({ pathname: '/watch/[id]', params: { id: videoId } })}
                       />
                     ) : null}
@@ -762,13 +773,13 @@ export default function StudioUploadScreen() {
 
                 {stage === 'form' ? (
                   <View style={styles.field}>
-                    <Text style={styles.label}>1. Select Video File *</Text>
+                    <Text style={styles.label}>{t('upload.selectFile')}</Text>
                     <ActionButton
                       title={isPickingFile
-                        ? 'Opening Picker…'
+                        ? t('upload.openingPicker')
                         : selectedFile
-                          ? 'Choose Different Video'
-                          : 'Select Video File (MP4, WebM, MOV)'}
+                          ? t('upload.chooseDifferent')
+                          : t('upload.selectFileFormats')}
                       onPress={() => void handleSelectVideo()}
                       disabled={isPickingFile || isBusy}
                       secondary={Boolean(selectedFile)}
@@ -777,7 +788,7 @@ export default function StudioUploadScreen() {
                       <View style={styles.infoBox}>
                         <Text style={styles.infoValue}>{selectedFile.name}</Text>
                         <Text style={styles.hint}>
-                          {selectedFile.contentType} · {formatFileSize(selectedFile.size)}
+                          {selectedFile.contentType} · {formatFileSize(selectedFile.size, locale)}
                           {selectedFile.duration ? ` · ${formatDuration(selectedFile.duration)}` : ''}
                           {selectedFile.width && selectedFile.height
                             ? ` · ${selectedFile.width}×${selectedFile.height}`
@@ -786,9 +797,7 @@ export default function StudioUploadScreen() {
                       </View>
                     ) : (
                       <Text style={styles.hint}>
-                        {isShort
-                          ? 'Portrait 9:16 video · max 3 minutes · max 1 GB.'
-                          : 'MP4, WebM, or QuickTime (.mov) · max 2 GB.'}
+                        {isShort ? t('upload.portraitHint') : t('upload.standardHint')}
                       </Text>
                     )}
                   </View>
@@ -796,11 +805,11 @@ export default function StudioUploadScreen() {
 
                 <View style={styles.switchRow}>
                   <View style={styles.switchLabel}>
-                    <Text style={styles.label}>Shorts format</Text>
+                    <Text style={styles.label}>{t('upload.shortsFormat')}</Text>
                     <Text style={styles.hint}>
                       {formatLocked
-                        ? 'Locked once upload begins'
-                        : 'Short · 9:16 · 3-minute maximum'}
+                        ? t('upload.lockedOnceUploading')
+                        : t('upload.shortFormatHint')}
                     </Text>
                   </View>
                   <Switch
@@ -815,12 +824,12 @@ export default function StudioUploadScreen() {
                 </View>
 
                 <View style={styles.field}>
-                  <Text style={styles.label}>Title *</Text>
+                  <Text style={styles.label}>{t('upload.titleLabel')}</Text>
                   <TextInput
-                    accessibilityLabel="Video Title"
+                    accessibilityLabel={t('upload.titleAccessibility')}
                     value={title}
                     onChangeText={setTitle}
-                    placeholder="Enter a descriptive title"
+                    placeholder={t('upload.titlePlaceholder')}
                     placeholderTextColor={colors.muted}
                     maxLength={255}
                     style={styles.input}
@@ -829,12 +838,12 @@ export default function StudioUploadScreen() {
                 </View>
 
                 <View style={styles.field}>
-                  <Text style={styles.label}>Description</Text>
+                  <Text style={styles.label}>{t('upload.descriptionLabel')}</Text>
                   <TextInput
-                    accessibilityLabel="Video Description"
+                    accessibilityLabel={t('upload.descriptionAccessibility')}
                     value={description}
                     onChangeText={setDescription}
-                    placeholder="Tell viewers about your video"
+                    placeholder={t('upload.descriptionPlaceholder')}
                     placeholderTextColor={colors.muted}
                     multiline
                     maxLength={5000}
@@ -843,7 +852,7 @@ export default function StudioUploadScreen() {
                 </View>
 
                 <View style={styles.field}>
-                  <Text style={styles.label}>Category</Text>
+                  <Text style={styles.label}>{t('upload.category')}</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
                     {VIDEO_CATEGORIES.map((cat) => (
                       <Pressable
@@ -862,21 +871,21 @@ export default function StudioUploadScreen() {
                 </View>
 
                 <View style={styles.field}>
-                  <Text style={styles.label}>Tags (comma-separated, max 20)</Text>
+                  <Text style={styles.label}>{t('upload.tags')}</Text>
                   <TextInput
-                    accessibilityLabel="Tags"
+                    accessibilityLabel={t('upload.tags')}
                     value={tagsInput}
                     onChangeText={setTagsInput}
-                    placeholder="music, live, review"
+                    placeholder={t('upload.tagsPlaceholder')}
                     placeholderTextColor={colors.muted}
                     style={styles.input}
                   />
                 </View>
 
                 <View style={styles.field}>
-                  <Text style={styles.label}>Language</Text>
+                  <Text style={styles.label}>{t('upload.language')}</Text>
                   <TextInput
-                    accessibilityLabel="Language"
+                    accessibilityLabel={t('upload.language')}
                     value={language}
                     onChangeText={setLanguage}
                     placeholder="en"
@@ -889,8 +898,8 @@ export default function StudioUploadScreen() {
 
                 <View style={styles.switchRow}>
                   <View style={styles.switchLabel}>
-                    <Text style={styles.label}>Made for kids</Text>
-                    <Text style={styles.hint}>Select if this video is directed to children</Text>
+                    <Text style={styles.label}>{t('upload.madeForKids')}</Text>
+                    <Text style={styles.hint}>{t('upload.madeForKidsHint')}</Text>
                   </View>
                   <Switch
                     value={madeForKids}
@@ -901,7 +910,7 @@ export default function StudioUploadScreen() {
                 </View>
 
                 <View style={styles.field}>
-                  <Text style={styles.label}>Visibility</Text>
+                  <Text style={styles.label}>{t('upload.visibility')}</Text>
                   <View style={styles.visRow}>
                     {(['PUBLIC', 'UNLISTED', 'PRIVATE'] as const).map((v) => (
                       <Pressable
@@ -930,9 +939,7 @@ export default function StudioUploadScreen() {
                   <View style={[styles.checkbox, copyrightDeclared && styles.checkboxChecked]}>
                     {copyrightDeclared ? <Text style={styles.checkmark}>✓</Text> : null}
                   </View>
-                  <Text style={styles.checkboxLabel}>
-                    I declare that I own or have permission to upload and publish this video.
-                  </Text>
+                  <Text style={styles.checkboxLabel}>{t('upload.copyrightDeclaration')}</Text>
                 </Pressable>
 
                 {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
@@ -940,12 +947,12 @@ export default function StudioUploadScreen() {
                 {stage === 'form' ? (
                   <View style={styles.actionBlock}>
                     <ActionButton
-                      title={isBusy ? 'Uploading…' : 'Upload & Verify Video'}
+                      title={isBusy ? t('upload.uploading') : t('upload.uploadAndVerify')}
                       onPress={() => void handleStartUpload()}
                       disabled={isBusy || !selectedFile || !title.trim() || !copyrightDeclared}
                     />
                     <ActionButton
-                      title={videoId ? 'Save Draft Metadata' : 'Save Draft Only'}
+                      title={videoId ? t('upload.saveDraftMetadata') : t('upload.saveDraftOnly')}
                       onPress={() => void handleSaveDraftOnly()}
                       disabled={isBusy || !title.trim() || !copyrightDeclared}
                       secondary
@@ -954,12 +961,12 @@ export default function StudioUploadScreen() {
                 ) : stage === 'ready-to-publish' ? (
                   <View style={styles.actionBlock}>
                     <ActionButton
-                      title={isBusy ? 'Publishing…' : 'Confirm & Publish Video'}
+                      title={isBusy ? t('common.publishing') : t('upload.confirmPublish')}
                       onPress={() => void handlePublish()}
                       disabled={isBusy || !title.trim() || !copyrightDeclared}
                     />
                     <ActionButton
-                      title="Save Metadata Changes"
+                      title={t('upload.saveMetadataChanges')}
                       onPress={() => void handleSaveDraftOnly()}
                       disabled={isBusy || !title.trim() || !copyrightDeclared}
                       secondary
@@ -968,12 +975,12 @@ export default function StudioUploadScreen() {
                 ) : (
                   <View style={styles.actionBlock}>
                     <ActionButton
-                      title={isBusy ? 'Saving…' : 'Save Changes'}
+                      title={isBusy ? t('common.saving') : t('upload.saveChanges')}
                       onPress={() => void handleSaveDraftOnly()}
                       disabled={isBusy || !title.trim()}
                     />
                     <ActionButton
-                      title="Return to Studio"
+                      title={t('upload.returnToStudio')}
                       onPress={() => router.replace('/studio')}
                       secondary
                     />

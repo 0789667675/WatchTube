@@ -45,7 +45,25 @@ export function useLocation() {
   }
   return { pathname, search, hash: typeof window === 'undefined' ? '' : window.location.hash, state, key: pathname + search };
 }
-export function useParams<T extends Record<string, string | undefined> = Record<string, string>>() { return useNextParams() as T; }
+// Next passes dynamic route segments percent-encoded; React Router decodes them
+// once. Match that contract so pages do not encode already-encoded values twice.
+function decodeParamValue(value: string): string {
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+export function decodeRouteParams(
+  params: Readonly<Record<string, string | string[] | undefined>>,
+): Record<string, string | string[] | undefined> {
+  return Object.fromEntries(Object.entries(params).map(([key, value]) => [
+    key,
+    Array.isArray(value)
+      ? value.map(decodeParamValue)
+      : typeof value === 'string' ? decodeParamValue(value) : value,
+  ]));
+}
+export function useParams<T extends Record<string, string | undefined> = Record<string, string>>() {
+  const params = useNextParams();
+  return useMemo(() => decodeRouteParams(params ?? {}) as T, [params]);
+}
 export function useSearchParams(): [URLSearchParams, (next: URLSearchParams | Record<string, string> | ((previous: URLSearchParams) => URLSearchParams), options?: NavigationOptions) => void] {
   const current = useNextSearchParams();
   const pathname = usePathname();

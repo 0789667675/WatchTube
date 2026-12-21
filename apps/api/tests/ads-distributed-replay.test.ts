@@ -29,6 +29,10 @@ const TEST_ADS_SECRET = 'test-distributed-ads-secret-key-32-chars-minimum';
 const TEST_JWT_SECRET = 'test-separate-jwt-auth-secret-key-32-chars-min';
 const VIDEO_ID = '11111111-1111-4111-8111-111111111111';
 const CHANNEL_ID = '22222222-2222-4222-8222-222222222222';
+const REDIS_HOST = process.env.REDIS_HOST || '127.0.0.1';
+const REDIS_PORT = parseInt(process.env.REDIS_PORT || '6379', 10);
+const REDIS_HOST_IS_LOOPBACK = new Set(['localhost', '127.0.0.1', '::1'])
+  .has(REDIS_HOST.replace(/^\[|\]$/g, '').toLowerCase());
 const activeServers: Server[] = [];
 
 function createTestDb(options: { failAdEventCreate?: boolean; wrongChannel?: boolean } = {}) {
@@ -127,8 +131,8 @@ async function startHttpApp(options: {
 
 async function connectLocalRedisIfAvailable(): Promise<IORedis | null> {
   const redis = new IORedis({
-    host: process.env.REDIS_HOST || '127.0.0.1',
-    port: parseInt(process.env.REDIS_PORT || '6379', 10),
+    host: REDIS_HOST,
+    port: REDIS_PORT,
     connectTimeout: 1200,
     maxRetriesPerRequest: 1,
     retryStrategy: () => null,
@@ -471,9 +475,13 @@ test('AdDecisionEngine handles provider timeout cleanly and fails open with NO_F
 });
 
 test('Real Redis distributed replay defense: multi-instance concurrent requests and process restart', async (t) => {
+  if (!REDIS_HOST_IS_LOOPBACK) {
+    t.skip('Distributed replay integration requires a loopback Redis host.');
+    return;
+  }
   const redisProbe = await connectLocalRedisIfAvailable();
   if (!redisProbe) {
-    t.skip('Local Redis server unavailable on 127.0.0.1:6379');
+    t.skip(`Local Redis server unavailable on ${REDIS_HOST}:${REDIS_PORT}`);
     return;
   }
 
@@ -481,8 +489,8 @@ test('Real Redis distributed replay defense: multi-instance concurrent requests 
   const { client: dbA, createdEvents: eventsA } = createTestDb();
   const { client: dbB, createdEvents: eventsB } = createTestDb();
 
-  const redisA = new IORedis({ host: '127.0.0.1', port: 6379, maxRetriesPerRequest: 1 });
-  const redisB = new IORedis({ host: '127.0.0.1', port: 6379, maxRetriesPerRequest: 1 });
+  const redisA = new IORedis({ host: REDIS_HOST, port: REDIS_PORT, maxRetriesPerRequest: 1 });
+  const redisB = new IORedis({ host: REDIS_HOST, port: REDIS_PORT, maxRetriesPerRequest: 1 });
 
   const storeA = new RedisAdTelemetryNonceStore(redisA, testPrefix);
   const storeB = new RedisAdTelemetryNonceStore(redisB, testPrefix);
@@ -538,7 +546,7 @@ test('Real Redis distributed replay defense: multi-instance concurrent requests 
     await redisA.quit();
     await redisB.quit();
 
-    const redisC = new IORedis({ host: '127.0.0.1', port: 6379, maxRetriesPerRequest: 1 });
+    const redisC = new IORedis({ host: REDIS_HOST, port: REDIS_PORT, maxRetriesPerRequest: 1 });
     const storeC = new RedisAdTelemetryNonceStore(redisC, testPrefix);
     const { client: dbC, createdEvents: eventsC } = createTestDb();
     const instanceC = await startHttpApp({ nonceStore: storeC, prismaClient: dbC });

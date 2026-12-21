@@ -92,6 +92,7 @@ export function ShortsContent({
   const [shortPlaybackErrorState, setShortPlaybackErrorState] = useState<{ key: string; message: string } | null>(null);
   const [shortPlaybackAttempt, setShortPlaybackAttempt] = useState(0);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [shortUnavailable, setShortUnavailable] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const videoElementRef = useRef<HTMLVideoElement>(null);
@@ -130,8 +131,14 @@ export function ShortsContent({
   useEffect(() => {
     hlsRef.current?.destroy();
     hlsRef.current = null;
+    setShortUnavailable(false);
 
-    if (!activePlaylistUrl) return;
+    if (!activePlaylistUrl) {
+      if (activeVideo) {
+        setShortUnavailable(true);
+      }
+      return;
+    }
     const video = videoElementRef.current;
     if (!video) return;
 
@@ -474,12 +481,31 @@ export function ShortsContent({
                   </div>
                 )}
               </>
-            ) : activeVideo.thumbnailUrl ? (
+            ) : activeVideo.thumbnailUrl && !shortUnavailable ? (
               <img
                 src={activeVideo.thumbnailUrl}
                 alt=""
                 className="h-full w-full object-cover"
               />
+            ) : shortUnavailable ? (
+              <div role="status" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center text-white">
+                <p className="text-sm">This Short is not available for playback.</p>
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShortPlaybackAttempt((c) => c + 1)}
+                    className="rounded-control bg-brand-action px-4 py-1.5 text-xs font-semibold text-brand-foreground"
+                  >
+                    Retry
+                  </button>
+                  <Link
+                    to={`/watch/${activeVideo.id}`}
+                    className="rounded-control border border-white/30 px-4 py-1.5 text-xs font-semibold hover:bg-white/10"
+                  >
+                    Open in Watch page
+                  </Link>
+                </div>
+              </div>
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-white/70">
                 Short Preview

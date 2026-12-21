@@ -23,6 +23,7 @@ export const MODERATOR_AUDIT_ACTIONS = {
   sessionsRevoked: 'MODERATOR_SESSIONS_REVOKED',
   revoked: 'MODERATOR_REVOKED',
   reportResolved: 'MODERATOR_REPORT_RESOLVED',
+  reportEscalated: 'MODERATOR_REPORT_ESCALATED',
 } as const;
 
 const INVITATION_LIFETIME_MS = 48 * 60 * 60 * 1000;
@@ -426,10 +427,11 @@ const prismaLifecycleRepository: ModeratorLifecycleRepository = {
     return result.count;
   },
   async revoke(userId, revokedAt) {
+    const replacementPasswordHash = await bcrypt.hash(crypto.randomBytes(32).toString('base64url'), 12);
     return prisma.$transaction(async (tx) => {
       const user = await tx.user.update({
         where: { id: userId },
-        data: { role: 'USER', status: 'GOOD_STANDING' },
+        data: { role: 'USER', status: 'GOOD_STANDING', passwordHash: replacementPasswordHash },
         select: { email: true },
       });
       await tx.moderatorProfile.update({
@@ -439,6 +441,14 @@ const prismaLifecycleRepository: ModeratorLifecycleRepository = {
       const sessions = await tx.authSession.updateMany({
         where: { userId, revokedAt: null },
         data: { revokedAt },
+      });
+      await tx.passwordResetToken.updateMany({
+        where: { userId, usedAt: null },
+        data: { usedAt: revokedAt },
+      });
+      await tx.emailVerificationToken.updateMany({
+        where: { userId, usedAt: null },
+        data: { usedAt: revokedAt },
       });
       const reports = await tx.report.updateMany({
         where: { assignedModeratorId: userId },

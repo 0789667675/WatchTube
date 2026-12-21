@@ -7,3 +7,8 @@ export * from './safety';
 export * from './service';
 export * from './discovery';
 export * from './analysis-contracts';
+export * from './local-assistant';
+export * from './moderation';
+export * from './openai-compatible';
+export * from './text-task-service';
+export * from './recommendation-ranking';

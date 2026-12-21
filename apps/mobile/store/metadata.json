@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "WatchTube",
+    "slug": "watchtube-mobile",
+    "version": "1.0.0",
+    "bundleIdentifier": "com.watchtube.viewer",
+    "androidPackage": "com.watchtube.viewer",
+    "primaryLocale": "en",
+    "supportedLocales": ["en", "rw"]
+  },
+  "listing": {
+    "en": {
+      "shortDescription": "Watch videos and Shorts, follow creators, and manage your channel.",
+      "fullDescription": "WatchTube brings public videos and Shorts together in a fast, dark-first viewer. Browse For You, Latest, Trending, and your subscriptions; search videos and creators; follow channels; join comment threads; and keep watching with adaptive HLS playback. Creators can open Studio to save drafts, upload a real video file, verify processing, and publish when ready. The interface is available in English and Kinyarwanda.",
+      "keywords": "video,shorts,creators,watch,channel,studio,watchtube,rwanda"
+    },
+    "rw": {
+      "shortDescription": "Reba videyo na Shorts, kurikira abakora videyo, kandi ugenzure umuyoboro wawe.",
+      "fullDescription": "WatchTube ikusanya videyo rusange na Shorts mu buryo bworoshye kandi bwirabura. Reba For You, Bishya, Birebwa cyane, n'ibyo wiyandikishije; shakisha videyo n'abakora videyo; kurikira imiyoboro; ganira mu bitekerezo; kandi ukomeze urebe ukoresheje HLS. Abakora videyo bashobora gufungura Studio kubika umushinga, kohereza dosiye nyayo ya videyo, kwemeza gutunganya, no gusohora igihe biteguye. Porogaramu iboneka mu Cyongereza no mu Kinyarwanda.",
+      "keywords": "videyo,shorts,abakora videyo,kureba,umuyoboro,studio,watchtube,Rwanda"
+    }
+  },
+  "classification": {
+    "appleCategory": "Entertainment",
+    "googleCategory": "Entertainment",
+    "contentRating": "pending-store-questionnaire",
+    "isMadeForKids": false
+  },
+  "support": {
+    "supportUrl": null,
+    "marketingUrl": null,
+    "privacyPolicyUrl": null,
+    "supportEmail": null
+  },
+  "assets": {
+    "icon": "assets/icon.png",
+    "adaptiveIcon": "assets/adaptive-icon.png",
+    "splash": "assets/splash-icon.png",
+    "screenshots": null
+  },
+  "submissionBlockers": [
+    "Owner-approved public support, marketing, and privacy-policy URLs",
+    "Owner-approved support email address",
+    "Physical-device screenshots for phone and tablet form factors",
+    "Content-rating questionnaire completion in App Store Connect and Google Play Console",
+    "Owner authorization for EAS credentials, signing, and store submission"
+  ]
+}

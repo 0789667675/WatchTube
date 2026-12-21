@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { HomePage } from './pages/HomePage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
@@ -24,9 +24,13 @@ import { CommentsPage } from './pages/studio/CommentsPage';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireAuth } from './auth/RequireAuth';
 import { ProfilePage } from './pages/ProfilePage';
+import { NotificationsPage } from './pages/NotificationsPage';
+import { AssistantPage } from './pages/studio/AssistantPage';
 import { PasswordResetPage } from './pages/auth/PasswordResetPage';
 import { EmailVerificationPage } from './pages/auth/EmailVerificationPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PwaInstallPrompt, PwaUpdatePrompt } from './components/pwa/PwaInstall';
+import { SupportCenterPage } from './pages/support/SupportCenterPage';
 
 function App() {
   return (
@@ -44,6 +48,11 @@ function App() {
             <Route path="channel/:handle" element={<ChannelPage />} />
             <Route path="watch/:id" element={<WatchPage />} />
             <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+            <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
+            {/* AI is available only inside Creator Studio. Public bookmarks are
+                redirected into the protected Studio experience, never shown here. */}
+            <Route path="assistant" element={<Navigate to="/studio/assistant" replace />} />
+            <Route path="support" element={<RequireAuth><SupportCenterPage channelId="" /></RequireAuth>} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 
@@ -61,12 +70,15 @@ function App() {
             <Route path="content" element={<ContentPage />} />
             <Route path="monetization" element={<MonetizationPage />} />
             <Route path="comments" element={<CommentsPage />} />
+            <Route path="assistant" element={<AssistantPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
           {ADMIN_ROUTES.FOUNDER_PORTAL && <Route path={ADMIN_ROUTES.FOUNDER_PORTAL} element={<FounderEntry />} />}
           {ADMIN_ROUTES.PARTNER_ADMIN_PORTAL && <Route path={ADMIN_ROUTES.PARTNER_ADMIN_PORTAL} element={<RequireAuth><PartnerAdminPortal /></RequireAuth>} />}
           {ADMIN_ROUTES.MODERATOR_PORTAL && <Route path={ADMIN_ROUTES.MODERATOR_PORTAL} element={<RequireAuth><ModeratorPortal /></RequireAuth>} />}
         </Routes>
+        <PwaInstallPrompt />
+        <PwaUpdatePrompt />
       </AuthProvider>
     </BrowserRouter>
   );

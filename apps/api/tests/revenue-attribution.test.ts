@@ -12,6 +12,10 @@ import {
   RecordedAdEventSnapshot,
   RevenueAttributionService,
   VideoAttributionContext,
+  WATCHTUBE_FIXED_ALLOCATION_POLICY,
+  WATCHTUBE_REGULAR_CREATOR_SHARE_BPS,
+  WATCHTUBE_SHORTS_CREATOR_POOL_BPS,
+  computeRevenueAllocation,
 } from '../src/services/advertising';
 import {
   InMemoryWalletLedgerRepository,
@@ -38,6 +42,44 @@ afterEach(async () => {
         })
     )
   );
+});
+
+test('owner-approved regular and Shorts revenue splits are fixed', () => {
+  const base = {
+    stage: 'VERIFIED_REVENUE' as const,
+    externalReportId: 'fixed-policy-report',
+    provider: 'ADSTERRA',
+    periodMonth: '2026-12',
+    videoId: VIDEO_STD,
+    channelId: CHANNEL_STD,
+    hasActiveEscrowHold: false,
+    verifiedStatus: 'VERIFIED' as const,
+    reportedGrossRevenueCents: 10000n,
+    providerFeeCents: 0n,
+    invalidTrafficDeductionCents: 0n,
+    verifiedNetRevenueCents: 10000n,
+    matchedTelemetryEventIds: [],
+    currency: 'RWF',
+  };
+
+  const regular = computeRevenueAllocation({
+    verified: { ...base, isShort: false },
+    policy: WATCHTUBE_FIXED_ALLOCATION_POLICY,
+    shortsRateBasisPoints: 3000,
+  });
+  assert.equal(WATCHTUBE_REGULAR_CREATOR_SHARE_BPS, 5000);
+  assert.equal(regular.creatorAttributableCents, 5000n);
+  assert.equal(regular.platformAttributableCents, 5000n);
+
+  const shorts = computeRevenueAllocation({
+    verified: { ...base, isShort: true, videoId: VIDEO_SHORT, channelId: CHANNEL_SHORT },
+    policy: WATCHTUBE_FIXED_ALLOCATION_POLICY,
+    shortsRateBasisPoints: 1000,
+  });
+  assert.equal(WATCHTUBE_SHORTS_CREATOR_POOL_BPS, 3000);
+  assert.equal(shorts.standardCreatorShareCents, 5000n);
+  assert.equal(shorts.creatorAttributableCents, 1500n);
+  assert.equal(shorts.platformAttributableCents, 8500n);
 });
 
 function createMockAttributionRepo(initialShortsRateBps = 3000) {
@@ -412,7 +454,7 @@ test('reconciles verified provider reports, preserves Shorts 30% prospective rul
   assert.equal(retryBatch.duplicateLineCount, 1);
   assert.equal((await ledger.getChannelBalance(CHANNEL_STD)).availableBalanceCents, 450n);
 
-  // Prospective Shorts rate change to 50.00% applies ONLY to future reports (historical 150n untouched)
+  // A prospective Shorts rate change is ignored: the owner-fixed 30% pool remains in force.
   setShortsRateBasisPoints(5000);
   const nextMonthBatch = await service.reconcileVerifiedReports({
     periodMonth: '2026-12',
@@ -432,12 +474,12 @@ test('reconciles verified provider reports, preserves Shorts 30% prospective rul
       },
     ],
   });
-  assert.equal(nextMonthBatch.appliedShortsRateBasisPoints, 5000);
-  assert.equal(nextMonthBatch.totalCreatorAttributableCents, 250n); // 50% of 500 = 250
-  assert.equal((await ledger.getChannelBalance(CHANNEL_SHORT)).availableBalanceCents, 400n); // 150 + 250
+  assert.equal(nextMonthBatch.appliedShortsRateBasisPoints, 3000);
+  assert.equal(nextMonthBatch.totalCreatorAttributableCents, 150n); // fixed 30% pool
+  assert.equal((await ledger.getChannelBalance(CHANNEL_SHORT)).availableBalanceCents, 300n); // 150 + 150
 });
 
-test('POST /reconcile strictly enforces SUPER_ADMIN ownership and fails with 501 when policy unconfigured', async () => {
+test('POST /reconcile strictly enforces SUPER_ADMIN ownership and fixed policy', async () => {
   const { repo } = createMockAttributionRepo(3000);
   const ledger = new WalletLedgerService(new InMemoryWalletLedgerRepository([CHANNEL_STD]));
   const attributionService = new RevenueAttributionService(repo, ledger, async () => {});
@@ -465,7 +507,7 @@ test('POST /reconcile strictly enforces SUPER_ADMIN ownership and fails with 501
     return `http://127.0.0.1:${addr.port}`;
   };
 
-  // Unconfigured policy -> 501 for SUPER_ADMIN, 403 for ordinary ADMIN
+  // Fixed policy is always applied; invalid payload still fails validation.
   const unconfiguredUrl = await makeServer(null);
   const adminDenied = await fetch(`${unconfiguredUrl}/api/v1/monetization/reconcile`, {
     method: 'POST',
@@ -479,7 +521,7 @@ test('POST /reconcile strictly enforces SUPER_ADMIN ownership and fails with 501
     headers: { 'content-type': 'application/json', 'x-test-role': 'SUPER_ADMIN' },
     body: JSON.stringify({ periodMonth: '2026-11', reports: [{}] }),
   });
-  assert.equal(owner501.status, 501);
+  assert.equal(owner501.status, 400);
 
   // Configured policy -> SUPER_ADMIN succeeds, ordinary ADMIN still 403
   const configuredUrl = await makeServer({ creatorShareBasisPoints: 5000 });

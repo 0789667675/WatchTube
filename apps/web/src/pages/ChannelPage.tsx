@@ -33,6 +33,7 @@ interface ChannelResult {
 interface SubscriptionResult {
   channelId: string;
   state: SubscriptionState;
+  requestNumber: number;
 }
 
 function safeChannelImageUrl(value: string | null | undefined): string | null {
@@ -64,6 +65,7 @@ function ChannelPageContent({ handle }: { handle: string }) {
   const isLoading = !channelResultIsCurrent;
   const error = channelResultIsCurrent ? channelResult.error ?? null : null;
   const [subscriptionResult, setSubscriptionResult] = useState<SubscriptionResult>();
+  const [subscriptionRequestNumber, setSubscriptionRequestNumber] = useState(0);
   const [failedImageUrls, setFailedImageUrls] = useState<Set<string>>(() => new Set());
   const subscriptionState = channel && subscriptionResult?.channelId === channel.id
     ? subscriptionResult.state
@@ -105,17 +107,18 @@ function ChannelPageContent({ handle }: { handle: string }) {
       .then(({ data }) => setSubscriptionResult({
         channelId,
         state: data.isSubscribed ? 'subscribed' : 'not-subscribed',
+        requestNumber: subscriptionRequestNumber,
       }))
       .catch((requestError: unknown) => {
         if (controller.signal.aborted) return;
         if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
-          setSubscriptionResult({ channelId, state: 'signed-out' });
+          setSubscriptionResult({ channelId, state: 'signed-out', requestNumber: subscriptionRequestNumber });
         } else {
-          setSubscriptionResult({ channelId, state: 'unavailable' });
+          setSubscriptionResult({ channelId, state: 'unavailable', requestNumber: subscriptionRequestNumber });
         }
       });
     return () => controller.abort();
-  }, [channel?.id]);
+  }, [channel?.id, subscriptionRequestNumber]);
 
   const toggleSubscription = async () => {
     if (
@@ -131,6 +134,7 @@ function ChannelPageContent({ handle }: { handle: string }) {
       setSubscriptionResult({
         channelId: channel.id,
         state: data.isSubscribed ? 'subscribed' : 'not-subscribed',
+        requestNumber: subscriptionRequestNumber,
       });
       setChannelResult((current) => current?.handle === handle && current.channel
         ? {
@@ -146,7 +150,7 @@ function ChannelPageContent({ handle }: { handle: string }) {
         : current);
     } catch (requestError) {
       if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
-        setSubscriptionResult({ channelId: channel.id, state: 'signed-out' });
+        setSubscriptionResult({ channelId: channel.id, state: 'signed-out', requestNumber: subscriptionRequestNumber });
       } else {
         setSubscriptionError(getApiErrorMessage(requestError, 'Your subscription could not be updated.'));
       }
@@ -219,12 +223,22 @@ function ChannelPageContent({ handle }: { handle: string }) {
                   <SignInLink className="inline-flex justify-center rounded-full bg-brand-action px-5 py-2.5 font-semibold text-brand-foreground hover:bg-brand-action-hover">
                     Sign in to subscribe
                   </SignInLink>
+                ) : subscriptionState === 'unavailable' ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-text-muted">Subscription status unavailable.</span>
+                    <button
+                      type="button"
+                      onClick={() => setSubscriptionRequestNumber((n) => n + 1)}
+                      className="min-h-11 rounded-control border border-border px-4 py-2 text-sm font-semibold hover:bg-surface-hover"
+                    >
+                      Retry
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
                     disabled={
                       subscriptionState === 'loading' ||
-                      subscriptionState === 'unavailable' ||
                       isUpdatingSubscription
                     }
                     onClick={toggleSubscription}
@@ -248,9 +262,6 @@ function ChannelPageContent({ handle }: { handle: string }) {
               </div>
             </div>
             {subscriptionError && <p role="alert" className="px-5 pb-4 text-sm text-status-warning sm:px-7">{subscriptionError}</p>}
-            {subscriptionState === 'unavailable' && (
-              <p role="status" className="px-5 pb-4 text-sm text-text-muted sm:px-7">Subscription status is unavailable right now.</p>
-            )}
           </header>
 
           <ReportModal

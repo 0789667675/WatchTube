@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack --hostname 127.0.0.1",
-    "build": "next build --webpack",
-    "start": "next start --hostname 127.0.0.1",
+    "dev": "node scripts/sync-styles.cjs && node scripts/with-root-env.cjs --local dev --webpack --hostname 127.0.0.1",
+    "dev:hosted": "node scripts/sync-styles.cjs && node scripts/with-root-env.cjs dev --webpack --hostname 127.0.0.1",
+    "build": "node scripts/sync-styles.cjs && node scripts/with-root-env.cjs build --webpack",
+    "start": "node scripts/with-root-env.cjs start --hostname 127.0.0.1",
+    "styles:check": "node scripts/sync-styles.cjs --check",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint app components lib server tests",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts"

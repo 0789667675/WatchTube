@@ -2,7 +2,7 @@ import express, { Request, RequestHandler, Response } from 'express';
 import { z } from 'zod';
 import { db as prisma, type Prisma } from '@watchtube/database';
 import { authenticate, AuthRequest } from '../middleware/auth';
-import { publicRepliesWhere, publicTopLevelCommentsWhere, publicVideoSelect, publicVideoWhere } from '../security/publicContent';
+import { publicDiscoveryVideoWhere, publicRepliesWhere, publicTopLevelCommentsWhere, publicVideoSelect, publicVideoWhere } from '../security/publicContent';
 import { sendDatabaseErrorResponse } from '../config/databaseErrors';
 
 const uuidSchema = z.string().uuid();
@@ -28,6 +28,14 @@ export interface InteractionRepository {
   listReplies(parentId: string): Promise<Array<Record<string, unknown>>>;
   findTopLevelComment(parentId: string, videoId: string): Promise<{ id: string } | null>;
   createComment(input: { videoId: string; userId: string; content: string; parentId?: string | null }): Promise<Record<string, unknown>>;
+  setNotInterested(userId: string, videoId: string): Promise<{ isLiked: boolean; isDisliked: boolean }>;
+  hideVideo(userId: string, videoId: string): Promise<void>;
+  unhideVideo(userId: string, videoId: string): Promise<void>;
+  listHiddenVideos(userId: string, page: number, limit: number): Promise<{
+    videos: unknown[];
+    total: number;
+  }>;
+  createVideoReport(reporterId: string, videoId: string): Promise<{ id: string }>;
 }
 
 function isUniqueConstraintError(error: unknown): boolean {
@@ -151,6 +159,71 @@ const defaultInteractionRepository: InteractionRepository = {
         user: { select: { channels: { select: { avatarUrl: true, handle: true, name: true } } } },
         _count: { select: { replies: true } },
       },
+    }),
+  setNotInterested: async (userId, videoId) => {
+    try {
+      await prisma.videoLike.create({ data: { userId, videoId, isDislike: true } });
+    } catch (error) {
+      if (!isUniqueConstraintError(error)) throw error;
+      await prisma.videoLike.update({
+        where: { userId_videoId: { userId, videoId } },
+        data: { isDislike: true },
+      });
+    }
+    return { isLiked: false, isDisliked: true };
+  },
+  hideVideo: async (userId, videoId) => {
+    await prisma.viewerHiddenVideo.upsert({
+      where: { userId_videoId: { userId, videoId } },
+      create: { userId, videoId },
+      update: {},
+    });
+  },
+  unhideVideo: async (userId, videoId) => {
+    await prisma.viewerHiddenVideo.deleteMany({
+      where: { userId, videoId },
+    });
+  },
+  listHiddenVideos: async (userId, page, limit) => {
+    const skip = (page - 1) * limit;
+    const [rows, total] = await Promise.all([
+      prisma.viewerHiddenVideo.findMany({
+        where: { userId },
+        skip,
+        take: limit,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        select: { videoId: true },
+      }),
+      prisma.viewerHiddenVideo.count({ where: { userId } }),
+    ]);
+    if (rows.length === 0) return { videos: [], total };
+    const publicRows = await prisma.video.findMany({
+      where: {
+        id: { in: rows.map((row) => row.videoId) },
+        ...publicDiscoveryVideoWhere,
+      },
+      select: publicVideoSelect,
+    });
+    const byId = new Map(publicRows.map((row) => [row.id, row]));
+    return {
+      videos: rows.flatMap((row) => {
+        const video = byId.get(row.videoId);
+        return video ? [video] : [];
+      }),
+      total,
+    };
+  },
+  createVideoReport: (reporterId, videoId) =>
+    prisma.report.create({
+      data: {
+        reporterId,
+        targetType: 'VIDEO',
+        targetId: videoId,
+        reason: 'OTHER',
+        details: 'Reported from the video card menu.',
+        status: 'OPEN',
+      },
+      select: { id: true },
     }),
 };
 
@@ -306,6 +379,88 @@ export function createInteractionRouter(
         return;
       }
       sendDatabaseErrorResponse(res, error, 'Not interested feedback is temporarily unavailable.');
+    }
+  });
+
+  router.post('/videos/:id/feedback', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const parsedId = uuidSchema.safeParse(req.params.id);
+      if (!parsedId.success) {
+        res.status(400).json({ error: 'Invalid video identifier' });
+        return;
+      }
+      const { action } = z.object({ action: z.enum(['not_interested', 'hide', 'unhide', 'report']) }).strict().parse(req.body);
+      const videoId = parsedId.data;
+      const userId = req.user!.id;
+      const video = await repository.findPublicVideo(videoId);
+      if (!video) return res.status(404).json({ error: 'Video not found or not available' });
+
+      if (action === 'not_interested') {
+        const updated = await repository.setNotInterested(userId, videoId);
+        res.status(200).json({ success: true, action, isNotInterested: updated.isDisliked });
+        return;
+      }
+      if (action === 'hide') {
+        await repository.hideVideo(userId, videoId);
+        res.status(200).json({ success: true, action, hidden: true });
+        return;
+      }
+      if (action === 'unhide') {
+        await repository.unhideVideo(userId, videoId);
+        res.status(200).json({ success: true, action, hidden: false });
+        return;
+      }
+      const report = await repository.createVideoReport(userId, videoId);
+      res.status(201).json({ success: true, action, reportId: report.id });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: 'Invalid feedback action' });
+        return;
+      }
+      sendDatabaseErrorResponse(res, error, 'Video feedback is temporarily unavailable.');
+    }
+  });
+
+  router.delete('/videos/:id/hidden', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+    try {
+      const parsedId = uuidSchema.safeParse(req.params.id);
+      if (!parsedId.success) {
+        res.status(400).json({ error: 'Invalid video identifier' });
+        return;
+      }
+      await repository.unhideVideo(req.user!.id, parsedId.data);
+      res.status(200).json({ success: true, hidden: false });
+    } catch (error) {
+      sendDatabaseErrorResponse(res, error, 'Hidden video preference could not be removed.');
+    }
+  });
+
+  router.get('/videos/hidden', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+    const parsed = z.object({
+      page: z.coerce.number().int().min(1).max(1000).default(1),
+      limit: z.coerce.number().int().min(1).max(50).default(12),
+    }).safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid pagination parameters' });
+      return;
+    }
+    try {
+      const result = await repository.listHiddenVideos(
+        req.user!.id,
+        parsed.data.page,
+        parsed.data.limit,
+      );
+      res.status(200).json({
+        videos: result.videos,
+        pagination: {
+          page: parsed.data.page,
+          limit: parsed.data.limit,
+          total: result.total,
+          hasMore: parsed.data.page * parsed.data.limit < result.total,
+        },
+      });
+    } catch (error) {
+      sendDatabaseErrorResponse(res, error, 'Hidden videos are temporarily unavailable.');
     }
   });
 

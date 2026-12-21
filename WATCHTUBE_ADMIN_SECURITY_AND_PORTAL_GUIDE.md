@@ -9,6 +9,9 @@
 
 ---
 
+## SUPER ADMIN PORTAL ENTRY (credentials are never stored in this repository)
+
+Founder sign-in details are provisioned out-of-band and held only in the approved secret manager. Never commit founder email, password, session tokens, recovery codes, or portal paths to this repository or any shared document.
 ## TABLE OF CONTENTS
 
 1. [Executive Overview and Architecture Summary](#1-executive-overview-and-architecture-summary)
@@ -108,7 +111,7 @@ WatchTube's administrative architecture enforces a hardened, role-segregated ope
 ### Key Architectural Pillars
 
 1. **Strict Server-Side Financial Isolation:** No confidential financial data (creator earnings, wallet balances, provider settlement terms, gross revenue attributions, or payment disbursement mechanisms) is ever queried, computed, or returned by endpoints accessible to ordinary administrators (`ADMIN`) or moderators (`MODERATOR`).
-2. **Non-Obvious Obfuscated Entry Endpoints:** Administration consoles are decouple from predictable paths (such as `/admin`). Portals are mounted at cryptographically distinct, environment-configurable slugs (`[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]`, `/staff-operations-3841`, `/ops-review-5192`), preventing opportunistic scanner reconnaissance.
+2. **Non-Obvious Obfuscated Entry Endpoints:** Administration consoles are decouple from predictable paths (such as `/admin`). Portals are mounted at cryptographically distinct, environment-configurable slugs (`[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]`, `<ADMIN_PORTAL_PATH_FROM_ENV>`, `<MODERATOR_PORTAL_PATH_FROM_ENV>`), preventing opportunistic scanner reconnaissance.
 3. **Dual-Partner Shared Creator Support:** Rather than splintering the two trusted partner administrators into isolated, rigid departmental silos (which causes support bottlenecks and handoff delays), both `ADMIN` partners possess symmetric operational permissions to investigate creator channels, verify uploads, assess WTP applications, and resolve community disputes.
 4. **Denial-by-Default Authorization:** Every API endpoint verifies authentication, active account status (rejecting suspended or inactive staff), explicit role requirements, and granular capability permissions prior to executing any business logic.
 
@@ -182,8 +185,8 @@ WatchTube enforces non-obvious, environment-configured administrative route path
 ```typescript
 // Centralized Route Configuration Architecture
 export const FOUNDER_PORTAL_PATH = process.env.VITE_FOUNDER_PORTAL_PATH || '[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]';
-export const ADMIN_PORTAL_PATH = process.env.VITE_ADMIN_PORTAL_PATH || '/staff-operations-3841';
-export const MODERATOR_PORTAL_PATH = process.env.VITE_MODERATOR_PORTAL_PATH || '/ops-review-5192';
+export const ADMIN_PORTAL_PATH = process.env.VITE_ADMIN_PORTAL_PATH || '<ADMIN_PORTAL_PATH_FROM_ENV>';
+export const MODERATOR_PORTAL_PATH = process.env.VITE_MODERATOR_PORTAL_PATH || '<MODERATOR_PORTAL_PATH_FROM_ENV>';
 export const GENERIC_ADMIN_PATH = '/admin'; // Redirects through defensive gate
 ```
 
@@ -222,8 +225,8 @@ In the event that an administrative entry path is disclosed or subjected to targ
 1. Update environment variables in production configuration (`.env` or secret manager):
    ```bash
    FOUNDER_PORTAL_PATH=[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]
-   ADMIN_PORTAL_PATH=/staff-operations-4412
-   MODERATOR_PORTAL_PATH=/ops-review-8831
+   ADMIN_PORTAL_PATH=<ADMIN_PORTAL_PATH_FROM_ENV>
+   MODERATOR_PORTAL_PATH=<MODERATOR_PORTAL_PATH_FROM_ENV>
    ```
 2. Re-deploy API and Web applications (`pnpm build`).
 3. Inform the two trusted partner administrators through secure, out-of-band channels of the updated operations URL.
@@ -453,8 +456,8 @@ The Founder will activate the moderator tier only when the platform reaches one 
 ### 9.4 Future Moderator Onboarding Checklist
 When scale triggers are met and moderators are hired:
 - [ ] Create moderator account with explicit `role: MODERATOR`.
-- [ ] Provide access URL: `MODERATOR_PORTAL_PATH` (`/ops-review-5192`).
-- [ ] Verify moderator cannot access `/staff-operations-3841` or `[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]` (returns 403).
+- [ ] Provide access URL: `MODERATOR_PORTAL_PATH` (`<MODERATOR_PORTAL_PATH_FROM_ENV>`).
+- [ ] Verify moderator cannot access `<ADMIN_PORTAL_PATH_FROM_ENV>` or `[PRIVATE_STAFF_PATH_FROM_SECURE_CONFIGURATION]` (returns 403).
 - [ ] Complete Community Guidelines training and flag review calibration.
 - [ ] Monitor first 50 moderation decisions via Founder Audit Log.
 
@@ -533,7 +536,7 @@ The staff administration and portal security architecture is validated by end-to
    - Partner clicks invitation link (`/auth/accept-invitation?token=...`).
    - Partner configures their legal name and a high-entropy password (minimum 12 characters with upper, lower, digit, and symbol).
 5. **Operational Verification:**
-   - Partner navigates to `/staff-operations-3841`.
+   - Partner navigates to `<ADMIN_PORTAL_PATH_FROM_ENV>`.
    - Partner verifies their assigned position is reflected in the top navigation bar.
    - Partner executes test creator operational lookup to confirm proper permission binding.
 

@@ -5,11 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { mobileAuthApi } from '@/auth/mobileAuthApi';
 import { getApiErrorMessage } from '@/api/client';
 import { ActionButton } from '@/components/ViewerStates';
+import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
 export default function VerifyEmailScreen() {
   const params = useLocalSearchParams<{ token?: string | string[] }>();
   const router = useRouter();
+  const { t } = useI18n();
   const rawToken = Array.isArray(params.token) ? params.token[0] : params.token;
   const token = rawToken?.trim() ?? '';
   const [message, setMessage] = useState('');
@@ -22,9 +24,9 @@ export default function VerifyEmailScreen() {
     setMessage('');
     try {
       await mobileAuthApi.confirmEmailVerification(token);
-      setMessage('Email verified.');
+      setMessage(t('auth.verified'));
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError, 'Email verification could not be completed.'));
+      setError(getApiErrorMessage(requestError, t('auth.verificationFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -33,19 +35,23 @@ export default function VerifyEmailScreen() {
   return (
     <SafeAreaView style={styles.fill}>
       <View style={styles.content}>
-        <Text style={styles.heading}>Verify your email</Text>
+        <Text style={styles.heading}>{t('auth.verifyHeading')}</Text>
         {token ? (
           <ActionButton
-            title={submitting ? 'Verifying…' : 'Verify email'}
+            title={submitting ? t('auth.verifying') : t('auth.verifyEmail')}
             onPress={() => void verify()}
             disabled={submitting || Boolean(message)}
           />
         ) : (
-          <Text accessibilityRole="alert" style={styles.error}>This verification link is missing its token.</Text>
+          <Text accessibilityRole="alert" style={styles.error}>{t('auth.missingToken')}</Text>
         )}
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
         {message ? <Text accessibilityRole="status" style={styles.muted}>{message}</Text> : null}
-        <ActionButton title="Back to account" onPress={() => router.replace('/(tabs)/account')} secondary />
+        <ActionButton
+          title={t('auth.backToAccount')}
+          onPress={() => router.replace('/(tabs)/account')}
+          secondary
+        />
       </View>
     </SafeAreaView>
   );

@@ -138,8 +138,11 @@ export function getUploadTransferErrorMessage(error: unknown): string | null {
   const status = typeof response === 'object' && response !== null && 'status' in response
     ? response.status
     : undefined;
-  if (status === 401 || status === 403) {
-    return 'Cloud storage rejected the upload. Check R2 credentials, bucket permissions, and CORS, then retry.';
+  if (status === 401) {
+    return 'R2 rejected the upload credentials (HTTP 401). Check the configured R2 access key, then retry.';
+  }
+  if (status === 403) {
+    return 'R2 denied the upload (HTTP 403). The configured key needs write permission on the raw uploads bucket.';
   }
   if (status === 429) {
     return 'Cloud storage is temporarily throttling uploads. Wait briefly, then retry.';
@@ -147,8 +150,11 @@ export function getUploadTransferErrorMessage(error: unknown): string | null {
   if (typeof status === 'number' && status >= 500) {
     return 'Cloud storage is temporarily unavailable. Retry in a moment.';
   }
+  if (code === 'ECONNABORTED' || code === 'ETIMEDOUT') {
+    return 'The upload request timed out before a response arrived. Check the connection and retry.';
+  }
   if (code === 'ERR_NETWORK') {
-    return 'The cloud storage upload endpoint could not be reached. Check network connectivity and R2 CORS settings, then retry.';
+    return 'The browser could not read a response from R2. This can mean an R2 CORS rejection or a network interruption; check CORS and connectivity, and confirm the key has write permission.';
   }
   return null;
 }
