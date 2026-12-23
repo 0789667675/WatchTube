@@ -20,6 +20,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ViewerComment, ViewerVideo } from '@watchtube/types';
 import { useAuthSession } from '@/auth/AuthProvider';
 import { apiGet, apiPost, getApiErrorMessage, isUnauthorizedError } from '@/api/client';
+import { createHeartbeatSessionId } from '@/api/telemetry';
 import {
   appendUniqueComments,
   getPlayableVariants,
@@ -91,13 +92,15 @@ function NativePlayer({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(player.muted);
   const [isPlaying, setIsPlaying] = useState(player.playing);
-  const heartbeatSessionId = useRef(
-    `mobile-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-  );
+  const heartbeatSessionId = useRef<string | null>(null);
   const durationWatchedRef = useRef(0);
 
   useEffect(() => {
     if (!isFocused || !appIsActive) return;
+    if (!heartbeatSessionId.current) {
+      heartbeatSessionId.current = createHeartbeatSessionId(Date.now(), Math.random());
+    }
+    const sessionId = heartbeatSessionId.current;
     const sendHeartbeat = () => {
       const currentPosition = Number.isFinite(player.currentTime) && player.currentTime > 0
         ? player.currentTime
@@ -106,7 +109,7 @@ function NativePlayer({
       const duration = Number.isFinite(player.duration) ? player.duration : 0;
       void apiPost('/analytics/telemetry', {
         videoId,
-        sessionId: heartbeatSessionId.current,
+        sessionId,
         currentPosition,
         durationWatched: durationWatchedRef.current,
         completed: duration > 0 && currentPosition >= duration,

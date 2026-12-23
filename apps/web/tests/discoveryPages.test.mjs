@@ -249,6 +249,34 @@ test('discovery result views render API-error retry and honest empty states', as
     assert.match(forYouError, /For You/);
     assert.match(forYouError, /Recommendations are unavailable/);
     assert.match(forYouError, /Try again/);
+
+    const forYouAiFallback = render(createElement(ForYouContent, {
+      page: 1,
+      videos: [],
+      hasMore: false,
+      strategy: 'personalized',
+      aiRerank: { status: 'fallback', reason: 'provider_not_configured' },
+      error: null,
+      isLoading: false,
+      onRetry() {},
+      onPageChange() {},
+    }));
+    assert.match(forYouAiFallback, /Showing standard recommendations/);
+    assert.doesNotMatch(forYouAiFallback, /provider_not_configured|AI re-ranking unavailable/);
+
+    const forYouAiApplied = render(createElement(ForYouContent, {
+      page: 1,
+      videos: [],
+      hasMore: false,
+      strategy: 'personalized',
+      aiRerank: { status: 'applied' },
+      error: null,
+      isLoading: false,
+      onRetry() {},
+      onPageChange() {},
+    }));
+    assert.match(forYouAiApplied, /AI-assisted recommendations are on/);
+    assert.doesNotMatch(forYouAiApplied, /re-ranked your personalized public-video candidates/);
   } finally {
     await vite.close();
   }

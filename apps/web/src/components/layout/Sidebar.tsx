@@ -1,7 +1,6 @@
-import { Home, TrendingUp, Video, Upload, Clapperboard, UserRound, Shield, Sparkles, Bell } from 'lucide-react';
+import { Home, TrendingUp, Video, Upload, Clapperboard, Shield, Sparkles, Bell } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { ChannelAvatar } from '../account/ChannelAvatar';
 import { ADMIN_ROUTES } from '../../config/adminRoutes';
 
 interface SidebarProps {
@@ -45,25 +44,6 @@ export function Sidebar({ onNavigate, autoFocusFirst = false }: SidebarProps) {
       </div>
 
       <div className="my-5 border-t border-divider" />
-      <p className="px-4 pb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Your space</p>
-      <NavLink
-        to="/profile"
-        onClick={onNavigate}
-        className={({ isActive }: { isActive: boolean }) =>
-          `mb-1 flex min-h-11 items-center gap-4 rounded-control px-4 py-3 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-            isActive ? 'bg-surface-subtle text-brand-dark' : 'text-text-primary hover:bg-surface-hover'
-          }`
-        }
-      >
-        {state.status === 'authenticated' ? (
-          <ChannelAvatar channel={state.user.channels.find((channel) => channel.avatarUrl)} />
-        ) : (
-          <UserRound className="h-5 w-5 shrink-0" />
-        )}
-        <span className="min-w-0 truncate">
-          {state.status === 'authenticated' ? state.user.email : 'Profile'}
-        </span>
-      </NavLink>
       {state.status === 'authenticated' && (
         <NavLink
           to="/notifications"

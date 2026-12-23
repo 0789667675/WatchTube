@@ -39,6 +39,7 @@ import {
   RevenueAttributionService,
   VerifiedRevenueRecord,
   AttributionPolicyError,
+  WATCHTUBE_FIXED_ALLOCATION_POLICY,
 } from '../src/services/advertising/revenueAttribution';
 import {
   FinancialReconciliationService,
@@ -364,9 +365,7 @@ describe('WatchTube Phase 6C: Multi-Currency Financial Architecture and Ledger C
   // 6. Revenue Attribution and Conservation in Each Currency
   // =========================================================================
   describe('6. Revenue Attribution and Conservation in Each Currency', () => {
-    const standardPolicy: RevenueAllocationPolicy = {
-      creatorShareBasisPoints: 5500, // 55%
-    };
+    const standardPolicy: RevenueAllocationPolicy = WATCHTUBE_FIXED_ALLOCATION_POLICY;
 
     it('conserves revenue allocation exactly in USD minor units (cents)', () => {
       const verifiedUsd: VerifiedRevenueRecord = {
@@ -395,10 +394,10 @@ describe('WatchTube Phase 6C: Multi-Currency Financial Architecture and Ledger C
 
       assert.strictEqual(allocation.currency, 'USD');
       assert.strictEqual(allocation.verifiedNetRevenueCents, 8000n);
-      // 55% of 8000 = 4400 cents ($44.00)
-      assert.strictEqual(allocation.creatorAttributableCents, 4400n);
-      // 45% of 8000 = 3600 cents ($36.00)
-      assert.strictEqual(allocation.platformAttributableCents, 3600n);
+      // 50% of 8000 = 4000 cents ($40.00)
+      assert.strictEqual(allocation.creatorAttributableCents, 4000n);
+      // 50% of 8000 = 4000 cents ($40.00)
+      assert.strictEqual(allocation.platformAttributableCents, 4000n);
       assert.strictEqual(allocation.escrowWithheldCents, 0n);
 
       // STRICT CONSERVATION INVARIANT
@@ -436,10 +435,10 @@ describe('WatchTube Phase 6C: Multi-Currency Financial Architecture and Ledger C
 
       assert.strictEqual(allocation.currency, 'RWF');
       assert.strictEqual(allocation.verifiedNetRevenueCents, 850000n);
-      // 55% of 850,000 = 467,500 RWF
-      assert.strictEqual(allocation.creatorAttributableCents, 467500n);
-      // 45% of 850,000 = 382,500 RWF
-      assert.strictEqual(allocation.platformAttributableCents, 382500n);
+      // 50% of 850,000 = 425,000 RWF
+      assert.strictEqual(allocation.creatorAttributableCents, 425000n);
+      // 50% of 850,000 = 425,000 RWF
+      assert.strictEqual(allocation.platformAttributableCents, 425000n);
       assert.strictEqual(allocation.escrowWithheldCents, 0n);
 
       // STRICT CONSERVATION INVARIANT
@@ -476,8 +475,8 @@ describe('WatchTube Phase 6C: Multi-Currency Financial Architecture and Ledger C
       });
 
       assert.strictEqual(allocation.creatorAttributableCents, 0n);
-      assert.strictEqual(allocation.escrowWithheldCents, 2475n); // 55% held in escrow
-      assert.strictEqual(allocation.platformAttributableCents, 2025n); // 45% platform
+      assert.strictEqual(allocation.escrowWithheldCents, 2250n); // 50% held in escrow
+      assert.strictEqual(allocation.platformAttributableCents, 2250n); // 50% platform
 
       // Conservation invariant must hold
       assert.strictEqual(
@@ -485,6 +484,39 @@ describe('WatchTube Phase 6C: Multi-Currency Financial Architecture and Ledger C
           allocation.platformAttributableCents +
           allocation.escrowWithheldCents,
         4500n
+      );
+    });
+
+    it('rejects non-approved creator share policies instead of applying custom splits', () => {
+      const verifiedUsd: VerifiedRevenueRecord = {
+        stage: 'VERIFIED_REVENUE',
+        verifiedStatus: 'VERIFIED',
+        matchedTelemetryEventIds: ['evt-fixed-policy'],
+        externalReportId: 'rep-fixed-policy',
+        videoId: TEST_VIDEO_ID,
+        channelId: TEST_CHANNEL_ID,
+        provider: 'GOOGLE_AD_MANAGER',
+        periodMonth: '2026-03',
+        reportedGrossRevenueCents: 10000n,
+        providerFeeCents: 0n,
+        invalidTrafficDeductionCents: 0n,
+        verifiedNetRevenueCents: 10000n,
+        currency: 'USD',
+        isShort: false,
+        hasActiveEscrowHold: false,
+      };
+
+      assert.throws(
+        () =>
+          computeRevenueAllocation({
+            verified: verifiedUsd,
+            policy: { creatorShareBasisPoints: 5500 },
+            shortsRateBasisPoints: 3000,
+          }),
+        (err: unknown) =>
+          err instanceof AttributionPolicyError
+          && err.code === 'FIXED_REVENUE_POLICY_REQUIRED'
+          && err.statusCode === 501
       );
     });
   });

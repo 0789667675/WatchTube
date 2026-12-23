@@ -66,6 +66,10 @@ export function StudioLayout() {
     addChannel,
     updateChannel,
   };
+  const hasCreatorChannel = state.user.channels.length > 0;
+  const visibleNavigation = hasCreatorChannel
+    ? navigation
+    : navigation.filter(({ to }) => ['/studio/content', '/studio/settings', '/support'].includes(to));
 
   return (
     <div className="min-h-screen bg-canvas-light text-text-primary dark:bg-canvas-obsidian lg:flex lg:h-screen lg:overflow-hidden">
@@ -85,7 +89,7 @@ export function StudioLayout() {
           </p>
         </div>
         <nav aria-label="Studio navigation" className="flex-1 space-y-1 overflow-y-auto p-4">
-          {navigation.map(({ to, label, icon: Icon, end }) => (
+          {visibleNavigation.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -117,18 +121,20 @@ export function StudioLayout() {
           <div className="flex items-center gap-2 sm:gap-4">
             <ThemeToggle />
             <AccountControls />
-            <Link
-              to="/studio/content?upload=video"
-              className="hidden rounded-control bg-brand-action px-3 py-2 text-sm font-semibold text-brand-foreground transition hover:bg-brand-action-hover sm:inline-flex sm:px-4"
-            >
-              Upload video
-            </Link>
+            {hasCreatorChannel && (
+              <Link
+                to="/studio/content?upload=video"
+                className="hidden rounded-control bg-brand-action px-3 py-2 text-sm font-semibold text-brand-foreground transition hover:bg-brand-action-hover sm:inline-flex sm:px-4"
+              >
+                Upload video
+              </Link>
+            )}
           </div>
         </header>
 
         <nav aria-label="Mobile Studio navigation" className="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface-light px-2 py-2 dark:bg-surface-dark lg:hidden">
-          <Link to="/studio/content?upload=video" className="flex shrink-0 items-center rounded-control bg-brand-action px-3 py-2 text-sm font-semibold text-brand-foreground sm:hidden">Upload video</Link>
-          {navigation.map(({ to, label, icon: Icon, end }) => (
+          {hasCreatorChannel && <Link to="/studio/content?upload=video" className="flex shrink-0 items-center rounded-control bg-brand-action px-3 py-2 text-sm font-semibold text-brand-foreground sm:hidden">Upload video</Link>}
+          {visibleNavigation.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}

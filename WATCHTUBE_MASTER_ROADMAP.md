@@ -7,6 +7,44 @@
 **Checklist:** [WATCHTUBE_MASTER_COMPLETION_CHECKLIST.md](./WATCHTUBE_MASTER_COMPLETION_CHECKLIST.md)  
 **Execution History:** [WATCHTUBE_PROGRESS.md](./WATCHTUBE_PROGRESS.md)
 
+## Product-Readiness Batch Verification & E2E Path Fixes - December 22, 2026
+
+Local continuation on Node v22.24.0, loopback `watchtube_dev` PostgreSQL, and portable Redis 5.0.14.1 on `127.0.0.1:6380` (existing Redis 3.0.504 on `6379` untouched). No `.env`, Cloudflare/R2 setting or credential, hosted/Neon migration, deployment, commit, push, reset, or clean was performed. This is the latest status for the current working tree and supersedes the fixed-policy section below; all pre-existing product-readiness and external E2E edits were preserved.
+
+| Workstream | Status | Evidence |
+| --- | --- | --- |
+| Public content eligibility | `IMPLEMENTED_VERIFIED` | Public video/Short lookup, comments/replies, discovery/trending, and Shorts require published playable eligible content; `public-content-access.test.ts` 5/5 top-level tests pass (nested-test defect fixed). |
+| Studio AI channel gate | `IMPLEMENTED_VERIFIED` | `requireCreatorChannel` applies to chat/history/delete/creator-assistant for all roles; post-batch API tests passed in full serial run up to interruption. |
+| Studio account/security & viewer/channel gating | `IMPLEMENTED_VERIFIED` | New account route, profile redirect, channel-less Studio redirects to `/studio/content`, and viewer gating preserved; Web 137/137, App 21/21 pass. |
+| Shorts playback & UI copy | `IMPLEMENTED_VERIFIED` | Playable public Short predicate, seek/retry/Watch controls, fallback copy cleanup; Web build/typecheck/lint pass. |
+| E2E path waits | `FIXED_NOT_RERUN` | 4 no-channel post-login waits changed to `/studio/content`; existing-channel waits and external E2E additions preserved. Own browser E2E run not completed due concurrent runs and server restarts. |
+| API full serial suite | `BLOCKED_TIMEOUT` | 512 tests: 511 pass, 0 fail, 1 cancelled (`founder-bootstrap` isolated PostgreSQL subtest timed out at 120000ms); exact 62-file rerun cancelled by server restart after 222 tests with no other failures shown. |
+| Worker suite | `COMPLETED_WITH_SKIPS` | Post-batch run exit 0: 56 tests, 54 pass, 0 fail, 0 cancelled, 2 skipped (database-backed email-outbox lifecycle/lease tests reported "Database unavailable"; skipped cases not claimed passed). Worker `tsc --noEmit` passed. |
+| Root production build | `NOT_RERUN_POST_BATCH` | Earlier 2:48 PM build predates product batch; post-batch web/database/AI builds and typechecks/lints passed. |
+| Browser E2E & R2 CORS | `BLOCKED` | Browser Cloudflare R2 CORS still requires actual browser network evidence; no Cloudflare changes made. |
+
+**Remaining gates / Founder approvals:** approve browser R2 CORS policy/credential path; staging/populated data, hosted worker, migration target/backup-recovery, and production rollout approval; resolve `founder-bootstrap` 120s isolated timeout via quiet environment or timeout decision; clean rerun covering the 2 skipped worker email-outbox DB tests; complete own Chromium E2E and broader Phase 7 device/populated/quality-switch verification.
+
+## Test Stabilization, Mobile Lint & Fixed-Policy Admin UI - December 22, 2026
+
+Local verification continuation on Node v22.24.0, loopback `watchtube_dev` PostgreSQL, and portable Redis 5.0.14.1 on `127.0.0.1:6380` (existing Redis 3.0.504 on `6379` untouched). No `.env`, Cloudflare/R2 setting or credential, shared/hosted migration, deployment, commit, push, reset, or clean was performed. This supersedes the December 19 API test-failure and mobile lint blockers.
+
+| Workstream | Status | Evidence |
+| --- | --- | --- |
+| Fixed-owner-policy API tests | `COMPLETE_VERIFIED` | All 8 obsolete expectations updated to the approved fixed policy (regular 50% `WATCHTUBE_FIXED_ALLOCATION_POLICY` / `FIXED_REVENUE_POLICY_REQUIRED`; Shorts 30% `fixedOwnerPolicy: true`, PUT `409 FIXED_SHORTS_REVENUE_POLICY`). Non-approved 5500 bps splits remain rejected fail-closed; partner ADMIN/MODERATOR/VIEWER remain denied on Shorts admin route. Targeted 62/62; full serial API run: 504/504 pass across 45 suites. |
+| Mobile lint purity | `COMPLETE_VERIFIED` | Pure `createHeartbeatSessionId` in `apps/mobile/src/api/telemetry.ts`; `watch/[id].tsx` initializes the heartbeat ID inside `useEffect` instead of `useRef` initializer; new regression test; Mobile 25/25, typecheck/lint exit 0. |
+| Admin Shorts fixed-policy UI | `COMPLETE_VERIFIED` | `ShortsRateSettings.tsx` is read-only under `fixedOwnerPolicy === true`, displays fixed rate/audit history, and removes the always-rejected `PUT` editor; `monetizationPresentation.test.mjs` regression added; Web 134/134, lint exit 0 (39 warnings, 0 errors), build exit 0. |
+| Other package gates | `COMPLETE_VERIFIED` | App 21/21 + typecheck/lint exit 0; AI 62/62 + typecheck exit 0; Database 17/17; API typecheck exit 0; database/AI builds exit 0; `git diff --check` exit 0; Worker suite 56/56 (queue tests enabled on Redis 5 loopback 6380 + loopback S3 test endpoint); root `pnpm build` exit 0 (database generate/build, AI, API, Next.js webpack production build, worker `tsc`). |
+| Browser R2 CORS | `BLOCKED` | Actual browser network CORS evidence remains pending; tracked separately; no Cloudflare changes made. |
+| Populated/staging, hosted worker, production rollout | `BLOCKED` | Owner-approved populated/staging access, hosted worker deployment, shared/hosted migrations, live payment/FX providers, and production rollout remain approval-gated. |
+
+### Owner decisions required
+1. Capture/authorize actual browser network evidence for Cloudflare R2 CORS before changing any CORS or credential configuration.
+2. Approve staging/populated non-production access and hosted worker deployment for verification beyond local disposable journeys.
+3. Approve migration targets/backup/recovery and any production rollout; production deployment and commits/pushes remain gated.
+
+---
+
 ## Local Real-R2 Browser Journey & Disposable Cleanup - December 19, 2026
 
 Local authenticated Creator-to-Viewer browser verification is `COMPLETE_VERIFIED` with a disposable account and one video on loopback `watchtube_dev`, portable Redis 5.0.14.1 on `127.0.0.1:6380` (existing Redis 3.0.504 on `6379` untouched), Node v22.24.0, real API/Next app/worker/FFmpeg, Google Chrome 158.0.8127.108, and the existing Cloudflare R2 buckets; no `.env`, Cloudflare setting, schema, or migration changed and no commit/push/reset/clean was performed. This supersedes the 2026-12-17 browser-upload blocker for local verification only; populated/staging verification, hosted worker deployment, production rollout, device/low-bandwidth checks, and broader edge cases remain unverified or blocked.
@@ -17,12 +55,12 @@ Local authenticated Creator-to-Viewer browser verification is `COMPLETE_VERIFIED
 | Channel route param decoding | `COMPLETE_VERIFIED` | `apps/app/lib/navigation.tsx` decodes Next percent-encoded params once; new `navigation-params.test.ts` 1/1; real Chrome 6/6 checks (channel SPA request 200, rendered handle, direct reload, zero HTTP errors). |
 | Real-R2 browser upload and publish | `COMPLETE_VERIFIED` | Disposable Creator draft 201 -> upload intent 201 -> real browser PUT to `watchtube-raw-uploads` 200 -> verify 202 -> worker `READY_FOR_REVIEW` (141.5 s, 360p/720p/1080p, 14 processing objects) -> Studio publish 200 `PUBLISHED`/`NOT_SCANNED` -> 14 objects copied to `watchtube-media-public` -> public API and CDN poster/playlists/segments 200 with immutable cache headers. |
 | Real-R2 browser playback, telemetry and Studio analytics | `COMPLETE_VERIFIED` | Chrome HLS.js MSE loaded 360p 640x360 12.067 s from CDN; pause/channel navigation flushed invalid view at 3.754 s (`viewsCount` 0), reload resumed 3.754 s, seek to 9.146 s, completion telemetry `isValidView:true` produced `viewsCount` 1 and completed history; same-session replay deduped; Studio dashboard/analytics showed 1 view (`totalWatchHours:0.0032965`). |
-| Test/build health | `COMPLETE_VERIFIED` with known pre-existing failures | API targeted 5/5; App 18/18; Web 133/133; API full suite 500 total / 491 pass / 8 pre-existing fixed-owner-policy financial/attribution/Shorts-admin-route failures / 1 skipped; API/App typecheck and App lint exit 0; full `pnpm build` exit 0 with process-local loopback env and `NODE_ENV=production` (no `.env` edits). |
+| Test/build health | `COMPLETE_VERIFIED` with known pre-existing failures (superseded 2026-12-22) | API targeted 5/5; App 18/18; Web 133/133; API full suite 500 total / 491 pass / 8 pre-existing fixed-owner-policy financial/attribution/Shorts-admin-route failures / 1 skipped; API/App typecheck and App lint exit 0; full `pnpm build` exit 0 with process-local loopback env and `NODE_ENV=production` (no `.env` edits). The 8 API failures and mobile lint errors were resolved 2026-12-22 in the latest section. |
 | Exact disposable cleanup | `COMPLETE_VERIFIED` | DB transaction removed 1 User, 1 Channel, 1 Video, 7 AuthSession, 1 Notification, 3 VideoVariant, 3 VideoViewEvent, 1 WatchHistory (0 disposable rows/refs remain, founder untouched); R2 removed 29 objects across exact raw uploads (1), raw processing (14) and public media (14) prefixes (all prefixes 0 afterward, raw bucket 17 -> 2 with unrelated objects intact, public bucket 14 -> 0); app/worker/Redis 5 processes stopped and all temp scripts/logs/screenshots deleted. |
-| Populated/staging, hosted worker and production rollout | `BLOCKED` | Owner-approved populated non-production/staging access, hosted worker deployment, applying pending migrations to shared/hosted DBs, live payment/FX providers, and disposition of 8 pre-existing API failures / mobile lint errors remain unresolved. |
+| Populated/staging, hosted worker and production rollout | `BLOCKED` | Owner-approved populated non-production/staging access, hosted worker deployment, applying pending migrations to shared/hosted DBs, live payment/FX providers remain unresolved (the 8 API failures and mobile lint errors were resolved 2026-12-22). |
 
 ### Owner decisions required
-1. Decide disposition of the 8 pre-existing fixed-owner-policy API test failures, 1 skipped API test, and pre-existing mobile lint errors.
+1. ~~Decide disposition of the 8 pre-existing fixed-owner-policy API test failures, 1 skipped API test, and pre-existing mobile lint errors.~~ Resolved 2026-12-22 in the latest section.
 2. Approve staging/populated non-production access and hosted worker deployment for verification beyond the local disposable real-R2 journey.
 3. Approve migration targets/backup/recovery and any production rollout; production deployment and commits/pushes remain gated.
 
@@ -209,6 +247,7 @@ As of November 25, 2026, all packages build cleanly and all 418 core automated t
 - [x] Phase 7.2 Creator Studio content-list reliability (`COMPLETE_VERIFIED` for the scoped fix): `/videos/mine` was unbounded and `ContentPage` downloaded/filter-scanned the entire library. Added validated owner-scoped pagination (50 max), status/channel/title filters, stable ordering, and accessible navigation; API regression + real Chromium/isolated PostgreSQL test prove multi-page no-overlap and search. Types/database/API/web/worker/mobile/backup tests, web build/lint, and Phase 7.1 Chromium E2E recorded in `WATCHTUBE_PROGRESS.md` and `WATCHTUBE_TASK_LOG.md`. Latest full API rerun passed 404/404 across 39 suites. This closes one Studio gap only; the wider Phase 7 workstream remains incomplete.
 - [x] Local disposable real-R2 browser journey (`COMPLETE_VERIFIED` on 2026-12-19): authenticated disposable Creator upload through real browser presigned PUT, API verification, real FFmpeg worker (three HLS variants), Studio publication to CDN, Google Chrome HLS.js playback, resume/seek/completion telemetry, WatchHistory, Studio analytics, and exact disposable DB/R2/temp cleanup; two defects fixed (async Redis `/ready` probe and Next channel param single-decoding).
 - [ ] Live populated-database & staging/hosted R2 playback verification (`BLOCKED` on populated non-production/staging access and hosted deployment): verify Home, Trending, For You, Subscriptions, Shorts streaming, and populated Creator Studio journeys end-to-end; the local single-disposable-video real-R2 journey is complete, but populated/staging coverage remains pending.
+- [x] For You fallback UI copy (`COMPLETE_VERIFIED`, scoped UI cleanup): hide internal AI provider reason codes, use concise standard-recommendation/AI-enabled status text, and retain regular recommendations on AI fallback. Discovery rendering tests 3/3 and focused lint pass; broader Phase 7 audit remains incomplete.
 - [ ] Continue remaining viewer/creator edge-case, populated-data, Shorts/quality-switch, low-bandwidth, and device audit; do not mark the overall workstream complete from isolated journey coverage or the 2026-12-19 single-video local journey.
 
 ### Phase 8 — Mobile Application Readiness

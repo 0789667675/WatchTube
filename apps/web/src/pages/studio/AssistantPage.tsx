@@ -152,9 +152,7 @@ export function AssistantPage() {
         <Sparkles className="h-6 w-6 text-brand-primary" aria-hidden="true" /> AI Assistant
       </h1>
       <p className="mt-2 text-sm text-text-muted">
-        Ask questions about uploads, titles, descriptions, tags, thumbnails, planning, analytics and monetization, or
-        draft them with the creator tools below. The assistant only suggests — it never publishes or changes your
-        channel, and consequential actions always need your confirmation in Studio itself.
+        Ask general questions or draft content below. Publishing and channel changes still require your confirmation in Studio.
       </p>
 
       <div className="mt-6">
@@ -164,7 +162,7 @@ export function AssistantPage() {
       <h2 className="mt-10 text-lg font-bold">Creator writing tools</h2>
       <p className="mt-2 text-sm text-text-muted">
         Draft editable titles, descriptions and tags. WatchTube can draft locally with deterministic rules, or use an
-        approved configured provider if the operator has enabled one. Suggestions never publish or change your channel.
+        approved configured provider if the operator has enabled one.
       </p>
 
       <form onSubmit={submit} className="mt-6 space-y-4">

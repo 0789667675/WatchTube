@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url));
 export default {
+  distDir: process.env.WATCHTUBE_NEXT_DIST_DIR || '.next',
   output: 'standalone',
   poweredByHeader: false,
   outputFileTracingRoot: path.resolve(root, '../..'),

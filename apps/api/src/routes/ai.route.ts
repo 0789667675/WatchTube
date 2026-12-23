@@ -89,6 +89,7 @@ export interface AiRouterDependencies {
   textService?: typeof aiRuntime.text;
   creatorService?: typeof aiRuntime.creator;
   capabilities?: typeof aiRuntime.capabilities;
+  hasCreatorChannel?: (userId: string) => Promise<boolean>;
   findOwnedVideoTitle?: (videoId: string, userId: string) => Promise<string | null>;
   findReportForAssistance?: (subjectId: string) => Promise<{
     reason: string;
@@ -118,6 +119,10 @@ const defaultFindOwnedVideoTitle: NonNullable<AiRouterDependencies['findOwnedVid
   });
   return video?.title ?? null;
 };
+
+const defaultHasCreatorChannel: NonNullable<AiRouterDependencies['hasCreatorChannel']> = async (userId) => (
+  Boolean(await prisma.channel.findFirst({ where: { userId }, select: { id: true } }))
+);
 
 const defaultFindReportForAssistance: NonNullable<AiRouterDependencies['findReportForAssistance']> = async (subjectId) =>
   prisma.report.findUnique({
@@ -200,18 +205,41 @@ export function createAiRouter(dependencies: AiRouterDependencies = {}) {
   const textService = dependencies.textService ?? aiRuntime.text;
   const creatorService = dependencies.creatorService ?? aiRuntime.creator;
   const capabilities = dependencies.capabilities ?? aiRuntime.capabilities;
+  const hasCreatorChannel = dependencies.hasCreatorChannel ?? defaultHasCreatorChannel;
   const findOwnedVideoTitle = dependencies.findOwnedVideoTitle ?? defaultFindOwnedVideoTitle;
   const findReportForAssistance = dependencies.findReportForAssistance ?? defaultFindReportForAssistance;
   const findModerationActor = dependencies.findModerationActor ?? defaultFindModerationActor;
   const findSemanticCandidates = dependencies.findSemanticCandidates ?? defaultFindSemanticCandidates;
   const findPublicVideosByIds = dependencies.findPublicVideosByIds ?? defaultFindPublicVideosByIds;
   const aiRouter = express.Router();
+  const requireCreatorChannel: RequestHandler = (req, res, next) => {
+    const userId = (req as AuthRequest).user?.id;
+    if (!userId) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    void hasCreatorChannel(userId)
+      .then((allowed) => {
+        if (!allowed) {
+          res.status(403).json({ error: 'Creator Studio access requires an owned channel.' });
+          return;
+        }
+        next();
+      })
+      .catch((error: unknown) => {
+        sendDatabaseErrorResponse(
+          res,
+          error,
+          'Creator Studio access could not be verified because the database is unavailable.',
+        );
+      });
+  };
 
   aiRouter.get('/capabilities', (_req, res) => {
     res.status(200).json(capabilities());
   });
 
-  aiRouter.get('/chat/history', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+  aiRouter.get('/chat/history', authenticateMiddleware, requireCreatorChannel, async (req: AuthRequest, res: Response) => {
     try {
       const conversations = await repository.listForUser(req.user!.id);
       res.status(200).json({
@@ -232,7 +260,7 @@ export function createAiRouter(dependencies: AiRouterDependencies = {}) {
     }
   });
 
-  aiRouter.delete('/chat/history', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+  aiRouter.delete('/chat/history', authenticateMiddleware, requireCreatorChannel, async (req: AuthRequest, res: Response) => {
     try {
       const deleted = await repository.deleteForUser(req.user!.id);
       res.status(200).json({ success: true, deletedConversations: deleted });
@@ -241,7 +269,7 @@ export function createAiRouter(dependencies: AiRouterDependencies = {}) {
     }
   });
 
-  aiRouter.post('/chat', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+  aiRouter.post('/chat', authenticateMiddleware, requireCreatorChannel, async (req: AuthRequest, res: Response) => {
     const parsed = chatSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({
@@ -290,21 +318,13 @@ export function createAiRouter(dependencies: AiRouterDependencies = {}) {
     return res.status(200).json({ ...result, ...persisted });
   });
 
-  aiRouter.post('/creator-assistant', authenticateMiddleware, async (req: AuthRequest, res: Response) => {
+  aiRouter.post('/creator-assistant', authenticateMiddleware, requireCreatorChannel, async (req: AuthRequest, res: Response) => {
     const parsed = creatorAssistantRequestSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Check the title, description, and consent fields.' });
       return;
     }
     try {
-      const channel = await prisma.channel.findFirst({
-        where: { userId: req.user!.id },
-        select: { id: true },
-      });
-      if (!channel) {
-        res.status(403).json({ error: 'Create your channel before using creator assistance.' });
-        return;
-      }
       const result = creatorAssistantResultSchema.parse(
         await creatorService.suggestCreator(
           { userId: req.user!.id, signal: AbortSignal.timeout(9000) },

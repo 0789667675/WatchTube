@@ -23,6 +23,7 @@ import {
   RevenueAttributionService,
   VastAdProviderAdapter,
   verifyAdToken,
+  WATCHTUBE_FIXED_ALLOCATION_POLICY,
 } from '../src/services/advertising';
 import {
   InsufficientFundsError,
@@ -1075,7 +1076,8 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
     };
     const attrService = new RevenueAttributionService(attrRepo, ledger, attrAuditRecorder);
 
-    // 4a. Must fail closed 501 until an approved commercial split policy is configured
+    // 4a. The router falls back to the owner-approved fixed 50% policy when no
+    // override is supplied; malformed reports still fail validation with 400.
     const authOwner: RequestHandler = (req: any, _res, next) => {
       req.user = { id: adminUserId, role: 'SUPER_ADMIN' };
       next();
@@ -1098,11 +1100,12 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
           reports: [{ sourceType: 'PROVIDER_REPORT', externalReportId: 'x' }],
         }),
       });
-      assert.equal(noPolRes.status, 501);
+      assert.equal(noPolRes.status, 400);
     } finally {
       await closeHttpServer(noPolServer);
     }
 
+    // The service itself still fails closed for missing or non-approved splits.
     await assert.rejects(
       () =>
         attrService.reconcileVerifiedReports({
@@ -1112,6 +1115,19 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
           reports: [],
         }),
       (err: any) => err instanceof AttributionPolicyError && err.statusCode === 501
+    );
+    await assert.rejects(
+      () =>
+        attrService.reconcileVerifiedReports({
+          periodMonth: '2026-11',
+          policy: { creatorShareBasisPoints: 5500 },
+          actor: { id: adminUserId, role: 'SUPER_ADMIN' },
+          reports: [],
+        }),
+      (err: any) =>
+        err instanceof AttributionPolicyError
+        && err.code === 'FIXED_REVENUE_POLICY_REQUIRED'
+        && err.statusCode === 501
     );
 
     // Seed verified AdEvent telemetry proof for all 3 test videos if Test 2 wasn't run
@@ -1159,12 +1175,12 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
     const liveShortsBps = await attrRepo.getShortsRateBasisPoints();
     assert.equal(liveShortsBps, 3000);
 
-    // 4b. Reconcile using an explicit test-only split parameter (never hardcoded in prod)
-    const testExplicitPolicy = { creatorShareBasisPoints: 5500 }; // 55% test-only fixture
+    // 4b. Reconcile using the owner-approved fixed 50% policy
+    const fixedPolicy = WATCHTUBE_FIXED_ALLOCATION_POLICY;
     const balanceBefore = (await ledger.getChannelBalance(channelId)).availableBalanceCents;
 
     const reportBatch = [
-      // Standard video: gross 10,000 - fee 1,000 = 9,000 net -> 55% = 4,950 creator
+      // Standard video: gross 10,000 - fee 1,000 = 9,000 net -> 50% = 4,500 creator
       {
         sourceType: 'PROVIDER_REPORT',
         externalReportId: `rep-std-${runSuffix}`,
@@ -1178,7 +1194,7 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
         invalidTrafficDeductionCents: '0',
         currency: 'RWF',
       },
-      // Shorts video: gross 10,000 -> 55% standard (5,500) * 30% Shorts = 1,650 creator
+      // Shorts video: gross 10,000 -> 50% standard (5,000) * 30% Shorts = 1,500 creator
       {
         sourceType: 'PROVIDER_REPORT',
         externalReportId: `rep-short-${runSuffix}`,
@@ -1192,7 +1208,7 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
         invalidTrafficDeductionCents: '0',
         currency: 'RWF',
       },
-      // Escrow-held video: verified net 10,000 -> creatorShare 5,500 withheld in escrow (0n ledger credit)
+      // Escrow-held video: verified net 10,000 -> creatorShare 5,000 withheld in escrow (0n ledger credit)
       {
         sourceType: 'PROVIDER_REPORT',
         externalReportId: `rep-held-${runSuffix}`,
@@ -1225,7 +1241,7 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
 
     const batch1 = await attrService.reconcileVerifiedReports({
       periodMonth: '2026-11',
-      policy: testExplicitPolicy,
+      policy: fixedPolicy,
       actor: { id: adminUserId, role: 'SUPER_ADMIN' },
       reports: reportBatch,
     });
@@ -1233,11 +1249,12 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
     assert.equal(batch1.verifiedLineCount, 3);
     assert.equal(batch1.rejectedLineCount, 1);
     assert.equal(batch1.appliedShortsRateBasisPoints, 3000);
-    assert.equal(batch1.totalCreatorAttributableCents, 6_600n); // 4,950 + 1,650 + 0
-    assert.equal(batch1.totalEscrowWithheldCents, 5_500n);
+    assert.equal(batch1.appliedCreatorShareBasisPoints, 5000);
+    assert.equal(batch1.totalCreatorAttributableCents, 6_000n); // 4,500 + 1,500 + 0
+    assert.equal(batch1.totalEscrowWithheldCents, 5_000n);
 
     const balanceAfter = (await ledger.getChannelBalance(channelId)).availableBalanceCents;
-    assert.equal(balanceAfter - balanceBefore, 6_600n);
+    assert.equal(balanceAfter - balanceBefore, 6_000n);
 
     // Verify durable AdRevenueAttributionLine rows in PostgreSQL
     const persistedLines = await prisma.adRevenueAttributionLine.findMany({
@@ -1254,17 +1271,17 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
 
     assert.equal(stdLine.status, 'VERIFIED_CREDITED');
     assert.equal(stdLine.appliedShortsRateBps, null);
-    assert.equal(stdLine.creatorAttributableCents, 4_950n);
+    assert.equal(stdLine.creatorAttributableCents, 4_500n);
     assert.ok(stdLine.ledgerReferenceId);
 
     assert.equal(shortLine.status, 'VERIFIED_CREDITED');
     assert.equal(shortLine.isShort, true);
     assert.equal(shortLine.appliedShortsRateBps, 3000);
-    assert.equal(shortLine.creatorAttributableCents, 1_650n);
+    assert.equal(shortLine.creatorAttributableCents, 1_500n);
     assert.ok(shortLine.ledgerReferenceId);
 
     assert.equal(heldLine.status, 'VERIFIED_ESCROW_HELD');
-    assert.equal(heldLine.escrowWithheldCents, 5_500n);
+    assert.equal(heldLine.escrowWithheldCents, 5_000n);
     assert.equal(heldLine.creatorAttributableCents, 0n);
     assert.equal(heldLine.ledgerReferenceId, null);
 
@@ -1276,7 +1293,7 @@ describe('Workstream C: Real PostgreSQL & Redis Financial Persistence Integratio
     );
     const batch2 = await restartedService.reconcileVerifiedReports({
       periodMonth: '2026-11',
-      policy: testExplicitPolicy,
+      policy: fixedPolicy,
       actor: { id: adminUserId, role: 'SUPER_ADMIN' },
       reports: reportBatch.slice(0, 3),
     });

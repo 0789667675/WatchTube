@@ -53,6 +53,7 @@ import {
 } from '../src/auth/sessionLifecycle.ts';
 import { createMobileAuthApi } from '../src/auth/authApi.ts';
 import { formatChannelHandle, formatFileSize } from '../src/utils/format.ts';
+import { createHeartbeatSessionId } from '../src/api/telemetry.ts';
 
 function requestError(status, data = {}, code) {
   const error = new Error('request failed');
@@ -629,4 +630,20 @@ test('mobile watch heartbeats use the analytics telemetry contract', async () =>
   assert.match(source, /durationWatched/);
   assert.match(source, /sessionId/);
   assert.match(source, /15000/);
+});
+
+test('mobile watch heartbeat session ids are created lazily inside the effect without render-time impurity', async () => {
+  assert.match(createHeartbeatSessionId(1700000000000, 0.5), /^mobile-1700000000000-[a-z0-9]+$/);
+  assert.notEqual(
+    createHeartbeatSessionId(1700000000000, 0.5),
+    createHeartbeatSessionId(1700000000000, 0.75),
+  );
+
+  const source = await readFile(new URL('../app/watch/[id].tsx', import.meta.url), 'utf8');
+  assert.match(source, /const heartbeatSessionId = useRef<string \| null>\(null\);/);
+  assert.doesNotMatch(source, /useRef\(\s*`mobile-/);
+  const effectStart = source.indexOf('const heartbeatSessionId = useRef');
+  const telemetryCall = source.indexOf('createHeartbeatSessionId(Date.now(), Math.random())');
+  assert.ok(effectStart >= 0 && telemetryCall > effectStart);
+  assert.match(source.slice(effectStart, telemetryCall), /useEffect\(/);
 });

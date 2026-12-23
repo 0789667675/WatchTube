@@ -211,14 +211,14 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex items-center gap-3">
           {isSuperAdmin ? (
             <Link
-              to={ADMIN_ROUTES.FOUNDER_PORTAL || "/profile"}
+              to={ADMIN_ROUTES.FOUNDER_PORTAL || "/studio/settings/account"}
               className="rounded-control bg-purple-500/10 border border-purple-500/20 px-3 py-2 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 flex items-center gap-1.5"
             >
               <ShieldAlert className="w-3.5 h-3.5" /> Founder Portal (13 Sections)
             </Link>
           ) : (
             <Link
-              to={ADMIN_ROUTES.PARTNER_ADMIN_PORTAL || "/profile"}
+              to={ADMIN_ROUTES.PARTNER_ADMIN_PORTAL || "/studio/settings/account"}
               className="rounded-control bg-blue-500/10 border border-blue-500/20 px-3 py-2 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 flex items-center gap-1.5"
             >
               <LifeBuoy className="w-3.5 h-3.5" /> Partner Operations Portal (9 Sections)

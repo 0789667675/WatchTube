@@ -7,9 +7,9 @@
  * deployment that injects configuration is unaffected.
  *
  * `--local` selects the loopback development database from
- * WATCHTUBE_LOCAL_DATABASE_URL. It never writes to a configured remote
- * database. When the local URL is absent the command fails instead of silently
- * falling back to a hosted database.
+ * WATCHTUBE_LOCAL_DATABASE_URL or WATCHTUBE_DATABASE_URL, and isolates its
+ * Next.js build output so another app instance cannot take over this runtime.
+ * It never writes to a configured remote database.
  */
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
@@ -65,6 +65,7 @@ if (local) {
   process.env.WATCHTUBE_DIRECT_URL = localUrl;
   process.env.WATCHTUBE_LOCAL_ONLY = '1';
   process.env.NODE_ENV = 'development';
+  process.env.WATCHTUBE_NEXT_DIST_DIR = '.next-local';
 
   // The API refuses to start in local-only mode when Redis is external. The
   // shared root environment may contain a hosted Redis URL for deployment, so

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { LogOut, RefreshCw } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { getApiErrorMessage } from '../../api/apiClient';
 import { useAuth } from '../../auth/useAuth';
-import { ChannelAvatar } from './ChannelAvatar';
 import { SignInLink } from './SignInLink';
 
 export function AccountControls() {
@@ -28,16 +27,7 @@ export function AccountControls() {
   return (
     <div className="flex shrink-0 items-center gap-1 sm:gap-2">
       {state.status === 'authenticated' ? (
-        <>
-          <Link
-            to="/profile"
-            aria-label={`Open ${state.user.email} profile`}
-            title={state.user.email}
-            className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            <ChannelAvatar channel={state.user.channels.find((channel) => channel.avatarUrl)} />
-          </Link>
-          <button
+        <button
             type="button"
             onClick={() => void signOut()}
             disabled={isSigningOut}
@@ -47,7 +37,6 @@ export function AccountControls() {
           >
             <LogOut aria-hidden="true" className="h-5 w-5" />
           </button>
-        </>
       ) : state.status === 'unauthenticated' ? (
         <SignInLink
           aria-label="Sign in"

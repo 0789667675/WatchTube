@@ -48,7 +48,7 @@ function isLoopbackHost(hostname) {
 }
 
 function resolveTestRedisUrl() {
-  const raw = process.env.WATCHTUBE_TEST_REDIS_URL || 'redis://127.0.0.1:6379/15';
+  const raw = process.env.WATCHTUBE_TEST_REDIS_URL || 'redis://127.0.0.1:6380/15';
   let url;
   try {
     url = new URL(raw);
@@ -342,11 +342,7 @@ const authNetworkEvents = new WeakMap();
 
 async function waitForSpaPath(page, expectedPath, timeout = 15_000) {
   try {
-    await page.waitForFunction(
-      (target) => window.location.pathname === target,
-      expectedPath,
-      { timeout },
-    );
+    await page.waitForURL((url) => url.pathname === expectedPath, { timeout });
   } catch (error) {
     const alerts = await page.locator('[role="alert"]').allTextContents().catch(() => []);
     const bodyText = await page.locator('body').innerText().catch(() => '');
@@ -355,6 +351,16 @@ async function waitForSpaPath(page, expectedPath, timeout = 15_000) {
       `Timed out waiting for SPA route ${expectedPath}. Current URL=${page.url()}, alerts=${JSON.stringify(alerts)}, authNetwork=${JSON.stringify(network)}, body=${JSON.stringify(bodyText.slice(0, 800))}: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
+}
+
+function runJourney(t, name, callback) {
+  const onlyJourneys = (process.env.WATCHTUBE_E2E_ONLY_JOURNEY || '')
+    .split(',')
+    .map((journey) => journey.trim())
+    .filter(Boolean);
+  return onlyJourneys.length && !onlyJourneys.some((journey) => name.includes(journey))
+    ? t.test(name, { skip: `Filtered by WATCHTUBE_E2E_ONLY_JOURNEY=${onlyJourneys.join(',')}` }, callback)
+    : t.test(name, callback);
 }
 
 test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & Failure Recovery)', async (t) => {
@@ -383,8 +389,14 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
   const pageErrors = [];
   const apiErrors = [];
   let apiLogs = '';
+  let workerLogs = '';
 
   try {
+    const redisInfo = await redis.info('server');
+    const redisVersion = redisInfo.match(/^redis_version:([^\r\n]+)/m)?.[1];
+    if (!redisVersion || Number(redisVersion.split('.')[0]) < 5) {
+      throw new Error(`Browser E2E requires Redis 5 or newer; detected ${redisVersion || 'unknown'}.`);
+    }
     await adminPrisma.$executeRawUnsafe(`CREATE DATABASE "${dbName}"`);
     const prismaCli = requireFromDb.resolve('prisma');
     execFileSync(process.execPath, [prismaCli, 'migrate', 'deploy'], {
@@ -407,11 +419,13 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
     const webOrigin = `http://127.0.0.1:${webPort}`;
 
     const landscapePath = path.join(tempDir, 'landscape.mp4');
+    const portraitShortPath = path.join(tempDir, 'portrait-short.mp4');
     const avatarPath = path.join(tempDir, 'avatar.png');
     const bannerPath = path.join(tempDir, 'banner.png');
     const thumbPath = path.join(tempDir, 'thumb.png');
 
     generateFfmpegVideo(landscapePath, 640, 360, 4);
+    generateFfmpegVideo(portraitShortPath, 360, 640, 4);
     await sharp({ create: { width: 128, height: 128, channels: 3, background: { r: 220, g: 38, b: 38 } } })
       .png().toFile(avatarPath);
     await sharp({ create: { width: 1024, height: 320, channels: 3, background: { r: 30, g: 41, b: 59 } } })
@@ -420,10 +434,8 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       .png().toFile(thumbPath);
 
     const apiDistEntry = path.join(apiRoot, 'dist', 'index.js');
-    if (!fs.existsSync(apiDistEntry)) {
-      const tscCli = requireFromApi.resolve('typescript/bin/tsc');
-      execFileSync(process.execPath, [tscCli], { cwd: apiRoot, stdio: 'pipe' });
-    }
+    const tscCli = requireFromApi.resolve('typescript/bin/tsc');
+    execFileSync(process.execPath, [tscCli], { cwd: apiRoot, stdio: 'pipe' });
 
     const sharedRuntimeEnv = {
       ...process.env,
@@ -463,6 +475,8 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
         stdio: ['ignore', 'pipe', 'pipe'],
       },
     );
+    workerProc.stdout?.on('data', (d) => { workerLogs += d.toString(); });
+    workerProc.stderr?.on('data', (d) => { workerLogs += d.toString(); });
 
     await waitForHealth(`${apiOrigin}/api/v1/health`);
 
@@ -553,9 +567,171 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
     };
 
     let creatorUploadedVideoId = '';
+    let creatorUploadedShortId = '';
     let alphaVideoId = '';
 
-    await t.test('Journey F & G (Browser): Register -> Onboarding -> Settings -> Avatar/Banner retry -> Draft/Upload/Verify-error recovery -> Publish -> Privacy', async () => {
+    await runJourney(t, 'Access journey: Anonymous, viewer, and creator Studio permissions', async () => {
+      const context = await newContext();
+      const page = await context.newPage();
+      const accountEmail = `access-${randomUUID()}@watchtube.test`;
+      const password = 'StrongBrowserPass!123';
+
+      for (const route of ['/profile', '/studio', '/studio/settings/account', '/studio/assistant']) {
+        await page.goto(`${webOrigin}${route}`, { waitUntil: 'domcontentloaded' });
+        await waitForSpaPath(page, '/auth/login');
+      }
+      assert.equal((await context.request.get(`${apiOrigin}/api/v1/auth/sessions`)).status(), 401);
+      assert.equal((await context.request.get(`${apiOrigin}/api/v1/ai/chat/history`)).status(), 401);
+      assert.equal((await context.request.post(`${apiOrigin}/api/v1/videos/drafts`, { data: {} })).status(), 401);
+
+      await page.goto(`${webOrigin}/auth/register`, { waitUntil: 'domcontentloaded' });
+      await page.locator('#registerpage-email').fill(accountEmail);
+      await page.locator('#registerpage-password').fill(password);
+      await page.getByRole('button', { name: 'Sign Up' }).click();
+      await waitForSpaPath(page, '/auth/login');
+      await page.locator('#loginpage-email').fill(accountEmail);
+      await page.locator('#loginpage-password').fill(password);
+      await page.getByRole('button', { name: 'Sign In' }).click();
+      await waitForSpaPath(page, '/studio/content');
+
+      const viewer = await isoPrisma.user.findUnique({
+        where: { email: accountEmail },
+        select: { id: true, channels: { select: { id: true } } },
+      });
+      assert.ok(viewer);
+      assert.equal(viewer.channels.length, 0);
+      await page.goto(`${webOrigin}/studio/assistant`, { waitUntil: 'domcontentloaded' });
+      await waitForSpaPath(page, '/studio/content');
+      assert.equal(await page.getByRole('link', { name: 'AI Assistant' }).count(), 0);
+      assert.equal((await context.request.get(`${apiOrigin}/api/v1/ai/chat/history`)).status(), 403);
+      assert.equal((await context.request.get(`${apiOrigin}/api/v1/studio/analytics`)).status(), 404);
+      const viewerDraft = await context.request.post(`${apiOrigin}/api/v1/videos/drafts`, {
+        data: {
+          channelId: randomUUID(),
+          title: 'Unauthorized viewer draft',
+          description: '',
+          tags: [],
+          category: 'OTHER',
+          language: 'en',
+          madeForKids: false,
+          visibility: 'PRIVATE',
+          copyrightDeclared: false,
+          isShort: false,
+        },
+      });
+      assert.equal(viewerDraft.status(), 404, await viewerDraft.text());
+      await page.goto(`${webOrigin}/studio/settings/account`, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('heading', { name: 'Account & profile' }).waitFor();
+
+      const channelResponse = await context.request.post(`${apiOrigin}/api/v1/channels`, {
+        data: {
+          name: 'Authorized E2E Creator',
+          handle: `access${randomBytes(4).toString('hex')}`,
+        },
+      });
+      assert.equal(channelResponse.status(), 201, await channelResponse.text());
+      await page.reload();
+      await page.goto(`${webOrigin}/studio/assistant`, { waitUntil: 'domcontentloaded' });
+      await waitForSpaPath(page, '/studio/assistant');
+      await page.getByRole('heading', { name: 'AI Assistant' }).waitFor();
+      assert.equal((await context.request.get(`${apiOrigin}/api/v1/ai/chat/history`)).status(), 200);
+      await page.goto(`${webOrigin}/studio/settings/account`, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('heading', { name: 'Account & profile' }).waitFor();
+      await context.close();
+    });
+
+    await runJourney(t, 'Short playback journey: Upload, play, retry, seek, and open Watch page', async () => {
+      const creatorCtx = await newContext();
+      const page = await creatorCtx.newPage();
+      const creatorEmail = `short-${randomUUID()}@watchtube.test`;
+      const handle = `short${randomBytes(4).toString('hex')}`;
+
+      await page.goto(`${webOrigin}/auth/register`, { waitUntil: 'domcontentloaded' });
+      await page.locator('#registerpage-email').fill(creatorEmail);
+      await page.locator('#registerpage-password').fill('StrongBrowserPass!123');
+      await page.getByRole('button', { name: 'Sign Up' }).click();
+      await waitForSpaPath(page, '/auth/login');
+      await page.locator('#loginpage-email').fill(creatorEmail);
+      await page.locator('#loginpage-password').fill('StrongBrowserPass!123');
+      await page.getByRole('button', { name: 'Sign In' }).click();
+      await waitForSpaPath(page, '/studio/content');
+
+      const channelResponse = await creatorCtx.request.post(`${apiOrigin}/api/v1/channels`, {
+        data: { name: 'Short Playback E2E Creator', handle },
+      });
+      assert.equal(channelResponse.status(), 201, await channelResponse.text());
+
+      await page.goto(`${webOrigin}/studio/content?upload=short`, { waitUntil: 'domcontentloaded' });
+      const shortModal = page.getByRole('dialog');
+      await shortModal.getByRole('heading', { name: 'Upload Short' }).waitFor();
+      await shortModal.locator('input[name="title"]').fill('Browser Uploaded Portrait Short Playback');
+      await shortModal.locator('textarea[name="description"]').fill('Local Chromium playback and retry verification.');
+      await shortModal.locator('select[name="visibility"]').selectOption('PUBLIC');
+      await shortModal.locator('input[name="copyrightDeclared"]').check();
+      await shortModal.getByRole('button', { name: 'Save draft' }).click();
+      await shortModal.getByText('Status: DRAFT').waitFor();
+      await shortModal.locator('input[type="file"][accept*="video/mp4"]').setInputFiles(portraitShortPath);
+      await shortModal.getByRole('button', { name: 'Upload video' }).click();
+      try {
+        await shortModal.getByRole('button', { name: 'Publish video' }).waitFor({ timeout: 45_000 });
+      } catch (error) {
+        const workerErrors = workerLogs
+          .split(/\r?\n/)
+          .filter((line) => /error|failed|exception/i.test(line))
+          .slice(-12)
+          .map((line) => line.replace(/https?:\/\/\S+/g, '[url]'));
+        throw new Error(
+          `Uploaded Short did not reach publishable state. Modal=${JSON.stringify(await shortModal.innerText().catch(() => '[modal unavailable]'))}; `
+          + `API 5xx=${JSON.stringify(apiErrors)}; Worker errors=${JSON.stringify(workerErrors)}; `
+          + `${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+      await shortModal.getByRole('button', { name: 'Publish video' }).click();
+      await shortModal.getByText('Status: PUBLISHED').waitFor();
+      await shortModal.getByRole('button', { name: 'Close', exact: true }).click();
+
+      const shortHref = await page.getByRole('link', { name: 'Browser Uploaded Portrait Short Playback' }).getAttribute('href');
+      assert.ok(shortHref);
+      creatorUploadedShortId = new URL(shortHref, webOrigin).pathname.split('/').pop();
+      const shortsResponse = await creatorCtx.request.get(`${apiOrigin}/api/v1/feed/shorts`);
+      assert.equal(shortsResponse.status(), 200);
+      const short = (await shortsResponse.json()).videos.find((entry) => entry.id === creatorUploadedShortId);
+      assert.ok(short, 'published playable Short must enter the public Shorts feed');
+      assert.ok(short.duration > 0 && short.duration <= 180);
+      assert.ok(short.variants.some((variant) => variant.playlistUrl.startsWith('https://')));
+
+      const shortsPage = await creatorCtx.newPage();
+      failMediaManifest = true;
+      await shortsPage.goto(`${webOrigin}/shorts?v=${creatorUploadedShortId}`);
+      await shortsPage.getByText('Browser Uploaded Portrait Short Playback').waitFor();
+      await shortsPage.getByText('This Short could not be played.').waitFor({ timeout: 25_000 });
+      failMediaManifest = false;
+      await shortsPage.getByRole('button', { name: 'Retry', exact: true }).click();
+      await shortsPage.waitForFunction(() => {
+        const video = document.querySelector('video');
+        return Boolean(video && video.readyState >= 2 && Number.isFinite(video.duration) && video.duration > 0);
+      }, { timeout: 30_000 });
+      if (await shortsPage.getByRole('button', { name: 'Play', exact: true }).count()) {
+        await shortsPage.getByRole('button', { name: 'Play', exact: true }).click();
+      }
+      await shortsPage.waitForFunction(() => {
+        const video = document.querySelector('video');
+        return Boolean(video && !video.paused && video.currentTime > 0.1);
+      }, { timeout: 10_000 });
+      const seek = shortsPage.getByRole('slider', { name: 'Seek Short' });
+      await seek.waitFor();
+      await seek.focus();
+      await seek.press('Home');
+      await seek.press('ArrowRight');
+      await shortsPage.waitForFunction(() => (document.querySelector('video')?.currentTime ?? 0) > 0);
+      await shortsPage.getByRole('link', { name: 'Open in Watch page' }).click();
+      await waitForSpaPath(shortsPage, `/watch/${creatorUploadedShortId}`);
+      await shortsPage.getByRole('heading', { name: 'Browser Uploaded Portrait Short Playback' }).waitFor();
+      await shortsPage.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
+      await creatorCtx.close();
+    });
+
+    await runJourney(t, 'Journey F & G (Browser): Register -> Onboarding -> Settings -> Avatar/Banner retry -> Draft/Upload/Verify-error recovery -> Publish -> Privacy', async () => {
       const creatorCtx = await newContext();
       const page = await creatorCtx.newPage();
       page.on('pageerror', (err) => pageErrors.push(`creator: ${err.message}`));
@@ -571,7 +747,7 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await page.locator('#loginpage-email').fill('creator.browser@watchtube.test');
       await page.locator('#loginpage-password').fill('StrongBrowserPass!123');
       await page.getByRole('button', { name: 'Sign In' }).click();
-      await waitForSpaPath(page, '/studio');
+      await waitForSpaPath(page, '/studio/content');
 
       // Navigate to Studio Content -> triggers onboarding prompt / button
       await page.goto(`${webOrigin}/studio/content`);
@@ -583,6 +759,10 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await page.getByRole('button', { name: 'Upload video' }).first().waitFor();
 
       // Journey F: Studio Settings + Avatar fault injection + Retry + Banner upload
+      await page.goto(`${webOrigin}/studio/settings`);
+      await page.getByRole('link', { name: 'Manage account' }).click();
+      await waitForSpaPath(page, '/studio/settings/account');
+      await page.getByRole('heading', { name: 'Account & profile' }).waitFor();
       await page.goto(`${webOrigin}/studio/settings`);
       await page.locator('#channel-name').fill('Browser Studio Updated');
       await page.locator('#channel-description').fill('Configured from Playwright Chromium E2E');
@@ -637,7 +817,21 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       s3.setFault('HEAD', null);
 
       await reopened.getByRole('button', { name: 'Retry processing' }).click();
-      await reopened.getByRole('button', { name: 'Publish video' }).waitFor({ timeout: 45_000 });
+      try {
+        await reopened.getByRole('button', { name: 'Publish video' }).waitFor({ timeout: 45_000 });
+      } catch (error) {
+        const workerErrors = workerLogs
+          .split(/\r?\n/)
+          .filter((line) => /error|failed|exception/i.test(line))
+          .slice(-12)
+          .map((line) => line.replace(/https?:\/\/\S+/g, '[url]'));
+        const modalState = await reopened.innerText().catch(() => '[modal unavailable]');
+        throw new Error(
+          `Publish did not become available. Modal=${JSON.stringify(modalState)}; `
+          + `API 5xx=${JSON.stringify(apiErrors)}; Worker errors=${JSON.stringify(workerErrors)}; `
+          + `${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       await reopened.getByRole('button', { name: 'Publish video' }).click();
       await reopened.getByText('Status: PUBLISHED').waitFor();
 
@@ -667,6 +861,32 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await page.getByRole('row', { name: /Browser Uploaded HLS Video/ }).getByText('PUBLIC').waitFor();
       await editPublished.getByRole('button', { name: 'Close', exact: true }).click();
 
+      // Upload and publish an actual portrait Short through the creator workflow.
+      await page.goto(`${webOrigin}/studio/content?upload=short`);
+      const shortModal = page.getByRole('dialog');
+      await shortModal.getByRole('heading', { name: 'Upload Short' }).waitFor();
+      await shortModal.locator('input[name="title"]').fill('Browser Uploaded Portrait Short');
+      await shortModal.locator('textarea[name="description"]').fill('Portrait Short uploaded and played in Chromium.');
+      await shortModal.locator('select[name="visibility"]').selectOption('PUBLIC');
+      await shortModal.locator('input[name="copyrightDeclared"]').check();
+      await shortModal.getByRole('button', { name: 'Save draft' }).click();
+      await shortModal.getByText('Status: DRAFT').waitFor();
+      await shortModal.locator('input[type="file"][accept*="video/mp4"]').setInputFiles(portraitShortPath);
+      await shortModal.getByRole('button', { name: 'Upload video' }).click();
+      await shortModal.getByRole('button', { name: 'Publish video' }).waitFor({ timeout: 45_000 });
+      await shortModal.getByRole('button', { name: 'Publish video' }).click();
+      await shortModal.getByText('Status: PUBLISHED').waitFor();
+      await shortModal.getByRole('button', { name: 'Close', exact: true }).click();
+      const shortHref = await page.getByRole('link', { name: 'Browser Uploaded Portrait Short' }).getAttribute('href');
+      assert.ok(shortHref);
+      creatorUploadedShortId = new URL(shortHref, webOrigin).pathname.split('/').pop();
+      const publishedShorts = await creatorCtx.request.get(`${apiOrigin}/api/v1/feed/shorts`);
+      assert.equal(publishedShorts.status(), 200);
+      const shortFeedEntry = (await publishedShorts.json()).videos.find((entry) => entry.id === creatorUploadedShortId);
+      assert.ok(shortFeedEntry, 'the published Short must be present in the public Shorts feed');
+      assert.ok(shortFeedEntry.duration > 0 && shortFeedEntry.duration <= 180);
+      assert.ok(shortFeedEntry.variants.some((variant) => variant.playlistUrl.startsWith('https://')));
+
       const creatorChannel = await isoPrisma.channel.findUnique({ where: { handle: '@creatorweb' } });
       assert.ok(creatorChannel);
       for (let index = 1; index <= 22; index += 1) {
@@ -694,9 +914,9 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await page.getByRole('button', { name: 'Next', exact: true }).click();
       await page.getByText('Page 2', { exact: true }).waitFor();
       const secondPageRows = await page.locator('tbody tr').allTextContents();
-      assert.equal(secondPageRows.length, 3);
+      assert.equal(secondPageRows.length, 4);
       assert.equal(firstPageRows.some((row) => secondPageRows.includes(row)), false);
-      assert.equal(new Set([...firstPageRows, ...secondPageRows]).size, 23);
+      assert.equal(new Set([...firstPageRows, ...secondPageRows]).size, 24);
 
       await page.locator('#studio-video-search').fill('Paginated Studio Draft 22');
       await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -706,7 +926,7 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await creatorCtx.close();
     });
 
-    await t.test('Seed deterministic multi-page videos & 9:16 portrait Shorts sharing transcoded HLS assets', async () => {
+    await runJourney(t, 'Seed deterministic multi-page videos & 9:16 portrait Shorts sharing transcoded HLS assets', async () => {
       const creatorChannel = await isoPrisma.channel.findUnique({ where: { handle: '@creatorweb' } });
       assert.ok(creatorChannel);
       const uploadedVideo = await isoPrisma.video.findUnique({
@@ -775,7 +995,7 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       }
     });
 
-    await t.test('Journey A, B, C, D & Cross-User Isolation (Browser): Feed pagination -> Watch/HLS -> Engagement -> History resume -> Search & Channels -> Mobile', async () => {
+    await runJourney(t, 'Journey A, B, C, D & Cross-User Isolation (Browser): Feed pagination -> Watch/HLS -> Engagement -> History resume -> Search & Channels -> Mobile', async () => {
       // Viewer B registers + creates own empty channel for cross-user & 0-comment Studio verification
       const viewerCtx = await newContext();
       const vPage = await viewerCtx.newPage();
@@ -790,7 +1010,37 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await vPage.locator('#loginpage-email').fill('viewer.browser@watchtube.test');
       await vPage.locator('#loginpage-password').fill('ViewerBrowser!123');
       await vPage.getByRole('button', { name: 'Sign In' }).click();
-      await waitForSpaPath(vPage, '/studio');
+      await waitForSpaPath(vPage, '/studio/content');
+
+      // A signed-in viewer without a channel can manage their account, not creator tools.
+      const viewerRecord = await isoPrisma.user.findUnique({
+        where: { email: 'viewer.browser@watchtube.test' },
+        select: { id: true, channels: { select: { id: true } } },
+      });
+      assert.ok(viewerRecord);
+      assert.equal(viewerRecord.channels.length, 0, 'registration must not grant creator ownership');
+      await vPage.goto(`${webOrigin}/studio/assistant`);
+      await waitForSpaPath(vPage, '/studio/content');
+      assert.equal(await vPage.getByRole('link', { name: 'AI Assistant' }).count(), 0);
+      const viewerChatHistory = await viewerCtx.request.get(`${apiOrigin}/api/v1/ai/chat/history`);
+      assert.equal(viewerChatHistory.status(), 403);
+      const viewerDraft = await viewerCtx.request.post(`${apiOrigin}/api/v1/videos/drafts`, {
+        data: {
+          channelId: randomUUID(),
+          title: 'Unauthorized viewer draft',
+          description: '',
+          tags: [],
+          category: 'OTHER',
+          language: 'en',
+          madeForKids: false,
+          visibility: 'PRIVATE',
+          copyrightDeclared: false,
+          isShort: false,
+        },
+      });
+      assert.equal(viewerDraft.status(), 404, await viewerDraft.text());
+      await vPage.goto(`${webOrigin}/studio/settings/account`);
+      await vPage.getByRole('heading', { name: 'Account & profile' }).waitFor();
 
       // Viewer B creates own zero-content channel -> test Studio Comments 0-comment regression fix directly in browser!
       await vPage.goto(`${webOrigin}/studio/content`);
@@ -805,10 +1055,27 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await vPage.getByText('No comments yet').waitFor();
       assert.equal(await vPage.getByText('Invalid comment query').count(), 0);
 
+      // Anonymous private-page requests redirect to login; after login the safe destination is restored.
+      const privateCtx = await newContext();
+      const privatePage = await privateCtx.newPage();
+      for (const route of ['/studio', '/studio/settings/account', '/studio/assistant', '/profile']) {
+        await privatePage.goto(`${webOrigin}${route}`);
+        await waitForSpaPath(privatePage, '/auth/login');
+      }
+      await privatePage.locator('#loginpage-email').fill('viewer.browser@watchtube.test');
+      await privatePage.locator('#loginpage-password').fill('ViewerBrowser!123');
+      await privatePage.getByRole('button', { name: 'Sign In' }).click();
+      await waitForSpaPath(privatePage, '/studio/settings/account');
+      await privatePage.getByRole('heading', { name: 'Account & profile' }).waitFor();
+      await privateCtx.close();
+
       // Journey A: Home feed pagination (12 cards -> Next -> Previous)
       const anonCtx = await newContext();
       const aPage = await anonCtx.newPage();
       aPage.on('pageerror', (err) => pageErrors.push(`anon: ${err.message}`));
+      assert.equal((await anonCtx.request.get(`${apiOrigin}/api/v1/auth/sessions`)).status(), 401);
+      assert.equal((await anonCtx.request.get(`${apiOrigin}/api/v1/ai/chat/history`)).status(), 401);
+      assert.equal((await anonCtx.request.post(`${apiOrigin}/api/v1/videos/drafts`, { data: {} })).status(), 401);
       await aPage.goto(`${webOrigin}/`);
       await aPage.getByText('Browser Uploaded HLS Video').waitFor();
       await aPage.getByRole('button', { name: 'Next', exact: true }).click();
@@ -1038,7 +1305,7 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await creatorCtx.close();
     });
 
-    await t.test('Journey E (Browser Desktop & Touch): Shorts HLS playback, keyboard, touch swipe, reactions, comments & error retry', async () => {
+    await runJourney(t, 'Journey E (Browser Desktop & Touch): Shorts HLS playback, keyboard, touch swipe, reactions, comments & error retry', async () => {
       const shortsCtx = await newContext({
         viewport: { width: 390, height: 844 },
         hasTouch: true,
@@ -1053,6 +1320,34 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await sPage.getByRole('button', { name: 'Sign In' }).click();
       await waitForSpaPath(sPage, '/studio');
 
+      // Real uploaded Short: playback failure, retry, seeking, and Watch-page navigation.
+      failMediaManifest = true;
+      await sPage.goto(`${webOrigin}/shorts?v=${creatorUploadedShortId}`);
+      await sPage.getByText('Browser Uploaded Portrait Short').waitFor();
+      await sPage.getByText('This Short could not be played.').waitFor({ timeout: 25_000 });
+      failMediaManifest = false;
+      await sPage.getByRole('button', { name: 'Retry', exact: true }).click();
+      await sPage.waitForFunction(() => {
+        const video = document.querySelector('video');
+        return Boolean(video && video.readyState >= 2 && Number.isFinite(video.duration) && video.duration > 0);
+      }, { timeout: 30_000 });
+      if (await sPage.getByRole('button', { name: 'Play', exact: true }).count()) {
+        await sPage.getByRole('button', { name: 'Play', exact: true }).click();
+      }
+      await sPage.waitForFunction(() => {
+        const video = document.querySelector('video');
+        return Boolean(video && !video.paused && video.currentTime > 0.1);
+      }, { timeout: 10_000 });
+      const shortSeek = sPage.getByRole('slider', { name: 'Seek Short' });
+      await shortSeek.waitFor();
+      await shortSeek.focus();
+      await shortSeek.press('Home');
+      await shortSeek.press('ArrowRight');
+      await sPage.waitForFunction(() => (document.querySelector('video')?.currentTime ?? 0) > 0);
+      await sPage.getByRole('link', { name: 'Open in Watch page' }).click();
+      await waitForSpaPath(sPage, `/watch/${creatorUploadedShortId}`);
+      await sPage.getByRole('heading', { name: 'Browser Uploaded Portrait Short' }).waitFor();
+      await sPage.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 1);
       await sPage.goto(`${webOrigin}/shorts`);
       await sPage.getByText('Vertical Short Specimen 1').waitFor();
       try {
@@ -1123,7 +1418,7 @@ test('Phase 7.1 Real Chromium Browser E2E (Journeys A-I, Cross-User Security & F
       await shortsCtx.close();
     });
 
-    await t.test('Journey H & I (Browser): Studio Dashboard analytics (range, empty range, error recovery) & Studio Comments moderation + reload check', async () => {
+    await runJourney(t, 'Journey H & I (Browser): Studio Dashboard analytics (range, empty range, error recovery) & Studio Comments moderation + reload check', async () => {
       const studioCtx = await newContext();
       const page = await studioCtx.newPage();
       page.on('dialog', (dialog) => dialog.accept());

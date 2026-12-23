@@ -2,6 +2,25 @@
 
 ---
 
+## Product-Readiness Batch Verification & E2E Path Fixes - December 22, 2026
+
+Scope: finish and verify the preserved product-readiness batch (public content eligibility, Studio-only AI gate, Studio account/security routing, viewer/channel gating, Shorts playback, UI copy cleanup) on Node v22.24.0 with loopback `watchtube_dev` PostgreSQL and portable Redis 5.0.14.1 on `127.0.0.1:6380` (existing Redis 3.0.504 on `6379` untouched). No `.env` edits, hosted/Neon queries, migrations, deployments, Cloudflare changes, commits, pushes, resets, or cleans were performed. All pre-existing product-batch and external concurrent E2E edits were preserved.
+
+### Session changes
+- `apps/api/tests/public-content-access.test.ts`: moved nested `test()` cases to top level (5 top-level tests) and compiled updated `dist-test`; root cause was nested test registration.
+- `apps/web/tests/e2e/phase7-1-browser-journeys.test.mjs`: updated 4 no-channel post-login waits from `/studio` to `/studio/content`; existing-channel `/studio` waits and external E2E additions (new Access/Short playback journeys, viewer no-channel checks) preserved.
+- Master docs/reports updated: `reports/TEST_RESULTS.md`, `reports/VERIFICATION_LEDGER.json`, `WATCHTUBE_MASTER_COMPLETION_CHECKLIST.md`, `WATCHTUBE_MASTER_ROADMAP.md`, `WATCHTUBE_PROGRESS.md`, `WATCHTUBE_TASK_LOG.md`.
+
+### Verified results
+- Post-batch gates already recorded on Node v22.24.0: Web 137/137, lint exit 0 (39 warnings, 0 errors), `tsc -b` exit 0, build exit 0; Mobile 25/25, typecheck/lint exit 0; Database 17/17, build exit 0; AI 62/62, typecheck/build exit 0; App 21/21, typecheck/lint exit 0; API typecheck exit 0; Worker `tsc --noEmit` exit 0.
+- API full serial: not clean — `api-full-serial-final.log` 512 tests (63 files), 511 pass, 0 fail, 1 cancelled (`founder-bootstrap` isolated PostgreSQL subtest 7 timed out at 120000ms). Exact 62-file rerun `api-full-serial-product.log` reached 222 tests before server restart; public-content-access tests 218-222 passed, no other failures shown, founder-bootstrap `not ok 151` timeout already present. Isolated founder rerun: 6 pass, 1 cancelled timeout. Earlier pre-batch 504/504 not claimed.
+- Worker full suite completed exit 0: 56 tests, 54 pass, 0 fail, 0 cancelled, 2 skipped (two database-backed email-outbox lifecycle/lease tests reported "Database unavailable"; skipped cases not claimed passed). Earlier pre-batch 56/56 is historical only. Root `pnpm build` not rerun post-batch; own Chromium E2E not completed due concurrent external E2E and server restarts.
+- Browser Cloudflare R2 CORS remains unresolved pending actual browser network evidence; no Cloudflare changes.
+
+### Preserved external/user work & blockers
+- External E2E edits and all pre-existing dirty working tree files remain preserved; no git history/stash/reset/clean operations.
+- Blockers/approvals: browser R2 CORS credentials/policy evidence; staging/populated data/hosted worker/deployment and migration target/backup-recovery approval; `founder-bootstrap` 120s timeout resolution or quiet rerun; clean rerun covering the 2 skipped worker email-outbox DB tests; Phase 7 populated/staging/device/quality-switch completion.
+
 ## Upload/Playback Verification Continuation - December 17, 2026
 
 Scope: continue verification of the video upload/playback system from the existing working tree without discarding pre-existing work, editing secret `.env` files, deploying, committing, applying migrations to shared/hosted databases, or changing product visual design. All temporary helpers/logs stayed outside the repository; no secrets were printed.
@@ -2160,7 +2179,44 @@ This update records local-only diagnosis and safe code improvements. The latest 
 - **Processes/temp files:** stopped the app and worker launcher trees and the portable Redis 5 process (port 6380 now closed; Redis 3 on 6379 untouched). Deleted the disposable temp directory (journey scripts/results/logs/screenshots/video/provisioning metadata+secret/reset helper), verification logs/scripts, and journey helper scripts/logs/PIDs; verified absent. No `node.exe` processes from this verification remain.
 
 #### Remaining blockers / owner decisions
-- 8 pre-existing API test failures in the fixed-owner-policy financial/attribution/admin-route work require owner disposition; 1 skipped API test remains.
+- ~~8 pre-existing API test failures in the fixed-owner-policy financial/attribution/admin-route work require owner disposition; 1 skipped API test remains.~~ Resolved 2026-12-22: obsolete fixed-policy test expectations updated; see latest section.
 - Production/staging deployment, hosted worker, populated non-production/seed data beyond the disposable journey, applying pending migrations to hosted/shared DBs, and live payment/FX providers remain approval-gated/`BLOCKED`.
 - Broader Viewer/Creator edge-case, low-bandwidth/device, and production-like populated-data verification remains incomplete; this closes the local disposable real-R2 browser journey and the two defects above, not the entire Phase 7 workstream.
 - Repo changes from this work: modified `apps/api/src/application.ts`, `apps/api/src/routes/health.route.ts`, `apps/api/tests/health.route.test.ts`, `apps/app/lib/navigation.tsx`; added `apps/app/tests/navigation-params.test.ts`; updated the four tracking documents. No other worktree changes were made by this session and all pre-existing modifications/untracked files remain intact.
+
+### 2026-12-22 - Fixed-Policy API Test Stabilization, Mobile Lint Purity & Admin Shorts Fixed-Policy UI
+
+#### Scope & safety boundaries
+- Local-only verification using Node v22.24.0 (`%LOCALAPPDATA%\Programs\node-v22.24.0-win-x64`), loopback PostgreSQL `watchtube_dev` on `127.0.0.1:5432`, and portable Redis 5.0.14.1 on `127.0.0.1:6380` (existing Redis 3.0.504 on `6379` untouched). No `.env` edit, hosted/Neon query, shared/hosted migration, deployment, Cloudflare/R2 setting or credential change, commit, push, reset, or clean was performed. Pre-existing uncommitted changes were preserved.
+
+#### Implemented and verified
+- **Resolved all 8 fixed-owner-policy API failures (obsolete test expectations, no production rule weakening):**
+  - Policy source: `apps/api/src/services/advertising/revenueAttribution.ts` defines `WATCHTUBE_REGULAR_CREATOR_SHARE_BPS = 5000`, `WATCHTUBE_SHORTS_CREATOR_POOL_BPS = 3000`, and `WATCHTUBE_FIXED_ALLOCATION_POLICY` (`WATCHTUBE_OWNER_APPROVED_FIXED_2026`); non-approved policies fail closed with `FIXED_REVENUE_POLICY_REQUIRED` (501). The Shorts admin route returns fixed `30.00%` + `fixedOwnerPolicy: true` on GET and always rejects PUT with `409 FIXED_SHORTS_REVENUE_POLICY`.
+  - `apps/api/tests/db-financial-integration.test.ts`: route with omitted policy/malformed reports now expects 400 validation; direct service null-policy and 5500 bps split still rejected 501 (`AttributionPolicyError`, `FIXED_REVENUE_POLICY_REQUIRED`); fixed 50% expectations updated to `4500/1500/5000` creator and `6000/5000` totals.
+  - `apps/api/tests/db-settlement-multi-currency-integration.test.ts`: provider settlement allocation now expects HTTP 200 and `settlementStatus: 'ALLOCATED'` under the fixed policy.
+  - `apps/api/tests/multi-currency-financial-ledger.test.ts`: standard policy switched to `WATCHTUBE_FIXED_ALLOCATION_POLICY`; expected 50/50 amounts (4000/4000 USD, 425000/425000 RWF, 2250/2250 escrow/platform) and added regression rejecting 5500 bps with `FIXED_REVENUE_POLICY_REQUIRED`.
+  - `apps/api/tests/shorts-monetization-admin.route.test.ts`: router wired with `requireSuperAdmin`; partner ADMIN, MODERATOR, and VIEWER receive 403; GET asserts fixed 30.00% policy and audit history; PUT always asserts 409 `FIXED_SHORTS_REVENUE_POLICY` (including formerly valid 30.00→35.00 and 30.00 requests).
+  - Targeted fixed suites: 62/62 pass.
+- **Mobile lint purity fix:** added pure `createHeartbeatSessionId(now, randomValue)` in `apps/mobile/src/api/telemetry.ts`; `apps/mobile/app/watch/[id].tsx` now keeps `useRef<string | null>(null)` and initializes the session ID lazily inside the playback `useEffect` before sending heartbeats. Added regression test in `apps/mobile/tests/contracts.test.mjs`. Mobile tests 25/25, mobile typecheck exit 0, `expo lint` exit 0.
+- **Next safe product-readiness task — admin Shorts fixed-policy UI:** `apps/web/src/pages/admin/ShortsRateSettings.tsx` now requires `fixedOwnerPolicy === true` in response validation, shows the fixed rate and audit history read-only, explains the owner-fixed policy, and removes the always-rejected `PUT` edit/save path. `apps/web/tests/monetizationPresentation.test.mjs` adds a regression asserting fixed-policy validation, read-only copy, and absence of `apiClient.put` / save controls. Web tests 134/134 pass, Web lint exit 0 (39 warnings, 0 errors), Web build exit 0.
+
+#### Verification runs (Node v22.24.0)
+- API full suite serial (`node -r ./scripts/test-env.cjs --test --test-concurrency=1` over the 62 package-script test files): **504 tests, 504 pass, 0 fail, 0 cancelled, 0 skipped across 45 suites**. Two earlier default-parallel full-suite attempts hit unrelated transient failures under concurrent CPU/DB load (founder isolated-DB integration subtest timed out at 120s; wallet FOR UPDATE concurrency subtest rejected 2 of 6 reservations); both passed in isolation (founder-bootstrap 7/7; db-financial-integration 4/4) before the serial run.
+- API targeted fixed-policy files: 62/62 pass. API typecheck exit 0.
+- Web: 134/134 pass, lint exit 0 (39 warnings, 0 errors), build (`tsc -b && vite build`) exit 0 (existing large-chunk warning).
+- App: 21/21 pass, typecheck exit 0, lint exit 0.
+- Mobile: 25/25 pass, typecheck exit 0, lint exit 0.
+- AI: 62/62 pass, typecheck exit 0. Database: 17/17 pass.
+- Database build exit 0; AI build exit 0; Worker tests **56/56 pass** with queue tests enabled on loopback Redis 5 (6380) and loopback S3 test endpoint (`WATCHTUBE_TEST_S3_ENDPOINT=http://127.0.0.1:9`); root `pnpm build` with process-local loopback overrides and `NODE_ENV=production`: exit 0 (database generate/build, AI build, API build, Next.js 16.5.1 webpack production build, worker `tsc`).
+- `git diff --check` exit 0.
+
+#### For You UI cleanup (2026-12-22)
+- `apps/web/src/pages/ForYouPage.tsx` now shows concise, user-facing status copy for AI-applied and fallback states without exposing provider reason codes.
+- `apps/web/tests/discoveryPages.test.mjs` verifies both states and that the internal reason is absent.
+- Node v22.24.0 focused discovery tests: 3/3 pass; focused oxlint: exit 0.
+
+#### Tracked separately / blockers
+- **Browser R2 CORS remains unverified/unresolved** pending actual browser network evidence; no Cloudflare CORS/credential changes were attempted. Tracked separately from this local test stabilization.
+- Production/staging deployment, populated non-production data, hosted worker deployment, shared/hosted migrations, and live payment/FX providers remain approval-gated.
+- Partner-position wording note: unified master specification and implementation use three replaceable partner `ADMIN` seats (positions 1–3); an older guide/task-log passage mentions two. No security/ownership/position behavior was changed.
+- Session file changes: modified `apps/api/tests/db-financial-integration.test.ts`, `apps/api/tests/db-settlement-multi-currency-integration.test.ts`, `apps/api/tests/multi-currency-financial-ledger.test.ts`, `apps/api/tests/shorts-monetization-admin.route.test.ts`, `apps/mobile/app/watch/[id].tsx`, `apps/mobile/tests/contracts.test.mjs`, `apps/web/src/pages/admin/ShortsRateSettings.tsx`, `apps/web/tests/monetizationPresentation.test.mjs`; added `apps/mobile/src/api/telemetry.ts`; updated master tracking docs and reports. Pre-existing modifications in `.gitignore`, `apps/app/next-env.d.ts`, `apps/app/next.config.mjs`, `apps/app/scripts/with-root-env.cjs`, `apps/app/tests/local-environment.test.ts`, and `apps/app/tsconfig.json` were preserved.

@@ -1375,7 +1375,7 @@ describe('Phase 6C.3: Real Isolated Migrated PostgreSQL Verification & Earnings 
     assert.equal(readyRes.status, 200);
     assert.equal(((await readyRes.json()) as any).settlement.settlementStatus, 'ALLOCATION_READY');
 
-    // Allocate without approved policy fails closed with 501
+    // Allocate using the owner-approved fixed 50% policy
     const allocRes = await fetch(
       `${baseUrl}/api/v1/monetization/provider-settlements/${settlement.id}/allocate`,
       {
@@ -1384,8 +1384,9 @@ describe('Phase 6C.3: Real Isolated Migrated PostgreSQL Verification & Earnings 
         body: JSON.stringify({}),
       }
     );
-    assert.equal(allocRes.status, 501);
-    assert.equal(((await allocRes.json()) as any).code, 'ATTRIBUTION_POLICY_UNCONFIGURED');
+    assert.equal(allocRes.status, 200);
+    const allocBody: any = await allocRes.json();
+    assert.equal(allocBody.settlement.settlementStatus, 'ALLOCATED');
 
     // Audit endpoint works under both prefixes
     const adminAudit = await fetch(`${baseUrl}/api/v1/admin/monetization/reconcile/audit?periodMonth=2026-12`, {

@@ -14,5 +14,6 @@ test('Creator Studio desktop and mobile navigation contain the creator sections,
     ['Overview', 'Content', 'AI Assistant', 'Monetization', 'Comments', 'Settings', 'Support'],
   );
   assert.doesNotMatch(navigation, /Wallets|Transactions|Statements|Earnings breakdown|Escrow|Withdrawals/);
-  assert.equal((source.match(/navigation\.map\(/g) ?? []).length, 2);
+  assert.equal((source.match(/visibleNavigation\.map\(/g) ?? []).length, 2);
+  assert.match(source, /navigation\.filter\(\(\{ to \}\) => \['\/studio\/content', '\/studio\/settings', '\/support'\]\.includes\(to\)\)/);
 });

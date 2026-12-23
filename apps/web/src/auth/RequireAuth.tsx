@@ -50,3 +50,18 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   return children;
 }
+
+export function RequireCreatorChannel({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  const location = useLocation();
+
+  if (state.status !== 'authenticated') {
+    return <RequireAuth>{children}</RequireAuth>;
+  }
+
+  if (state.user.channels.length === 0) {
+    return <Navigate to="/studio/content" replace state={{ from: location.pathname }} />;
+  }
+
+  return children;
+}

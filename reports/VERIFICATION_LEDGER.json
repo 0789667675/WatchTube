@@ -532,5 +532,417 @@
     "fail": 0,
     "cancelled": 0,
     "skipped": 0
+  },
+  {
+    "check": "api-fixed-policy-targeted-2026-12-22",
+    "command": [
+      "node",
+      "-r",
+      "./scripts/test-env.cjs",
+      "--test",
+      "--test-concurrency=1",
+      "dist-test/tests/db-financial-integration.test.js",
+      "dist-test/tests/db-settlement-multi-currency-integration.test.js",
+      "dist-test/tests/multi-currency-financial-ledger.test.js",
+      "dist-test/tests/shorts-monetization-admin.route.test.js"
+    ],
+    "started": "2026-12-22T12:05:13.000Z",
+    "finished": "2026-12-22T12:06:33.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 62,
+    "pass": 62,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "mobile-tests-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/mobile",
+      "test"
+    ],
+    "started": "2026-12-22T12:14:34.000Z",
+    "finished": "2026-12-22T12:14:39.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "mobile-typecheck-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/mobile",
+      "typecheck"
+    ],
+    "started": "2026-12-22T12:14:43.000Z",
+    "finished": "2026-12-22T12:14:44.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "ai-tests-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/ai",
+      "test"
+    ],
+    "started": "2026-12-22T12:14:56.000Z",
+    "finished": "2026-12-22T12:15:06.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 62,
+    "pass": 62,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "ai-typecheck-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/ai",
+      "typecheck"
+    ],
+    "started": "2026-12-22T12:15:08.000Z",
+    "finished": "2026-12-22T12:15:09.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "mobile-lint-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/mobile",
+      "lint"
+    ],
+    "started": "2026-12-22T12:15:16.000Z",
+    "finished": "2026-12-22T12:15:17.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "app-tests-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "test"
+    ],
+    "started": "2026-12-22T12:14:36.000Z",
+    "finished": "2026-12-22T12:15:19.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 21,
+    "pass": 21,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "app-typecheck-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "typecheck"
+    ],
+    "started": "2026-12-22T12:15:22.000Z",
+    "finished": "2026-12-22T12:15:23.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "app-lint-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/app",
+      "lint"
+    ],
+    "started": "2026-12-22T12:15:33.000Z",
+    "finished": "2026-12-22T12:15:34.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "database-tests-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/database",
+      "test"
+    ],
+    "started": "2026-12-22T12:15:44.000Z",
+    "finished": "2026-12-22T12:15:46.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "api-typecheck-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/api",
+      "typecheck"
+    ],
+    "started": "2026-12-22T12:18:36.000Z",
+    "finished": "2026-12-22T12:18:39.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "database-build-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/database",
+      "build"
+    ],
+    "started": "2026-12-22T12:18:37.000Z",
+    "finished": "2026-12-22T12:18:39.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "web-tests-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "test"
+    ],
+    "started": "2026-12-22T12:16:23.000Z",
+    "finished": "2026-12-22T12:18:59.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 134,
+    "pass": 134,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "ai-build-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/ai",
+      "build"
+    ],
+    "started": "2026-12-22T12:19:01.000Z",
+    "finished": "2026-12-22T12:19:03.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "web-lint-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "lint"
+    ],
+    "started": "2026-12-22T12:19:07.000Z",
+    "finished": "2026-12-22T12:19:13.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "web-build-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "build"
+    ],
+    "started": "2026-12-22T12:21:57.000Z",
+    "finished": "2026-12-22T12:22:05.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "api-full-serial-2026-12-22",
+    "command": [
+      "node",
+      "-r",
+      "./scripts/test-env.cjs",
+      "--test",
+      "--test-concurrency=1",
+      "dist-test/tests/*.test.js (62 files)"
+    ],
+    "started": "2026-12-22T12:36:39.000Z",
+    "finished": "2026-12-22T12:39:58.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 504,
+    "pass": 504,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "worker-queue-tests-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/worker",
+      "test"
+    ],
+    "started": "2026-12-22T12:40:57.000Z",
+    "finished": "2026-12-22T12:41:51.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 56,
+    "pass": 56,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "root-production-build-2026-12-22",
+    "command": [
+      "pnpm",
+      "build"
+    ],
+    "started": "2026-12-22T12:43:07.000Z",
+    "finished": "2026-12-22T12:48:02.000Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "web-for-you-discovery-tests-2026-12-22",
+    "command": [
+      "node-v22.24.0",
+      "--test",
+      "tests/discoveryPages.test.mjs",
+      "(cwd: apps/web)"
+    ],
+    "started": "2026-12-22T13:04:13.005Z",
+    "finished": "2026-12-22T13:04:25.467Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "check": "web-for-you-focused-lint-2026-12-22",
+    "command": [
+      "pnpm",
+      "--filter",
+      "@watchtube/web",
+      "exec",
+      "oxlint",
+      "src/pages/ForYouPage.tsx",
+      "tests/discoveryPages.test.mjs"
+    ],
+    "started": "2026-12-22T13:04:25.467Z",
+    "finished": "2026-12-22T13:04:27.186Z",
+    "exitCode": 0,
+    "signal": null
+  },
+  {
+    "check": "post-batch-gates-2026-12-22",
+    "command": [
+      "post-product-readiness-batch verification on Node v22.24.0"
+    ],
+    "started": "2026-12-22T13:36:00.000Z",
+    "finished": "2026-12-22T13:45:00.000Z",
+    "exitCode": 0,
+    "signal": null,
+    "note": "Post-product-readiness-batch gates recorded from prior continuation; timestamps approximate. Web 137/137, lint exit 0 (39 warnings, 0 errors), tsc -b exit 0, build exit 0; Mobile 25/25, typecheck/lint exit 0; Database 17/17, build exit 0; AI 62/62, typecheck/build exit 0; App 21/21, typecheck/lint exit 0; API typecheck exit 0; Worker tsc --noEmit exit 0."
+  },
+  {
+    "check": "api-full-serial-product-2026-12-22",
+    "command": [
+      "node",
+      "-r",
+      "./scripts/test-env.cjs",
+      "--test",
+      "--test-concurrency=1",
+      "dist-test/tests/*.test.js"
+    ],
+    "started": "2026-12-22T14:36:00.000Z",
+    "finished": "2026-12-22T14:52:00.000Z",
+    "exitCode": null,
+    "signal": null,
+    "tests": 512,
+    "pass": 511,
+    "fail": 0,
+    "cancelled": 1,
+    "skipped": 0,
+    "note": "63 compiled files including extra auth.route.test.js. Single cancelled test: founder-bootstrap isolated PostgreSQL subtest 7 exceeded 120000ms timeout. Not a clean full-suite pass; timestamps approximate."
+  },
+  {
+    "check": "founder-isolated-rerun-2026-12-22",
+    "command": [
+      "node",
+      "-r",
+      "./scripts/test-env.cjs",
+      "--test",
+      "--test-concurrency=1",
+      "dist-test/tests/founder-bootstrap.test.js"
+    ],
+    "started": "2026-12-22T14:45:00.000Z",
+    "finished": "2026-12-22T14:48:00.000Z",
+    "exitCode": null,
+    "signal": null,
+    "tests": 7,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 1,
+    "skipped": 0,
+    "note": "Isolated PostgreSQL subtest 7 timed out at 120000ms during concurrent external load. Timestamps approximate."
+  },
+  {
+    "check": "api-full-serial-product-rerun-partial-2026-12-22",
+    "command": [
+      "node",
+      "-r",
+      "./scripts/test-env.cjs",
+      "--test",
+      "--test-concurrency=1"
+    ],
+    "started": "2026-12-22T17:50:00.000Z",
+    "finished": "2026-12-22T17:58:00.000Z",
+    "exitCode": null,
+    "signal": null,
+    "note": "Exact 62 package-script files; cancelled by server restart after test 222. Public-content-access tests 218-222 passed; no other failures shown up to cancellation, but founder-bootstrap had already reported not ok 151 timeout. Not a completed pass; timestamps approximate."
+  },
+  {
+    "check": "worker-full-suite-2026-12-22",
+    "command": [
+      "node",
+      "%TEMP%/opencode/run-worker-tests.cjs",
+      "D:\\watch\\watchtube"
+    ],
+    "started": "2026-12-22T18:05:50.195Z",
+    "finished": "2026-12-22T18:15:31.014Z",
+    "exitCode": 0,
+    "signal": null,
+    "tests": 56,
+    "pass": 54,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 2,
+    "note": "Post-batch worker suite with process-local loopback env. Two skipped tests were database-backed email-outbox lifecycle/concurrent lease tests that reported Database unavailable; skipped cases are not claimed as passed."
   }
 ]

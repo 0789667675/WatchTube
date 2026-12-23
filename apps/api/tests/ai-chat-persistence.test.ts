@@ -37,7 +37,10 @@ const headerAuth: RequestHandler = (req, res, next) => {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }
-  (req as Request & { user?: { id: string; role: string } }).user = { id: userId, role: 'VIEWER' };
+  (req as Request & { user?: { id: string; role: string } }).user = {
+    id: userId,
+    role: req.get('x-test-role') ?? 'VIEWER',
+  };
   next();
 };
 
@@ -89,7 +92,12 @@ test('AI chat persists exchanges, returns conversation identifiers, and scopes h
   const { repository, exchanges, getDeletedFor } = fakeRepository();
   const app = express();
   app.use(express.json());
-  app.use('/api/v1/ai', createAiRouter({ repository, authenticateMiddleware: headerAuth, textService: completeTextService as never }));
+  app.use('/api/v1/ai', createAiRouter({
+    repository,
+    authenticateMiddleware: headerAuth,
+    hasCreatorChannel: async (userId) => userId === USER_ID,
+    textService: completeTextService as never,
+  }));
   const baseUrl = await startHttpServer(app);
 
   const chat = await fetch(`${baseUrl}/api/v1/ai/chat`, {
@@ -140,7 +148,12 @@ test('AI chat does not persist or claim success when the provider is unavailable
   };
   const app = express();
   app.use(express.json());
-  app.use('/api/v1/ai', createAiRouter({ repository, authenticateMiddleware: headerAuth, textService: unavailableTextService as never }));
+  app.use('/api/v1/ai', createAiRouter({
+    repository,
+    authenticateMiddleware: headerAuth,
+    hasCreatorChannel: async (userId) => userId === USER_ID,
+    textService: unavailableTextService as never,
+  }));
   const baseUrl = await startHttpServer(app);
 
   const response = await fetch(`${baseUrl}/api/v1/ai/chat`, {
@@ -159,7 +172,12 @@ test('AI chat rejects more than eight history messages and missing consent', asy
   const { repository, exchanges } = fakeRepository();
   const app = express();
   app.use(express.json());
-  app.use('/api/v1/ai', createAiRouter({ repository, authenticateMiddleware: headerAuth, textService: completeTextService as never }));
+  app.use('/api/v1/ai', createAiRouter({
+    repository,
+    authenticateMiddleware: headerAuth,
+    hasCreatorChannel: async (userId) => userId === USER_ID,
+    textService: completeTextService as never,
+  }));
   const baseUrl = await startHttpServer(app);
 
   const tooMany = await fetch(`${baseUrl}/api/v1/ai/chat`, {
@@ -182,4 +200,45 @@ test('AI chat rejects more than eight history messages and missing consent', asy
   });
   assert.equal(noConsent.status, 400);
   assert.equal(exchanges.length, 0);
+});
+
+test('AI chat and creator assistance require channel ownership, including for staff roles', async () => {
+  const { repository, exchanges, getDeletedFor } = fakeRepository();
+  const app = express();
+  app.use(express.json());
+  app.use('/api/v1/ai', createAiRouter({
+    repository,
+    authenticateMiddleware: headerAuth,
+    hasCreatorChannel: async () => false,
+    textService: completeTextService as never,
+  }));
+  const baseUrl = await startHttpServer(app);
+
+  for (const role of ['VIEWER', 'SUPER_ADMIN']) {
+    const headers = { 'x-test-user': OTHER_USER_ID, 'x-test-role': role, 'content-type': 'application/json' };
+    const chat = await fetch(`${baseUrl}/api/v1/ai/chat`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: 'Hello?' }],
+        consentToExternalProcessing: true,
+      }),
+    });
+    assert.equal(chat.status, 403);
+
+    const history = await fetch(`${baseUrl}/api/v1/ai/chat/history`, {
+      headers: { 'x-test-user': OTHER_USER_ID, 'x-test-role': role },
+    });
+    assert.equal(history.status, 403);
+
+    const assistance = await fetch(`${baseUrl}/api/v1/ai/creator-assistant`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({}),
+    });
+    assert.equal(assistance.status, 403);
+  }
+
+  assert.equal(exchanges.length, 0);
+  assert.deepEqual(getDeletedFor(), []);
 });

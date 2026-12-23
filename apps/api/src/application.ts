@@ -52,7 +52,7 @@ import { createObservabilityMiddleware } from './middleware/observability';
 import { Queue } from 'bullmq';
 import { JWT_SECRET } from './config/jwt';
 import { assertSafeServiceEndpoints } from './config/serviceEndpointSafety';
-import { publicVideoWhere } from './security/publicContent';
+import { publicDiscoveryVideoWhere, publicVideoWhere } from './security/publicContent';
 import { createPublicVideosHandler } from './routes/feed.route';
 import { createHealthRouter } from './routes/health.route';
 import { getStorageConfigurationStatus } from './services/storage.service';
@@ -164,10 +164,7 @@ const channelRouter = createChannelRouter({
           isVerified: true,
           videos: {
             where: {
-              status: { in: ['READY', 'PUBLISHED'] },
-              visibility: 'PUBLIC',
-              copyrightReviewStatus: { not: 'BLOCKED' },
-              isShort: false,
+              ...publicDiscoveryVideoWhere,
             },
             skip: (page - 1) * limit,
             take: limit + 1,

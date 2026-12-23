@@ -65,12 +65,16 @@ test('VideoPlayer implements advertising resilience with fail-open behavior and 
   assert.match(source, /Skip Ad/);
 });
 
-test('ShortsPage enforces vertical 9:16 presentation, duration <= 180s, and reliable navigation', async () => {
+test('ShortsPage requires playable public Shorts and supports seeking and Watch navigation', async () => {
   const source = await readFile(shortsPageUrl, 'utf8');
 
   // Duration limit <= 180s
   assert.match(source, /MAX_SHORT_DURATION_SECONDS\s*=\s*180/);
   assert.match(source, /duration\s*<=\s*MAX_SHORT_DURATION_SECONDS/);
+  assert.match(source, /video\.isShort === true/);
+  assert.match(source, /variant\.playlistUrl\.trim\(\)\.startsWith\('https:\/\/'\)/);
+  assert.match(source, /aria-label="Seek Short"/);
+  assert.match(source, /Open in Watch page/);
 
   // Vertical 9:16 presentation
   assert.match(source, /aspect-\[9\/16\]/);
@@ -96,27 +100,55 @@ test('ShortsContent renders vertical 9:16 presentation, duration limit, and filt
   });
 
   try {
-    const { ShortsContent, MAX_SHORT_DURATION_SECONDS } = await vite.ssrLoadModule('/src/pages/ShortsPage.tsx');
+    const { ShortsContent, MAX_SHORT_DURATION_SECONDS, isPlayablePublicShort } = await vite.ssrLoadModule('/src/pages/ShortsPage.tsx');
     assert.equal(MAX_SHORT_DURATION_SECONDS, 180);
 
     const testVideos = [
       {
         id: 'short-1',
+        isShort: true,
         title: 'Valid Portrait Short',
         duration: 45,
         viewsCount: 150,
         createdAt: '2026-11-20T10:00:00.000Z',
         channel: { name: 'Creator One', handle: 'creator1', isVerified: true },
+        variants: [{ playlistUrl: 'https://media.watchtube.test/short-1/master.m3u8', resolution: '360p' }],
       },
       {
         id: 'long-video',
+        isShort: true,
         title: 'Over 3 Minutes Long Video',
         duration: 240, // Exceeds 180 seconds - must be filtered out!
         viewsCount: 300,
         createdAt: '2026-11-20T10:00:00.000Z',
         channel: { name: 'Creator Two', handle: 'creator2', isVerified: false },
+        variants: [{ playlistUrl: 'https://media.watchtube.test/long/master.m3u8', resolution: '360p' }],
+      },
+      {
+        id: 'no-playlist',
+        isShort: true,
+        title: 'Short Without a Playlist',
+        duration: 20,
+        viewsCount: 1,
+        createdAt: '2026-11-20T10:00:00.000Z',
+        channel: { name: 'Creator Three', handle: 'creator3', isVerified: false },
+        variants: [],
+      },
+      {
+        id: 'missing-duration',
+        isShort: true,
+        title: 'Short Without a Duration',
+        viewsCount: 1,
+        createdAt: '2026-11-20T10:00:00.000Z',
+        channel: { name: 'Creator Four', handle: 'creator4', isVerified: false },
+        variants: [{ playlistUrl: 'https://media.watchtube.test/unknown/master.m3u8', resolution: '360p' }],
       },
     ];
+
+    assert.equal(isPlayablePublicShort(testVideos[0]), true);
+    assert.equal(isPlayablePublicShort(testVideos[1]), false);
+    assert.equal(isPlayablePublicShort(testVideos[2]), false);
+    assert.equal(isPlayablePublicShort(testVideos[3]), false);
 
     const markup = renderToStaticMarkup(createElement(
       MemoryRouter,
@@ -136,10 +168,12 @@ test('ShortsContent renders vertical 9:16 presentation, duration limit, and filt
     assert.match(markup, /Valid Portrait Short/);
     assert.match(markup, /aspect-\[9\/16\]/);
     assert.match(markup, /0:45/);
+    assert.match(markup, /Open in Watch page/);
     assert.doesNotMatch(markup, /Vertical 9:16 videos up to 3 minutes/);
 
     // Over-length video (>180s) must NOT be present
     assert.doesNotMatch(markup, /Over 3 Minutes Long Video/);
+    assert.doesNotMatch(markup, /Short Without a Playlist|Short Without a Duration/);
   } finally {
     await vite.close();
   }

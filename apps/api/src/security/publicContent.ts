@@ -1,13 +1,5 @@
 import type { Prisma } from '@watchtube/database';
 
-export const publicDiscoveryVideoWhere = {
-  status: { in: ['READY', 'PUBLISHED'] },
-  visibility: 'PUBLIC',
-  isShort: false,
-  copyrightReviewStatus: { not: 'BLOCKED' },
-  channel: { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } },
-} satisfies Prisma.VideoWhereInput;
-
 export const publicVideoSelect = {
   id: true,
   isShort: true,
@@ -25,12 +17,30 @@ export const publicVideoSelect = {
 
 export function publicVideoAccessWhere(): Prisma.VideoWhereInput {
   return {
-    status: { in: ['READY', 'PUBLISHED'] },
+    status: 'PUBLISHED',
+    publishedAt: { not: null },
     visibility: { in: ['PUBLIC', 'UNLISTED'] },
     copyrightReviewStatus: { not: 'BLOCKED' },
+    variants: { some: { playlistUrl: { startsWith: 'https://' } } },
+    copyrightClaims: {
+      none: { status: { in: ['OPEN', 'UNDER_REVIEW', 'APPROVED_TAKEDOWN', 'DISPUTED'] } },
+    },
     channel: { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } },
   };
 }
+
+export const publicDiscoveryVideoWhere = {
+  ...publicVideoAccessWhere(),
+  visibility: 'PUBLIC',
+  isShort: false,
+} satisfies Prisma.VideoWhereInput;
+
+export const publicShortDiscoveryVideoWhere = {
+  ...publicVideoAccessWhere(),
+  visibility: 'PUBLIC',
+  isShort: true,
+  duration: { gt: 0, lte: 180 },
+} satisfies Prisma.VideoWhereInput;
 
 export function publicVideoWhere(videoId: string): Prisma.VideoWhereInput {
   return {

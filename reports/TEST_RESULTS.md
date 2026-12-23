@@ -1,5 +1,65 @@
 # Current verification results
 
+## Product-readiness batch verification & E2E path fixes - December 22, 2026
+
+Local verification used Node v22.24.0, loopback `watchtube_dev` PostgreSQL, and portable Redis 5.0.14.1 on `127.0.0.1:6380` (existing Redis 3.0.504 on `6379` untouched). No `.env` edits, hosted/Neon connections, shared/hosted migrations, deployments, Cloudflare setting/credential changes, commit, push, reset, or clean were performed. This section supersedes the fixed-policy results below for the current working tree; earlier results remain historical context only.
+
+### Changes and root causes
+- Preserved the pre-existing product-readiness batch without reverting it:
+  - Public eligibility (`apps/api/src/security/publicContent.ts`, `apps/api/src/application.ts`, `apps/api/src/routes/feed.route.ts`, `apps/api/src/routes/interaction.route.ts`) now requires `PUBLISHED`, `publishedAt`, HTTPS playable media, no active claim, and valid duration for public video/Short lookup, comments/replies, discovery/trending, and Shorts.
+  - `apps/api/src/routes/ai.route.ts`: applied `requireCreatorChannel` to chat, history, delete, and creator-assistant operations for all roles so channel-less accounts cannot bypass Studio-only AI Assistant gating.
+  - Studio account/security routing and viewer/channel gating (`apps/web/src/App.tsx`, `apps/web/src/auth/RequireAuth.tsx`, `apps/web/src/pages/studio/StudioLayout.tsx`, `apps/web/src/pages/studio/SettingsPage.tsx`, `apps/web/src/pages/ProfilePage.tsx`, new `apps/app/app/studio/settings/account/page.tsx`, and `apps/app/app/(viewer)/profile/page.tsx`) route channel-less Studio users to `/studio/content`, keep account/security reachable, and gate viewer/creator actions consistently.
+  - `apps/web/src/pages/ShortsPage.tsx`: only plays `isPlayablePublicShort`, provides seek/retry/Watch controls, and cleans up UI copy; For You fallback copy omits internal provider reason codes.
+- `apps/api/tests/public-content-access.test.ts`: fixed nested `test()` registration by moving cases to top level (5 top-level tests); updated compiled `dist-test` output.
+- `apps/web/tests/e2e/phase7-1-browser-journeys.test.mjs`: changed 4 no-channel post-login waits from `/studio` to `/studio/content`; left 3 existing-channel `/studio` waits unchanged and preserved all external concurrent E2E additions.
+
+### Exact results
+- Post-batch Node v22.24.0 gates: Web 137/137 pass, lint exit 0 (39 warnings, 0 errors), `tsc -b` exit 0, web build exit 0; Mobile 25/25 pass, typecheck/lint exit 0; Database 17/17 pass, build exit 0; AI 62/62 pass, typecheck/build exit 0; App 21/21 pass, typecheck/lint exit 0; API typecheck exit 0; Worker `tsc --noEmit` exit 0.
+- API full serial post-batch: **NOT CLEAN**. `api-full-serial-final.log` (63 compiled test files, including extra `auth.route.test.js`): 512 tests, 511 pass, 0 fail, 1 cancelled — `founder-bootstrap` isolated PostgreSQL subtest 7 (`provisions, authenticates, and persists a Founder session in an isolated real PostgreSQL database`) hit its 120000ms timeout. Exact 62-package-script rerun (`api-full-serial-product.log`) was cancelled by a server restart after 222 tests; public-content-access tests 218-222 passed and no other failures appeared up to that point, but founder-bootstrap had already reported `not ok 151` timeout. Isolated rerun (`founder-isolated.log`): 6 pass, 1 cancelled timeout. Prior pre-batch 504/504 and founder 7/7 are not claimed post-batch.
+- Worker suite post-batch: exit 0 — 56 tests, 54 pass, 0 fail, 0 cancelled, 2 skipped. The two skipped tests were the database-backed email-outbox lifecycle and concurrent lease-isolation tests, which reported "Database unavailable" during the worker run; skipped cases are not claimed as passed. Earlier pre-batch 56/56 is historical only.
+- Root `pnpm build`: not rerun post-batch (earlier 2:48 PM log predates the product batch); the post-batch package builds/typechecks listed above passed.
+- Browser E2E: this session did not complete its own post-fix browser run because of external concurrent E2E activity and repeated server restarts; external E2E edits/runs were preserved. Browser Cloudflare R2 CORS remains unresolved pending actual browser network evidence.
+
+### Remaining blockers / Founder approvals
+- Founder approval/decision needed for: browser R2 CORS credentials/policy and browser network evidence; staging/populated access, hosted worker, and deployment rollout; migration target/backup-recovery approval; increasing the 120s isolated founder-bootstrap timeout or reserving quiet infrastructure for it; clean rerun of the 2 skipped worker email-outbox DB tests; broader Phase 7 populated/staging/device/quality-switch verification.
+
+## For You fallback UI copy - December 22, 2026
+
+- `apps/web/tests/discoveryPages.test.mjs` using Node v22.24.0: 3 tests, 3 pass, 0 fail/cancel/skip.
+- Focused `oxlint` on `ForYouPage.tsx` and `discoveryPages.test.mjs`: exit 0.
+- Updated the For You status copy to omit internal AI-provider reason codes while clearly distinguishing AI-assisted recommendations from the standard fallback. Broader Phase 7 Viewer/Creator verification remains incomplete.
+
+## Fixed-policy API tests, mobile lint & admin Shorts UI - December 22, 2026
+
+Local-only verification used Node v22.24.0, loopback `watchtube_dev` PostgreSQL, and portable Redis 5.0.14.1 on `127.0.0.1:6380` (existing Redis 3.0.504 on `6379` untouched). No `.env` edits, hosted/Neon connections, shared/hosted migrations, deployment, Cloudflare/R2 changes, commit, push, reset, or clean were performed.
+
+### Changes and root causes
+- The 8 API failures were obsolete test expectations after the owner-approved fixed revenue policy, not implementation defects: regular creator share fixed at 50% (`WATCHTUBE_FIXED_ALLOCATION_POLICY`; non-approved split fails closed with `FIXED_REVENUE_POLICY_REQUIRED`), Shorts pool fixed at 30% (GET `fixedOwnerPolicy: true`; PUT always `409 FIXED_SHORTS_REVENUE_POLICY`). Updated `db-financial-integration.test.ts`, `db-settlement-multi-currency-integration.test.ts`, `multi-currency-financial-ledger.test.ts` (plus regression rejecting 5500 bps), and `shorts-monetization-admin.route.test.ts` (`requireSuperAdmin`; partner ADMIN/MODERATOR/VIEWER 403; fixed GET/PUT contract).
+- Two mobile lint purity errors fixed by extracting pure `createHeartbeatSessionId(now, randomValue)` to `apps/mobile/src/api/telemetry.ts` and moving clock/random ID creation from `useRef` initializer into `apps/mobile/app/watch/[id].tsx` playback `useEffect`; regression added to `apps/mobile/tests/contracts.test.mjs`.
+- Next safe product task: `apps/web/src/pages/admin/ShortsRateSettings.tsx` is now read-only under `fixedOwnerPolicy === true`, displays fixed rate and audit history, and removes the always-rejected PUT editor; regression added in `apps/web/tests/monetizationPresentation.test.mjs`.
+
+### Results
+| Check | Result |
+| --- | --- |
+| API targeted fixed-policy files | 62 tests: 62 pass, 0 fail/skip/cancelled |
+| API full suite serial (`--test-concurrency=1`, 62 package test files) | 504 tests: 504 pass, 0 fail/cancelled/skipped across 45 suites |
+| API typecheck | Exit 0 |
+| Web test / lint / build | 134/134 pass; lint exit 0 (39 warnings, 0 errors); `tsc -b && vite build` exit 0 (existing large-chunk warning) |
+| App test / typecheck / lint | 21/21 pass; typecheck exit 0; lint exit 0 |
+| Mobile test / typecheck / lint | 25/25 pass; typecheck exit 0; lint exit 0 |
+| AI test / typecheck / build | 62/62 pass; typecheck exit 0; build exit 0 |
+| Database test / build | 17/17 pass; build exit 0 |
+| Worker suite (queue tests enabled, Redis 5 loopback 6380, loopback S3 test endpoint) | 56 tests: 56 pass, 0 fail/cancelled/skipped |
+| Root `pnpm build` (process-local loopback overrides, `NODE_ENV=production`) | Exit 0 (database generate/build, AI build, API build, Next.js 16.5.1 webpack production build, worker `tsc` all completed) |
+| `git diff --check` | Exit 0 |
+
+### Notes and blockers
+- Two earlier default-parallel API full-suite attempts hit unrelated transient failures under concurrent load: founder isolated-DB integration subtest timed out at 120s (isolated rerun 7/7 pass) and wallet `FOR UPDATE` concurrency subtest rejected 2 of 6 reservations (isolated rerun 4/4 pass). The serial full-suite run is the claimed result.
+- Browser Cloudflare R2 CORS behavior remains unverified/unresolved pending actual browser network evidence; tracked separately and unchanged.
+- Production/staging deployment, populated data, hosted worker, shared/hosted migrations, and live payment/FX providers remain approval-gated. The unified spec and code use three partner ADMIN seats; an older guide passage says two (no behavior changed).
+
+---
+
 ## Root-env upload continuation - December 17, 2026
 
 - After the owner updated the existing root R2 credential pair, a fresh root-env storage process generated a presigned PUT URL for a uniquely named temporary object in `watchtube-raw-uploads`. The URL, signature, and credential values were not recorded.

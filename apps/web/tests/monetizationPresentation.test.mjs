@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 const monetizationPageUrl = new URL('../src/pages/studio/MonetizationPage.tsx', import.meta.url);
+const shortsRateSettingsUrl = new URL('../src/pages/admin/ShortsRateSettings.tsx', import.meta.url);
 
 test('Monetization explains manual review without promising approval or inventing thresholds', async () => {
   const source = await readFile(monetizationPageUrl, 'utf8');
@@ -24,4 +25,16 @@ test('Monetization uses verified earnings only and clearly states financial avai
   assert.doesNotMatch(source, /getApiErrorMessage/);
   assert.match(source, /Monetization status is unavailable right now\. Please try again later\./);
   assert.match(source, /The application could not be confirmed\. Please try again later\./);
+});
+
+test('Shorts monetization rate admin card is read-only under the fixed owner policy', async () => {
+  const source = await readFile(shortsRateSettingsUrl, 'utf8');
+
+  assert.match(source, /settings\.fixedOwnerPolicy === true/);
+  assert.match(source, /fixed by the owner revenue policy/i);
+  assert.match(source, /read-only in the admin portal/i);
+  assert.match(source, /This rate cannot be edited/i);
+  assert.doesNotMatch(source, /apiClient\.put/);
+  assert.doesNotMatch(source, /Save rate/);
+  assert.doesNotMatch(source, /New rate \(/);
 });

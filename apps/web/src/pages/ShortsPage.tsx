@@ -23,6 +23,15 @@ import { formatDuration, formatViewCount, type ViewerVideo } from '../components
 
 export const MAX_SHORT_DURATION_SECONDS = 180;
 
+export function isPlayablePublicShort(video: ViewerVideo): boolean {
+  return video.isShort === true
+    && typeof video.duration === 'number'
+    && Number.isFinite(video.duration)
+    && video.duration > 0
+    && video.duration <= MAX_SHORT_DURATION_SECONDS
+    && Boolean(video.variants?.some((variant) => variant.playlistUrl.trim().startsWith('https://')));
+}
+
 interface ShortsResponse {
   videos: ViewerVideo[];
   pagination: { page: number; limit: number; hasMore: boolean };
@@ -64,10 +73,7 @@ export function ShortsContent({
   initialVideoId,
   onActiveVideoChange,
 }: ShortsContentProps) {
-  // Only portrait videos with duration <= 180 seconds are eligible Shorts
-  const eligibleVideos = videos.filter(
-    (video) => video.duration == null || video.duration <= MAX_SHORT_DURATION_SECONDS,
-  );
+  const eligibleVideos = videos.filter(isPlayablePublicShort);
 
   const initialIndex = initialVideoId
     ? eligibleVideos.findIndex((v) => v.id === initialVideoId)
@@ -93,6 +99,7 @@ export function ShortsContent({
   const [shortPlaybackAttempt, setShortPlaybackAttempt] = useState(0);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [shortUnavailable, setShortUnavailable] = useState(false);
+  const [playbackPosition, setPlaybackPosition] = useState({ currentTime: 0, duration: 0 });
 
   const sectionRef = useRef<HTMLElement>(null);
   const videoElementRef = useRef<HTMLVideoElement>(null);
@@ -188,7 +195,15 @@ export function ShortsContent({
     setIsPlaying(true);
     setShortPlaybackErrorState(null);
     setAutoplayBlocked(false);
+    setPlaybackPosition({ currentTime: 0, duration: 0 });
   }, [activeVideoId]);
+
+  const updatePlaybackPosition = (video: HTMLVideoElement) => {
+    setPlaybackPosition({
+      currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
+      duration: Number.isFinite(video.duration) ? video.duration : 0,
+    });
+  };
 
   // Keep the address bar in sync with the Short currently on screen.
   useEffect(() => {
@@ -425,7 +440,7 @@ export function ShortsContent({
 
       {!isLoading && !error && eligibleVideos.length === 0 && (
         <div className="mt-8 rounded-card border border-border bg-surface-light p-8 text-center dark:bg-surface-dark">
-          <h2 className="font-semibold">No Shorts yet</h2>
+          <p className="text-sm text-text-muted">No playable public Shorts are available.</p>
         </div>
       )}
 
@@ -466,6 +481,9 @@ export function ShortsContent({
                       message: 'This Short could not be played.',
                     })
                   }
+                  onLoadedMetadata={(event) => updatePlaybackPosition(event.currentTarget)}
+                  onDurationChange={(event) => updatePlaybackPosition(event.currentTarget)}
+                  onTimeUpdate={(event) => updatePlaybackPosition(event.currentTarget)}
                   className="h-full w-full cursor-pointer object-cover"
                 />
                 {shortPlaybackError && (
@@ -478,6 +496,12 @@ export function ShortsContent({
                     >
                       Retry
                     </button>
+                    <Link
+                      to={`/watch/${activeVideo.id}`}
+                      className="rounded-control border border-white/30 px-4 py-1.5 text-xs font-semibold hover:bg-white/10"
+                    >
+                      Open in Watch page
+                    </Link>
                   </div>
                 )}
               </>
@@ -581,6 +605,31 @@ export function ShortsContent({
               <p className="mt-1 text-xs text-white/70">
                 {formatViewCount(activeVideo.viewsCount)}
               </p>
+              {playbackPosition.duration > 0 && (
+                <input
+                  type="range"
+                  aria-label="Seek Short"
+                  min={0}
+                  max={playbackPosition.duration}
+                  step={0.1}
+                  value={Math.min(playbackPosition.currentTime, playbackPosition.duration)}
+                  onChange={(event) => {
+                    const nextTime = Number(event.target.value);
+                    if (!Number.isFinite(nextTime)) return;
+                    if (videoElementRef.current && videoElementRef.current.seekable.length > 0) {
+                      videoElementRef.current.currentTime = nextTime;
+                    }
+                    setPlaybackPosition((current) => ({ ...current, currentTime: nextTime }));
+                  }}
+                  className="mt-2 w-full accent-cyan-400"
+                />
+              )}
+              <Link
+                to={`/watch/${activeVideo.id}`}
+                className="mt-1 inline-flex text-xs font-semibold text-white/90 hover:underline"
+              >
+                Open in Watch page
+              </Link>
             </div>
           </div>
 

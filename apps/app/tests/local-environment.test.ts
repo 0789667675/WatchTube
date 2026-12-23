@@ -81,4 +81,10 @@ test('the Next dev launcher applies the loopback Redis endpoint before spawning'
   assert.match(source, /WATCHTUBE_LOCAL_ONLY = '1'/);
   assert.match(source, /process\.env\.PORT = inheritedPort\?\.trim\(\) \|\| '3000'/);
   assert.match(source, /process\.env\.API_ALLOWED_ORIGINS = localOrigin/);
+  assert.match(source, /process\.env\.WATCHTUBE_NEXT_DIST_DIR = '\.next-local'/);
+});
+
+test('the app build directory can be isolated for a local-only runtime', async () => {
+  const source = await readFile(new URL('../next.config.mjs', import.meta.url), 'utf8');
+  assert.match(source, /distDir: process\.env\.WATCHTUBE_NEXT_DIST_DIR \|\| '\.next'/);
 });

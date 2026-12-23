@@ -22,7 +22,7 @@ import { ChannelPage } from './pages/ChannelPage';
 import { SettingsPage } from './pages/studio/SettingsPage';
 import { CommentsPage } from './pages/studio/CommentsPage';
 import { AuthProvider } from './auth/AuthProvider';
-import { RequireAuth } from './auth/RequireAuth';
+import { RequireAuth, RequireCreatorChannel } from './auth/RequireAuth';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { AssistantPage } from './pages/studio/AssistantPage';
@@ -47,7 +47,7 @@ function App() {
             <Route path="shorts" element={<ShortsPage />} />
             <Route path="channel/:handle" element={<ChannelPage />} />
             <Route path="watch/:id" element={<WatchPage />} />
-            <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+            <Route path="profile" element={<Navigate to="/studio/settings/account" replace />} />
             <Route path="notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
             {/* AI is available only inside Creator Studio. Public bookmarks are
                 redirected into the protected Studio experience, never shown here. */}
@@ -66,12 +66,13 @@ function App() {
           </Route>
 
           <Route path="/studio" element={<RequireAuth><StudioLayout /></RequireAuth>}>
-            <Route index element={<DashboardPage />} />
+            <Route index element={<RequireCreatorChannel><DashboardPage /></RequireCreatorChannel>} />
             <Route path="content" element={<ContentPage />} />
-            <Route path="monetization" element={<MonetizationPage />} />
-            <Route path="comments" element={<CommentsPage />} />
-            <Route path="assistant" element={<AssistantPage />} />
+            <Route path="monetization" element={<RequireCreatorChannel><MonetizationPage /></RequireCreatorChannel>} />
+            <Route path="comments" element={<RequireCreatorChannel><CommentsPage /></RequireCreatorChannel>} />
+            <Route path="assistant" element={<RequireCreatorChannel><AssistantPage /></RequireCreatorChannel>} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="settings/account" element={<ProfilePage />} />
           </Route>
           {ADMIN_ROUTES.FOUNDER_PORTAL && <Route path={ADMIN_ROUTES.FOUNDER_PORTAL} element={<FounderEntry />} />}
           {ADMIN_ROUTES.PARTNER_ADMIN_PORTAL && <Route path={ADMIN_ROUTES.PARTNER_ADMIN_PORTAL} element={<RequireAuth><PartnerAdminPortal /></RequireAuth>} />}

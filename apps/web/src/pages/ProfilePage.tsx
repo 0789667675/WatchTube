@@ -20,13 +20,17 @@ export function ProfilePage() {
   return (
     <section className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
       <header className="rounded-card border border-border bg-surface-light p-6 dark:bg-surface-dark sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight">Account &amp; profile</h1>
+          <Link to="/studio/settings" className="text-sm font-semibold text-brand-dark hover:underline">
+            Studio settings
+          </Link>
+        </div>
         <p className="mt-2 break-all text-sm text-text-muted">{state.user.email}</p>
       </header>
 
       <section className="mt-6 rounded-card border border-border bg-surface-light p-6 dark:bg-surface-dark" aria-labelledby="email-verification-heading">
         <h2 id="email-verification-heading" className="text-lg font-bold">Email verification</h2>
-        <p className="mt-2 text-sm text-text-muted">Request a verification link for your account email.</p>
         {verificationError && <p role="alert" className="mt-3 text-sm text-status-warning">{verificationError}</p>}
         {verificationMessage && <p role="status" className="mt-3 text-sm text-text-muted">{verificationMessage}</p>}
         <button

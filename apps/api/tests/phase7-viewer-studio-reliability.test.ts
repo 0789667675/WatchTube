@@ -519,6 +519,12 @@ test('public channel handle route normalizes missing @ prefix and blocks empty h
 
 test('publicContent and home discovery enforce copyright block and creator account restrictions consistently', async () => {
   const accessFilter = publicVideoAccessWhere();
+  assert.deepEqual(accessFilter.status, 'PUBLISHED');
+  assert.deepEqual(accessFilter.publishedAt, { not: null });
+  assert.deepEqual(accessFilter.variants, { some: { playlistUrl: { startsWith: 'https://' } } });
+  assert.deepEqual(accessFilter.copyrightClaims, {
+    none: { status: { in: ['OPEN', 'UNDER_REVIEW', 'APPROVED_TAKEDOWN', 'DISPUTED'] } },
+  });
   assert.deepEqual(accessFilter.copyrightReviewStatus, { not: 'BLOCKED' });
   assert.deepEqual(accessFilter.channel, { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } });
   assert.deepEqual(publicDiscoveryVideoWhere.copyrightReviewStatus, { not: 'BLOCKED' });

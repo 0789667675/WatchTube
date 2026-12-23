@@ -56,10 +56,10 @@ export function ForYouContent({
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">For You</h1>
           <p className="mt-1 text-sm text-text-muted">
             {aiRerank?.status === 'applied'
-              ? 'AI re-ranked your personalized public-video candidates'
+              ? 'AI-assisted recommendations are on.'
               : aiRerank?.status === 'fallback'
-                ? `AI re-ranking unavailable (${aiRerank.reason ?? 'unknown'}); showing standard recommendations`
-                : strategy === 'personalized' ? 'Personalized recommendations based on your activity' : 'Discovering new content for you'}
+                ? 'Showing standard recommendations.'
+                : strategy === 'personalized' ? 'Personalized from your activity.' : ''}
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:items-end">

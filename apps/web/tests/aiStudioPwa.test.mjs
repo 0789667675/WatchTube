@@ -44,7 +44,7 @@ function mockAuth(overrides = {}) {
   };
 }
 
-async function renderWithProviders(vite, element) {
+async function renderWithProviders(vite, element, authValue = mockAuth()) {
   const { AuthContext } = await vite.ssrLoadModule('/src/auth/authContext.ts');
   const { ThemeContext } = await vite.ssrLoadModule('/src/components/theme/ThemeProvider.tsx');
   return renderToStaticMarkup(
@@ -54,7 +54,7 @@ async function renderWithProviders(vite, element) {
       createElement(
         MemoryRouter,
         { initialEntries: ['/studio/assistant'] },
-        createElement(AuthContext.Provider, { value: mockAuth() }, element),
+        createElement(AuthContext.Provider, { value: authValue }, element),
       ),
     ),
   );
@@ -87,8 +87,31 @@ test('AI Assistant is absent from public navigation, Home, and the public viewer
   assert.doesNotMatch(nextHome, /assistant/i);
 
   // Studio remains the only AI surface and still reuses the real chat backend.
-  assert.match(appRoutes, /path="assistant" element=\{<AssistantPage \/>\}/);
+  assert.match(appRoutes, /path="assistant" element=\{<RequireCreatorChannel><AssistantPage \/><\/RequireCreatorChannel>\}/);
   assert.match(studioAssistantPage, /AssistantPage as default/);
+});
+
+test('Profile and security live inside protected Studio settings, not global navigation', async () => {
+  const [sidebar, accountControls, appRoutes, profilePage, settingsPage, legacyProfileRoute, accountRoute] = await Promise.all([
+    readFile(new URL('../src/components/layout/Sidebar.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/account/AccountControls.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/ProfilePage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/studio/SettingsPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../../app/app/(viewer)/profile/page.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../../app/app/studio/settings/account/page.tsx', import.meta.url), 'utf8'),
+  ]);
+
+  assert.doesNotMatch(sidebar, /to="\/profile"|label:\s*'Profile'/);
+  assert.doesNotMatch(accountControls, /\/profile|ChannelAvatar/);
+  assert.match(appRoutes, /path="profile" element=\{<Navigate to="\/studio\/settings\/account" replace \/>}/);
+  assert.match(appRoutes, /path="settings\/account" element=\{<ProfilePage \/>}/);
+  assert.match(appRoutes, /path="settings" element=\{<SettingsPage \/>}/);
+  assert.match(settingsPage, /to="\/studio\/settings\/account"/);
+  assert.match(profilePage, /AccountSecurityPanel/);
+  assert.match(profilePage, /Email verification/);
+  assert.match(legacyProfileRoute, /redirect\('\/studio\/settings\/account'\)/);
+  assert.match(accountRoute, /ProfilePage as default/);
 });
 
 test('Studio navigation always shows the AI Assistant entry for creators', async () => {
@@ -101,6 +124,23 @@ test('Studio navigation always shows the AI Assistant entry for creators', async
   });
 });
 
+test('viewers without a channel see onboarding and account settings but not creator tools or AI Assistant', async () => {
+  await withVite(async (vite) => {
+    const { StudioLayout } = await vite.ssrLoadModule('/src/pages/studio/StudioLayout.tsx');
+    const auth = mockAuth({
+      state: {
+        ...mockAuth().state,
+        user: { ...mockAuth().state.user, role: 'VIEWER', channels: [] },
+      },
+    });
+    const html = await renderWithProviders(vite, createElement(StudioLayout), auth);
+    assert.match(html, /Content/);
+    assert.match(html, /Settings/);
+    assert.doesNotMatch(html, /AI Assistant|Monetization|Comments|Overview/);
+    assert.doesNotMatch(html, /Upload video/);
+  });
+});
+
 test('Studio AI Assistant page embeds the WatchTube assistant chat', async () => {
   await withVite(async (vite) => {
     const { AssistantPage } = await vite.ssrLoadModule('/src/pages/studio/AssistantPage.tsx');
@@ -109,6 +149,24 @@ test('Studio AI Assistant page embeds the WatchTube assistant chat', async () =>
     assert.match(html, /Ask a general question/);
     assert.match(html, /Human Support/);
   });
+});
+
+test('UI cleanup preserves account security, AI consent, notification security, and financial disclosures', async () => {
+  const [security, assistant, notifications, monetization] = await Promise.all([
+    readFile(new URL('../src/components/account/AccountSecurityPanel.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/WatchTubeAssistantPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/NotificationsPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/pages/studio/MonetizationPage.tsx', import.meta.url), 'utf8'),
+  ]);
+
+  assert.match(security, /revoke sessions you do not recognize/);
+  assert.match(security, /Changing your password signs out every device/);
+  assert.match(assistant, /operator-configured AI inference service/);
+  assert.match(assistant, /Messages are saved to your account/);
+  assert.match(notifications, /Security alerts are always delivered/);
+  assert.match(notifications, /emailSecurityAlerts.*locked: true/);
+  assert.match(monetization, /applying does not guarantee approval/);
+  assert.match(monetization, /No fees or payout schedule are provided here/);
 });
 
 test('Account security panel renders sessions and change-password controls', async () => {

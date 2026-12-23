@@ -13,12 +13,10 @@ const PAGE_SIZE = 20;
 
 const preferenceGroups: Array<{
   heading: string;
-  description: string;
   items: Array<{ key: keyof NotificationPreferences; label: string; locked?: boolean }>;
 }> = [
   {
     heading: 'In-app notifications',
-    description: 'Shown in the WatchTube notification centre.',
     items: [
       { key: 'inAppFinancialAlerts', label: 'Payments, withdrawals and revenue' },
       { key: 'inAppVideoProcessing', label: 'Video processing and publication' },
@@ -27,7 +25,6 @@ const preferenceGroups: Array<{
   },
   {
     heading: 'Email notifications',
-    description: 'Sent only when email delivery is configured by the operator.',
     items: [
       { key: 'emailSecurityAlerts', label: 'Security alerts (always on)', locked: true },
       { key: 'emailFinancialTransfers', label: 'Payments and withdrawals' },
@@ -175,7 +172,7 @@ export function NotificationsPage() {
   };
 
   if (state.status === 'loading') {
-    return <p className="mx-auto max-w-3xl px-4 py-10 text-sm text-text-muted">Checking your sessionÃ¢â‚¬Â¦</p>;
+    return <p className="mx-auto max-w-3xl px-4 py-10 text-sm text-text-muted">Checking your session...</p>;
   }
   if (state.status !== 'authenticated') {
     return (
@@ -230,9 +227,6 @@ export function NotificationsPage() {
         ) : notifications.length === 0 ? (
           <div className="rounded-card border border-border bg-surface-light p-8 text-center dark:bg-surface-dark">
             <p className="font-semibold">No notifications {unreadOnly ? 'unread' : 'yet'}</p>
-            <p className="mt-1 text-sm text-text-muted">
-              Payment, processing, moderation and platform updates appear here.
-            </p>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -276,7 +270,6 @@ export function NotificationsPage() {
             {preferenceGroups.map((group) => (
               <fieldset key={group.heading} className="rounded-card border border-border bg-surface-light p-5 dark:bg-surface-dark">
                 <legend className="px-1 font-semibold">{group.heading}</legend>
-                <p className="mt-1 text-sm text-text-muted">{group.description}</p>
                 <div className="mt-4 space-y-3">
                   {group.items.map((item) => (
                     <label key={item.key} className="flex min-h-11 cursor-pointer items-center justify-between gap-4">

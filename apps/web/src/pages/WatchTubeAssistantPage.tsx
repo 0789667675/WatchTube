@@ -101,8 +101,10 @@ export function WatchTubeAssistantPage() {
         })));
         setShowSuggestions(false);
       })
-      .catch(() => {
-        // History is best-effort on load; sending surfaces persistence errors explicitly.
+      .catch((requestError: unknown) => {
+        if (!controller.signal.aborted) {
+          setError(getApiErrorMessage(requestError, 'Saved conversations could not be loaded.'));
+        }
       });
     return () => controller.abort();
   }, [capability?.enabled]);
@@ -271,12 +273,12 @@ export function WatchTubeAssistantPage() {
   return (
     <section className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-3xl flex-col px-4 py-6 sm:px-6">
       <header className="border-b border-border pb-5">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
           <Sparkles className="h-6 w-6 text-brand-primary" aria-hidden="true" />
-          WatchTube AI Assistant
-        </h1>
+          AI chat
+        </h2>
         <p className="mt-2 text-sm text-text-muted">
-          Optional conversational help. It cannot access your account, watch history, or video contents and cannot take actions.
+          Chat cannot access your account, watch history, or video contents and cannot take actions.
         </p>
         {capability && !capability.enabled && (
           <p role="status" className="mt-4 rounded-control border border-border p-3 text-sm text-text-muted">
@@ -285,7 +287,7 @@ export function WatchTubeAssistantPage() {
         )}
         {capability?.enabled && (
           <p className="mt-3 text-xs text-text-muted">
-            Messages are sent only after you opt in, are saved to your account so you can resume this conversation, and may be inaccurate.
+            Messages may be inaccurate.
           </p>
         )}
       </header>

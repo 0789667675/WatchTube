@@ -32,6 +32,7 @@ import {
   type RecommendationCandidate,
   type ViewerActivity,
 } from '../src/services/recommendation.service';
+import { publicDiscoveryVideoWhere, publicShortDiscoveryVideoWhere } from '../src/security/publicContent';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const CHANNEL_ID = '22222222-2222-4222-8222-222222222222';
@@ -126,7 +127,7 @@ afterEach(async () => {
   activeServers = [];
 });
 
-test('home feed returns real repository results with public and ready filters', async () => {
+test('home feed returns real repository results with published, playable public filters', async () => {
   let query: Prisma.VideoFindManyArgs | undefined;
   const app = express();
   app.get('/api/v1/videos', createPublicVideosHandler(async (args) => {
@@ -137,13 +138,8 @@ test('home feed returns real repository results with public and ready filters', 
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), [video]);
-  assert.deepEqual(query?.where, {
-    status: { in: ['READY', 'PUBLISHED'] },
-    visibility: 'PUBLIC',
-    isShort: false,
-    copyrightReviewStatus: { not: 'BLOCKED' },
-    channel: { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } },
-  });
+  assert.deepEqual(query?.where, publicDiscoveryVideoWhere);
+  assert.equal('title' in (query?.where ?? {}), false);
   assert.deepEqual(query?.select, {
     id: true,
     isShort: true,
@@ -300,10 +296,13 @@ test('trending SQL applies public eligibility filters and bounds ranked results 
   const endExclusive = new Date();
   const query = buildTrendingQuery({ windowStart, baselineStart, endExclusive, take: 13, skip: 24 });
 
-  assert.match(query.sql, /video\."status" IN \('READY', 'PUBLISHED'\)/);
+  assert.match(query.sql, /video\."status" = 'PUBLISHED'/);
+  assert.match(query.sql, /video\."publishedAt" IS NOT NULL/);
   assert.match(query.sql, /video\."visibility" = 'PUBLIC'/);
   assert.match(query.sql, /video\."copyrightReviewStatus" <> 'BLOCKED'/);
   assert.match(query.sql, /creator\."status" NOT IN \('RESTRICTED', 'SUSPENDED'\)/);
+  assert.match(query.sql, /variant\."playlistUrl" LIKE 'https:\/\/%'/);
+  assert.match(query.sql, /claim\."status" IN \('OPEN', 'UNDER_REVIEW', 'APPROVED_TAKEDOWN', 'DISPUTED'\)/);
   assert.match(query.sql, /view_event\."isValidView" = TRUE/);
   assert.match(query.sql, /video_like\."isDislike" = FALSE/);
   assert.match(query.sql, /ORDER BY \(/);
@@ -383,11 +382,7 @@ test('search returns separately paginated public video and creator results', asy
     pagination: { page: 2, limit: 3, hasMoreVideos: true, hasMoreChannels: true },
   });
   assert.deepEqual(videoQuery?.where, {
-    status: { in: ['READY', 'PUBLISHED'] },
-    visibility: 'PUBLIC',
-    isShort: false,
-    copyrightReviewStatus: { not: 'BLOCKED' },
-    channel: { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } },
+    ...publicDiscoveryVideoWhere,
     OR: [
       { title: { contains: 'music', mode: 'insensitive' } },
       { description: { contains: 'music', mode: 'insensitive' } },
@@ -525,7 +520,7 @@ test('search returns empty public result sets and hides database failures', asyn
   });
 });
 
-test('Shorts feed returns only published public Shorts and rejects invalid pagination', async () => {
+test('Shorts feed requires playable published Shorts and rejects invalid pagination', async () => {
   let shortsQuery: Prisma.VideoFindManyArgs | undefined;
   const app = express();
   app.use('/api/v1/feed', createFeedRouter(
@@ -542,10 +537,14 @@ test('Shorts feed returns only published public Shorts and rejects invalid pagin
   assert.equal(body.videos.length, 1);
   assert.equal(body.videos[0].isShort, true);
   assert.equal(body.pagination.hasMore, true);
-  assert.equal((shortsQuery?.where as { isShort?: boolean })?.isShort, true);
+  assert.deepEqual(shortsQuery?.where, publicShortDiscoveryVideoWhere);
   assert.ok(
     Boolean((shortsQuery?.select as { variants?: { select?: { playlistUrl?: boolean } } })?.variants?.select?.playlistUrl),
     'Shorts feed query must include HLS playlistUrl variants for playback',
+  );
+  assert.deepEqual(
+    (shortsQuery?.select as { variants?: { where?: unknown } })?.variants?.where,
+    { playlistUrl: { startsWith: 'https://' } },
   );
 
   const invalid = await fetch(`${baseUrl}/api/v1/feed/shorts?page=0`);
@@ -606,11 +605,7 @@ test('subscriptions reject unauthenticated requests and return only public video
   });
   assert.deepEqual(query?.where, {
     channelId: { in: [CHANNEL_ID] },
-    status: { in: ['READY', 'PUBLISHED'] },
-    visibility: 'PUBLIC',
-    isShort: false,
-    copyrightReviewStatus: { not: 'BLOCKED' },
-    channel: { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } },
+    ...publicDiscoveryVideoWhere,
   });
 });
 
@@ -815,13 +810,7 @@ test('For You balances creators while preserving the ordered candidate set', () 
 
 test('For You query uses eligible public projections and scopes every private signal to the viewer', () => {
   const candidateQuery = buildRecommendationCandidateQuery();
-  assert.deepEqual(candidateQuery.where, {
-    status: { in: ['READY', 'PUBLISHED'] },
-    visibility: 'PUBLIC',
-    isShort: false,
-    copyrightReviewStatus: { not: 'BLOCKED' },
-    channel: { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } },
-  });
+  assert.deepEqual(candidateQuery.where, publicDiscoveryVideoWhere);
   assert.deepEqual(candidateQuery.select, {
     id: true,
     isShort: true,

@@ -3,7 +3,7 @@ import express, { RequestHandler } from 'express';
 import { createServer, Server } from 'node:http';
 import { afterEach, test } from 'node:test';
 import { AuthRequest } from '../src/middleware/auth';
-import { requireAdministrator } from '../src/middleware/admin';
+import { requireSuperAdmin } from '../src/middleware/admin';
 import {
   createShortsMonetizationAdminRouter,
   ShortsMonetizationAdminRepository,
@@ -64,7 +64,7 @@ function createRepository(
 
 async function startServer(
   repository: ShortsMonetizationAdminRepository,
-  role: 'ADMIN' | 'MODERATOR' | 'VIEWER' | null = 'ADMIN',
+  role: 'SUPER_ADMIN' | 'ADMIN' | 'MODERATOR' | 'VIEWER' | null = 'SUPER_ADMIN',
 ): Promise<string> {
   const app = express();
   app.use(express.json());
@@ -79,7 +79,7 @@ async function startServer(
   app.use(
     '/api/v1/admin/monetization',
     authenticate,
-    createShortsMonetizationAdminRouter(requireAdministrator, repository),
+    createShortsMonetizationAdminRouter(requireSuperAdmin, repository),
   );
 
   const server = createServer(app);
@@ -106,6 +106,7 @@ test('Shorts rate endpoint returns the database-backed default and its audit his
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     ratePercent: '30.00',
+    fixedOwnerPolicy: true,
     updatedAt: '2026-11-20T12:00:00.000Z',
     updatedById: null,
     history: [],
@@ -123,63 +124,50 @@ test('missing database settings fail closed instead of returning a success-shape
   });
 });
 
-test('only administrators can read or change the Shorts rate', async () => {
+test('only the Founder SUPER_ADMIN can read the fixed Shorts rate', async () => {
   const { repository } = createRepository();
   const signedOutUrl = await startServer(repository, null);
-  const signedOut = await fetch(`${signedOutUrl}${RATE_PATH}`);
-  assert.equal(signedOut.status, 401);
+  assert.equal((await fetch(`${signedOutUrl}${RATE_PATH}`)).status, 401);
 
-  const moderatorUrl = await startServer(repository, 'MODERATOR');
-  const moderator = await fetch(`${moderatorUrl}${RATE_PATH}`, {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ratePercent: '25.00' }),
-  });
-  assert.equal(moderator.status, 403);
+  for (const role of ['ADMIN', 'MODERATOR', 'VIEWER'] as const) {
+    const restrictedUrl = await startServer(repository, role);
+    assert.equal((await fetch(`${restrictedUrl}${RATE_PATH}`)).status, 403, `${role} must be denied`);
+    const change = await fetch(`${restrictedUrl}${RATE_PATH}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ratePercent: '25.00' }),
+    });
+    assert.equal(change.status, 403, `${role} must be denied`);
+  }
 });
 
-test('rate changes persist the actor and old/new values in the audit record', async () => {
+test('rate changes are rejected by the fixed Founder policy without mutating the audit history', async () => {
   const { repository, changes } = createRepository();
   const baseUrl = await startServer(repository);
 
-  const firstUpdate = await fetch(`${baseUrl}${RATE_PATH}`, {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ratePercent: '25.00' }),
-  });
+  for (const ratePercent of ['25.00', '50.00']) {
+    const response = await fetch(`${baseUrl}${RATE_PATH}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ratePercent }),
+    });
+    assert.equal(response.status, 409);
+    assert.deepEqual(await response.json(), {
+      error: 'The Shorts creator pool is fixed at 30.00%.',
+      code: 'FIXED_SHORTS_REVENUE_POLICY',
+    });
+  }
+  assert.equal(changes.length, 0);
 
-  assert.equal(firstUpdate.status, 200);
-  assert.deepEqual(await firstUpdate.json(), {
-    ratePercent: '25.00',
-    updatedAt: '2026-11-20T12:30:00.000Z',
-    updatedById: ADMIN_ID,
-    change: {
-      id: 'audit-1',
-      actorId: ADMIN_ID,
-      previousRatePercent: '30.00',
-      newRatePercent: '25.00',
-      changedAt: '2026-11-20T12:30:00.000Z',
-    },
+  const settingsResponse = await fetch(`${baseUrl}${RATE_PATH}`);
+  assert.equal(settingsResponse.status, 200);
+  assert.deepEqual(await settingsResponse.json(), {
+    ratePercent: '30.00',
+    fixedOwnerPolicy: true,
+    updatedAt: '2026-11-20T12:00:00.000Z',
+    updatedById: null,
+    history: [],
   });
-
-  const secondUpdate = await fetch(`${baseUrl}${RATE_PATH}`, {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ratePercent: '50.00' }),
-  });
-  assert.equal(secondUpdate.status, 200);
-  assert.deepEqual(changes.map(({ previousRateBasisPoints, newRateBasisPoints }) => [
-    previousRateBasisPoints,
-    newRateBasisPoints,
-  ]), [[3_000, 2_500], [2_500, 5_000]]);
-
-  const historyResponse = await fetch(`${baseUrl}${RATE_PATH}`);
-  const history = await historyResponse.json() as { history: Array<{ previousRatePercent: string; newRatePercent: string }> };
-  assert.equal(historyResponse.status, 200);
-  assert.deepEqual(history.history.map(({ previousRatePercent, newRatePercent }) => [
-    previousRatePercent,
-    newRatePercent,
-  ]), [['25.00', '50.00'], ['30.00', '25.00']]);
 });
 
 test('invalid percentages and concurrent updates are rejected without a success response', async () => {
@@ -192,7 +180,8 @@ test('invalid percentages and concurrent updates are rejected without a success 
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ ratePercent }),
     });
-    assert.equal(response.status, 400, `${ratePercent} should be rejected`);
+    assert.equal(response.status, 409, `${ratePercent} should be rejected`);
+    assert.equal((await response.json() as { code: string }).code, 'FIXED_SHORTS_REVENUE_POLICY');
   }
   assert.equal(changes.length, 0);
 
@@ -203,6 +192,7 @@ test('invalid percentages and concurrent updates are rejected without a success 
     body: JSON.stringify({ ratePercent: '50.00' }),
   });
   assert.equal(conflict.status, 409);
+  assert.equal((await conflict.json() as { code: string }).code, 'FIXED_SHORTS_REVENUE_POLICY');
 });
 
 test('Shorts earnings apply the configured rate to eligible standard earnings with integer rounding', () => {

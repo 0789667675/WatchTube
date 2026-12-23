@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -101,19 +101,6 @@ export function SettingsPage() {
   });
   const [saveError, setSaveError] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [securityError, setSecurityError] = useState('');
-  const [securityNotice, setSecurityNotice] = useState('');
-  const [sessionError, setSessionError] = useState('');
-  const [sessions, setSessions] = useState<Array<{
-    id: string;
-    userAgent: string | null;
-    lastUsedAt: string;
-    createdAt: string;
-    expiresAt: string;
-    isCurrent: boolean;
-  }>>([]);
   const [imageUploads, setImageUploads] = useState<Record<StudioChannelImagePurpose, ImageUploadState>>(
     emptyImageUploadStates,
   );
@@ -161,36 +148,6 @@ export function SettingsPage() {
 
     return () => controller.abort();
   }, [attempt, reset, selectedChannelId]);
-
-  const loadSessions = useCallback(async () => {
-    setSessionError('');
-    try {
-      const response = await apiClient.get<{ sessions: typeof sessions }>('/api/v1/auth/sessions');
-      setSessions(response.data.sessions);
-    } catch (error) {
-      setSessionError(getApiErrorMessage(error, 'Active sessions could not be loaded.'));
-    }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    apiClient.get<unknown>('/api/v1/auth/sessions', { signal: controller.signal })
-      .then(({ data }) => {
-        if (
-          typeof data === 'object'
-          && data !== null
-          && 'sessions' in data
-          && Array.isArray(data.sessions)
-        ) {
-          setSessions(data.sessions as typeof sessions);
-        }
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        setSessionError(getApiErrorMessage(error, 'Active sessions could not be loaded.'));
-      });
-    return () => controller.abort();
-  }, [loadSessions]);
 
   const currentResult: SettingsLoadResult = loadResult.channelId === selectedChannelId
     ? loadResult
@@ -329,44 +286,18 @@ export function SettingsPage() {
     }
   };
 
-  const changePassword = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSecurityError('');
-    setSecurityNotice('');
-    try {
-      await apiClient.post('/api/v1/auth/change-password', {
-        currentPassword,
-        newPassword,
-      });
-      setCurrentPassword('');
-      setNewPassword('');
-      setSecurityNotice('Password changed. Sign in again on all devices.');
-      setSessions([]);
-    } catch (requestError) {
-      setSecurityError(getApiErrorMessage(requestError, 'Password could not be changed.'));
-    }
-  };
-
-  const revokeSession = async (sessionId: string) => {
-    setSecurityError('');
-    setSecurityNotice('');
-    try {
-      await apiClient.post(`/api/v1/auth/sessions/${encodeURIComponent(sessionId)}/revoke`);
-      setSessions((current) => current.filter((session) => session.id !== sessionId));
-      setSecurityNotice('The selected session was revoked.');
-    } catch (requestError) {
-      setSecurityError(getApiErrorMessage(requestError, 'The session could not be revoked.'));
-    }
-  };
-
   if (profile.channels.length === 0) {
     return (
       <section className="mx-auto max-w-3xl rounded-card border border-border bg-surface-light p-6 dark:bg-surface-dark sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight">Creator settings</h1>
-        <p className="mt-2 text-sm text-text-muted">Create a channel before customizing a public profile.</p>
-        <Link to="/studio/content" className="mt-5 inline-flex rounded-control bg-brand-action px-4 py-2 font-semibold text-brand-foreground hover:bg-brand-action-hover">
-          Go to channel content
-        </Link>
+        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link to="/studio/settings/account" className="rounded-control border border-border px-4 py-2 font-semibold hover:bg-surface-hover">
+            Account &amp; profile
+          </Link>
+          <Link to="/studio/content" className="rounded-control bg-brand-action px-4 py-2 font-semibold text-brand-foreground hover:bg-brand-action-hover">
+            Create a channel
+          </Link>
+        </div>
       </section>
     );
   }
@@ -395,85 +326,14 @@ export function SettingsPage() {
         />
       </header>
 
-      <section aria-labelledby="account-settings-title" className="rounded-card border border-border bg-surface-light p-5 dark:bg-surface-dark sm:p-6">
-        <h2 id="account-settings-title" className="text-lg font-semibold">Account settings</h2>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-text-muted">Signed-in email</dt>
-            <dd className="mt-1 break-all font-medium">{profile.email}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-text-muted">Owned channels</dt>
-            <dd className="mt-1 font-medium">{profile.channels.length}</dd>
-          </div>
-        </dl>
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <form onSubmit={changePassword} className="space-y-4">
-            <h3 className="font-semibold">Change password</h3>
-            <label className="block text-sm font-medium">
-              Current password
-              <input
-                type="password"
-                value={currentPassword}
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                autoComplete="current-password"
-                required
-                className="mt-1 w-full rounded-control border border-border bg-canvas-light px-4 py-2 dark:bg-canvas-obsidian"
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              New password
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={128}
-                required
-                className="mt-1 w-full rounded-control border border-border bg-canvas-light px-4 py-2 dark:bg-canvas-obsidian"
-              />
-            </label>
-            <button type="submit" className="rounded-control bg-brand-action px-4 py-2 text-sm font-semibold text-brand-foreground hover:bg-brand-action-hover">
-              Change password
-            </button>
-          </form>
-          <div>
-            <h3 className="font-semibold">Active sessions</h3>
-            {sessionError ? (
-              <div className="mt-2 flex items-center gap-2">
-                <p className="text-sm text-status-warning">{sessionError}</p>
-                <button
-                  type="button"
-                  onClick={() => void loadSessions()}
-                  className="min-h-10 rounded-control border border-border px-4 text-sm font-semibold hover:bg-surface-hover"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : sessions.length === 0 ? (
-              <p className="mt-2 text-sm text-text-muted">No other active session information is available.</p>
-            ) : (
-              <ul className="mt-3 space-y-2">
-                {sessions.map((session) => (
-                  <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-border p-3 text-sm">
-                    <div>
-                      <p className="font-medium">{session.isCurrent ? 'Current session' : 'Other session'}</p>
-                      <p className="mt-1 max-w-xs truncate text-xs text-text-muted">{session.userAgent || 'Browser or device unknown'}</p>
-                    </div>
-                    {!session.isCurrent && (
-                      <button type="button" onClick={() => void revokeSession(session.id)} className="text-sm font-semibold text-status-warning hover:underline">
-                        Revoke
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+      <section aria-labelledby="account-settings-title" className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-surface-light p-5 dark:bg-surface-dark sm:p-6">
+        <div>
+          <h2 id="account-settings-title" className="text-lg font-semibold">Account &amp; profile</h2>
+          <p className="mt-1 text-sm text-text-muted">Email verification, password, and active sessions.</p>
         </div>
-        {securityNotice && <p role="status" className="mt-4 text-sm">{securityNotice}</p>}
-        {securityError && <p role="alert" className="mt-4 text-sm text-status-warning">{securityError}</p>}
+        <Link to="/studio/settings/account" className="rounded-control border border-border px-4 py-2 text-sm font-semibold hover:bg-surface-hover">
+          Manage account
+        </Link>
       </section>
 
       <section aria-labelledby="channel-settings-title" className="rounded-card border border-border bg-surface-light p-5 dark:bg-surface-dark sm:p-6">

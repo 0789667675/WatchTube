@@ -4,7 +4,7 @@ import { rankEligibleVideosByAiOrder, type AiTextTaskService } from '@watchtube/
 import { db as prisma, Prisma } from '@watchtube/database';
 import { sendDatabaseErrorResponse } from '../config/databaseErrors';
 import { AuthRequest, optionalAuthenticate } from '../middleware/auth';
-import { publicDiscoveryVideoWhere, publicVideoSelect } from '../security/publicContent';
+import { publicDiscoveryVideoWhere, publicShortDiscoveryVideoWhere, publicVideoSelect } from '../security/publicContent';
 import { aiRuntime } from '../services/aiRuntime';
 import {
   createForYouService,
@@ -91,11 +91,24 @@ export function buildTrendingQuery({ windowStart, baselineStart, endExclusive, c
       FROM "Video" AS video
       INNER JOIN "Channel" AS channel ON channel."id" = video."channelId"
       INNER JOIN "User" AS creator ON creator."id" = channel."userId"
-      WHERE video."status" IN ('READY', 'PUBLISHED')
+      WHERE video."status" = 'PUBLISHED'
+        AND video."publishedAt" IS NOT NULL
         AND video."visibility" = 'PUBLIC'
         AND video."copyrightReviewStatus" <> 'BLOCKED'
         AND creator."status" NOT IN ('RESTRICTED', 'SUSPENDED')
         AND video."isShort" = FALSE
+        AND EXISTS (
+          SELECT 1
+          FROM "VideoVariant" AS variant
+          WHERE variant."videoId" = video."id"
+            AND variant."playlistUrl" LIKE 'https://%'
+        )
+        AND NOT EXISTS (
+          SELECT 1
+          FROM "CopyrightClaim" AS claim
+          WHERE claim."videoId" = video."id"
+            AND claim."status" IN ('OPEN', 'UNDER_REVIEW', 'APPROVED_TAKEDOWN', 'DISPUTED')
+        )
         ${category ? Prisma.sql`AND video."category" = ${category}` : Prisma.empty}
     ),
     recent_valid_views AS (
@@ -493,6 +506,7 @@ export function createFeedRouter(
       const shortsSelect = {
         ...publicVideoSelect,
         variants: {
+          where: { playlistUrl: { startsWith: 'https://' } },
           orderBy: { bitrate: 'asc' as const },
           select: {
             id: true,
@@ -506,10 +520,7 @@ export function createFeedRouter(
       if (req.user?.id) {
         const [candidates, activity] = await Promise.all([
           findVideos({
-            where: {
-              ...publicDiscoveryVideoWhere,
-              isShort: true,
-            },
+            where: publicShortDiscoveryVideoWhere,
             take: 500,
             orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
             select: {
@@ -540,10 +551,7 @@ export function createFeedRouter(
         return;
       }
       const matches = await findVideos({
-        where: {
-          ...publicDiscoveryVideoWhere,
-          isShort: true,
-        },
+        where: publicShortDiscoveryVideoWhere,
         skip,
         take: limit + 1,
         orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],

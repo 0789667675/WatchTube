@@ -261,11 +261,7 @@ export function createSubscriptionFeedRouter(
       const matches = await repository.findVideos({
         where: {
           channelId: { in: channelIds },
-          status: { in: ['READY', 'PUBLISHED'] },
-          visibility: 'PUBLIC',
-          isShort: false,
-          copyrightReviewStatus: { not: 'BLOCKED' },
-          channel: { user: { status: { notIn: ['RESTRICTED', 'SUSPENDED'] } } },
+          ...publicDiscoveryVideoWhere,
         },
         skip,
         take: limit + 1,
